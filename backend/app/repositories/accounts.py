@@ -2,18 +2,21 @@ import sqlite3
 from pathlib import Path
 import bcrypt
 
+from ..core.storage import init_accounts_db
+
+
 def password_bytes(password):
     encoded = password.encode('utf-8')
     if not encoded or len(encoded) > 72 or '\x00' in password:
         raise ValueError('Password must contain 1-72 UTF-8 bytes without NUL')
     return encoded
 
+
 class Accounts:
     def __init__(self, path):
         self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connect() as db:
-            db.execute('CREATE TABLE IF NOT EXISTS users (username TEXT PRIMARY KEY, hash BLOB NOT NULL, role TEXT NOT NULL CHECK(role IN (\'admin\',\'officer\',\'guest\')))')
+        # Use schema-versioned initialization from core.storage
+        init_accounts_db(self.path)
 
     def connect(self):
         return sqlite3.connect(self.path)
