@@ -1,0 +1,90 @@
+{
+  "scope": "Developer standalone copied frozen runtime; NO Windows service/account/profile/trust changes; no SCM recovery acceptance",
+  "exeSha256": "3d06776604aa646e61cf1c04878a45a0eaef66244d3eacb9568165bf59ed7509",
+  "nativeServiceAccepted": false,
+  "phase1Complete": false,
+  "passed": true,
+  "checks": [
+    {
+      "name": "Intended standard service identity",
+      "passed": true
+    },
+    {
+      "name": "Encrypted sources read during service startup",
+      "passed": true
+    },
+    {
+      "name": "Anonymous data denied",
+      "passed": true
+    },
+    {
+      "name": "Incorrect login denied",
+      "passed": true
+    },
+    {
+      "name": "Control refuses browser/anonymous authentication",
+      "passed": true
+    },
+    {
+      "name": "Fresh officer login",
+      "passed": true
+    },
+    {
+      "name": "Secure session cookie",
+      "passed": true
+    },
+    {
+      "name": "TLS listener refuses cleartext HTTP",
+      "passed": true
+    },
+    {
+      "name": "Data annual",
+      "passed": true
+    },
+    {
+      "name": "Protected source identity annual",
+      "passed": true
+    },
+    {
+      "name": "Data jan-jun",
+      "passed": true
+    },
+    {
+      "name": "Protected source identity jan-jun",
+      "passed": true
+    },
+    {
+      "name": "Data jul-dec",
+      "passed": true
+    },
+    {
+      "name": "Protected source identity jul-dec",
+      "passed": true
+    },
+    {
+      "name": "Guest login",
+      "passed": true
+    },
+    {
+      "name": "Guest data denied",
+      "passed": true
+    },
+    {
+      "name": "Officer re-login",
+      "passed": true
+    },
+    {
+      "name": "Frontend available",
+      "passed": true
+    }
+  ],
+  "reach2026": {
+    "annual": 885,
+    "jan-jun": 719,
+    "jul-dec": 166
+  },
+  "tlsAuthenticationAndDataPassed": true,
+  "gracefulStopHelperPassed": true,
+  "controlledOwnProcessFailurePassed": true,
+  "copiesUnchanged": true
+}

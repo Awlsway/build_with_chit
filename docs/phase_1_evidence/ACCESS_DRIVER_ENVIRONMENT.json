@@ -1,0 +1,19 @@
+{
+  "pyodbcVersion": "5.3.0",
+  "productVersion": "16.0.19127.20800",
+  "pythonVersion": "3.11.9",
+  "driverName": "Microsoft Access Driver (*.mdb, *.accdb)",
+  "pythonBits": 64,
+  "fileVersion": "16.0.19127.20800",
+  "readOnlyInputs": [
+    {
+      "Name": "LMY6.accdb",
+      "IsReadOnly": true
+    },
+    {
+      "Name": "MY6.accdb",
+      "IsReadOnly": true
+    }
+  ],
+  "driverPath": "C:\\Program Files\\Microsoft Office\\root\\VFS\\ProgramFilesCommonX64\\Microsoft Shared\\Office16\\ACEODBC.DLL"
+}

@@ -1,0 +1,6 @@
+{
+  "scope": "private header/configuration diagnostic",
+  "headerPasswordPresent": true,
+  "headerMatchesOldConfiguredPassword": false,
+  "headerEngine": "Standard ACE DB"
+}

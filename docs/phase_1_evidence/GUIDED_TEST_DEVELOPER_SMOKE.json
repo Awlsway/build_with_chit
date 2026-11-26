@@ -1,0 +1,96 @@
+{
+  "scope": "Developer frozen harness automatic checks; preflight stub; no browser or visual/coexistence acceptance",
+  "exeSha256": "0f24adaa1836c6cf7be19ccdc3e58a9c26a06bfeb695dcd97ac5df61cdb7d30b",
+  "exitCode": 0,
+  "automatedChecksPassed": true,
+  "checks": [
+    {
+      "name": "Current package preflight",
+      "passed": true
+    },
+    {
+      "name": "Test port 8454 available",
+      "passed": true
+    },
+    {
+      "name": "Two distinct Access files selected",
+      "passed": true
+    },
+    {
+      "name": "Protected copies match selected files",
+      "passed": true
+    },
+    {
+      "name": "Encrypted MIS and LMIS read with ADO",
+      "passed": true
+    },
+    {
+      "name": "Incorrect MIS password rejected",
+      "passed": true
+    },
+    {
+      "name": "Anonymous access denied",
+      "passed": true
+    },
+    {
+      "name": "Incorrect login rejected",
+      "passed": true
+    },
+    {
+      "name": "Fresh officer login",
+      "passed": true
+    },
+    {
+      "name": "Dashboard data: annual",
+      "passed": true
+    },
+    {
+      "name": "Dashboard source identity: annual",
+      "passed": true
+    },
+    {
+      "name": "Dashboard data: jan-jun",
+      "passed": true
+    },
+    {
+      "name": "Dashboard source identity: jan-jun",
+      "passed": true
+    },
+    {
+      "name": "Dashboard data: jul-dec",
+      "passed": true
+    },
+    {
+      "name": "Dashboard source identity: jul-dec",
+      "passed": true
+    },
+    {
+      "name": "Known reference figures match",
+      "passed": true
+    },
+    {
+      "name": "Fresh guest login",
+      "passed": true
+    },
+    {
+      "name": "Guest data access denied",
+      "passed": true
+    },
+    {
+      "name": "Restart clears existing session",
+      "passed": true
+    },
+    {
+      "name": "Dashboard page available",
+      "passed": true
+    }
+  ],
+  "reach2026": {
+    "annual": 885,
+    "jan-jun": 719,
+    "jul-dec": 166
+  },
+  "failureType": null,
+  "nativeAcceptance": false,
+  "reportContainsPassword": false
+}

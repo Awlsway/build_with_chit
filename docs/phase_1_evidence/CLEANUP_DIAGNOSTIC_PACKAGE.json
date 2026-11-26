@@ -1,0 +1,6 @@
+{
+  "file": "D:\\LAN2\\dist\\KscPhase1-CleanupDiagnostic.zip",
+  "bytes": 3984,
+  "sha256": "3425ac065dbc69d7449989a64697e93642b0dea506d7da37504f8e1af56999ae",
+  "scope": "Read-only exact R2 profile/account cleanup diagnosis; writes its report only; no database or cleanup retry"
+}

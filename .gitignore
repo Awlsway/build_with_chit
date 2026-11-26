@@ -1,0 +1,13 @@
+.venv/
+.private/
+__pycache__/
+.pytest_cache/
+node_modules/
+frontend/dist/
+dist/
+*.pyc
+.env
+*.accdb
+*.db
+*.pem
+*.key

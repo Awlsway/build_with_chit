@@ -1,0 +1,333 @@
+{
+  "mis": {
+    "sha256": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+    "unchanged": true,
+    "schema": {
+      "01Client": [
+        {
+          "name": "RDate",
+          "mdbType": "datetime"
+        },
+        {
+          "name": "SPoint",
+          "mdbType": "byte"
+        },
+        {
+          "name": "CCode",
+          "mdbType": "text"
+        },
+        {
+          "name": "Genders",
+          "mdbType": "byte"
+        },
+        {
+          "name": "Age",
+          "mdbType": "byte"
+        },
+        {
+          "name": "Risk1",
+          "mdbType": "byte"
+        }
+      ]
+    },
+    "counts": {
+      "01Client": 950
+    }
+  },
+  "lmis": {
+    "sha256": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+    "unchanged": true,
+    "schema": {
+      "Essential": [
+        {
+          "name": "EID",
+          "mdbType": "long"
+        },
+        {
+          "name": "Essential Name",
+          "mdbType": "text"
+        },
+        {
+          "name": "ESort",
+          "mdbType": "long"
+        },
+        {
+          "name": "Value Type",
+          "mdbType": "long"
+        }
+      ],
+      "2Description": [
+        {
+          "name": "DesID",
+          "mdbType": "long"
+        },
+        {
+          "name": "Description",
+          "mdbType": "text"
+        },
+        {
+          "name": "ExcelNo",
+          "mdbType": "integer"
+        },
+        {
+          "name": "CatID",
+          "mdbType": "integer"
+        },
+        {
+          "name": "Unit",
+          "mdbType": "integer"
+        },
+        {
+          "name": "Filter",
+          "mdbType": "long"
+        },
+        {
+          "name": "EID",
+          "mdbType": "long"
+        },
+        {
+          "name": "NAPID",
+          "mdbType": "long"
+        }
+      ],
+      "5Receive": [
+        {
+          "name": "ItemID",
+          "mdbType": "long"
+        },
+        {
+          "name": "RDate",
+          "mdbType": "datetime"
+        },
+        {
+          "name": "From",
+          "mdbType": "integer"
+        },
+        {
+          "name": "FormNo",
+          "mdbType": "text"
+        },
+        {
+          "name": "DesID",
+          "mdbType": "integer"
+        },
+        {
+          "name": "Quantity",
+          "mdbType": "long"
+        },
+        {
+          "name": "ExDate",
+          "mdbType": "datetime"
+        },
+        {
+          "name": "LotNo",
+          "mdbType": "text"
+        },
+        {
+          "name": "Remark",
+          "mdbType": "text"
+        },
+        {
+          "name": "Rtype",
+          "mdbType": "integer"
+        },
+        {
+          "name": "PSite",
+          "mdbType": "integer"
+        },
+        {
+          "name": "OB",
+          "mdbType": "boolean"
+        },
+        {
+          "name": "SupplyOrg",
+          "mdbType": "long"
+        }
+      ],
+      "6Issue": [
+        {
+          "name": "IssID",
+          "mdbType": "long"
+        },
+        {
+          "name": "IssDate",
+          "mdbType": "datetime"
+        },
+        {
+          "name": "IssFormNo",
+          "mdbType": "text"
+        },
+        {
+          "name": "IssTo",
+          "mdbType": "long"
+        },
+        {
+          "name": "ItemID",
+          "mdbType": "long"
+        },
+        {
+          "name": "Quantity",
+          "mdbType": "long"
+        },
+        {
+          "name": "Remark",
+          "mdbType": "text"
+        },
+        {
+          "name": "PSite",
+          "mdbType": "integer"
+        },
+        {
+          "name": "DesID",
+          "mdbType": "integer"
+        },
+        {
+          "name": "SOB",
+          "mdbType": "boolean"
+        }
+      ],
+      "7Consumption": [
+        {
+          "name": "CID",
+          "mdbType": "long"
+        },
+        {
+          "name": "ConDate",
+          "mdbType": "datetime"
+        },
+        {
+          "name": "ItemID",
+          "mdbType": "long"
+        },
+        {
+          "name": "ConQty",
+          "mdbType": "long"
+        },
+        {
+          "name": "Remark",
+          "mdbType": "text"
+        },
+        {
+          "name": "Otype",
+          "mdbType": "byte"
+        },
+        {
+          "name": "Location",
+          "mdbType": "byte"
+        },
+        {
+          "name": "PSite",
+          "mdbType": "integer"
+        },
+        {
+          "name": "DesID",
+          "mdbType": "integer"
+        },
+        {
+          "name": "FormNo",
+          "mdbType": "text"
+        },
+        {
+          "name": "IsstblID",
+          "mdbType": "long"
+        }
+      ]
+    },
+    "counts": {
+      "Essential": 12,
+      "2Description": 353,
+      "5Receive": 178,
+      "6Issue": 230,
+      "7Consumption": 405
+    }
+  },
+  "adapter": "node-helper-experiment",
+  "scope": "experimental Python repository with isolated Node reader, not ODBC/service acceptance",
+  "elapsedSeconds": 0.6682,
+  "selectedResults": {
+    "annual": {
+      "id": "reach_pwid",
+      "name": "Reach (PWID)",
+      "category": "Reach",
+      "value": 885,
+      "breakdown": {
+        "gender": {
+          "Male": 882,
+          "Female": 3,
+          "Other": 0
+        },
+        "ageGroup": {
+          "<25": 68,
+          "25 & above": 817,
+          "Unknown": 0
+        },
+        "servicePoint": {
+          "Outreach": 438,
+          "DIC": 447,
+          "Unknown": 0
+        },
+        "riskGroup": {
+          "PWID": 885,
+          "PWUD": 0,
+          "Other": 0
+        }
+      }
+    },
+    "jan-jun": {
+      "id": "reach_pwid",
+      "name": "Reach (PWID)",
+      "category": "Reach",
+      "value": 719,
+      "breakdown": {
+        "gender": {
+          "Male": 716,
+          "Female": 3,
+          "Other": 0
+        },
+        "ageGroup": {
+          "<25": 55,
+          "25 & above": 664,
+          "Unknown": 0
+        },
+        "servicePoint": {
+          "Outreach": 357,
+          "DIC": 362,
+          "Unknown": 0
+        },
+        "riskGroup": {
+          "PWID": 719,
+          "PWUD": 0,
+          "Other": 0
+        }
+      }
+    },
+    "jul-dec": {
+      "id": "reach_pwid",
+      "name": "Reach (PWID)",
+      "category": "Reach",
+      "value": 166,
+      "breakdown": {
+        "gender": {
+          "Male": 166,
+          "Female": 0,
+          "Other": 0
+        },
+        "ageGroup": {
+          "<25": 13,
+          "25 & above": 153,
+          "Unknown": 0
+        },
+        "servicePoint": {
+          "Outreach": 81,
+          "DIC": 85,
+          "Unknown": 0
+        },
+        "riskGroup": {
+          "PWID": 166,
+          "PWUD": 0,
+          "Other": 0
+        }
+      }
+    }
+  }
+}

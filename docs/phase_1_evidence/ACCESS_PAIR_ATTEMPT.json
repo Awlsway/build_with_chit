@@ -1,0 +1,9 @@
+{
+  "scope": "interactive pair read, not service acceptance",
+  "success": false,
+  "errorType": "ProgrammingError",
+  "sqlState": "42000",
+  "passwordRejected": true,
+  "registryError": false,
+  "elapsedSeconds": 0.4561
+}

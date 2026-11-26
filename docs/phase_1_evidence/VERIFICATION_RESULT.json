@@ -1,0 +1,58 @@
+{
+  "phase1Complete": false,
+  "nativeWindowsAcceptance": "pending",
+  "livePhoneAcceptance": "pending",
+  "tests": {
+    "exitCode": 0,
+    "elapsedSeconds": 10.9335,
+    "output": "..............................................                           [100%]\n46 passed in 9.99s\n"
+  },
+  "frontendBuild": {
+    "exitCode": 0,
+    "elapsedSeconds": 1.4803,
+    "output": "vite v6.4.3 building for production...\ntransforming...\n\u2713 23 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.36 kB \u2502 gzip:  0.26 kB\ndist/assets/index-CTvqLAf2.css    9.89 kB \u2502 gzip:  2.75 kB\ndist/assets/index-1EsDKplX.js   197.97 kB \u2502 gzip: 62.25 kB\n\u2713 built in 936ms\n"
+  },
+  "timing": {
+    "scope": "selected Python calculation only, not Access/API/UI or process RSS",
+    "rows": 950,
+    "firstCallSeconds": 0.015335899999627145,
+    "warmMeanSeconds100Calls": 0.012767282999998315,
+    "pythonTracemallocPeakBytes": 39576
+  },
+  "runtime": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "timezone": "UTC",
+    "packages": {
+      "fastapi": "0.136.1",
+      "uvicorn": "0.46.0",
+      "pydantic": "2.13.3",
+      "starlette": "1.0.0",
+      "pyodbc": "5.3.0",
+      "pytest": "9.0.3",
+      "httpx": "0.28.1",
+      "bcrypt": "5.0.0"
+    }
+  },
+  "referenceFiles": {
+    "server/metrics-clinical.ts": "54f9ec89dede49aa19607ae4a558415aef1d032522a0fd41612111e5cb558457",
+    "server/targets.ts": "47dd63e1b840894f94192258dd48df4892150925cc5b59ef066b2d00bdec9fe7",
+    "src/components/ClinicalKPITab.tsx": "3d202022fc8fc517504719018b09aed482e417158c5c94a0931391170504f6ee",
+    "src/index.css": "998837d5d93d8a661bd20c0446e50255d1bd35eec2551e64407907ba03e83c98",
+    "docs/REBUILD_WITH_LOVE/03_Target_Architecture.md": "8273f131d21b3f5b188d926e063d19640a8161496f2bbf167a6c0ec84f57e0ef",
+    "docs/REBUILD_WITH_LOVE/04_Migration_Roadmap.md": "4d37f113c30ce52451f4112768460c812d20f35f3fc79e3d878582f0cc055e59",
+    "resources/target.csv": "cb40bdfb0462a6a008daf2ace70f4ebb4099917ac27194bed6bfc98313a6b497",
+    "resources/98formatKPI.csv": "fd13cfc1939908b9f57cc74be9c9af7c4f179c98c8320b40ada896d55bb98fdc"
+  },
+  "inputs": {
+    "MY6.accdb": {
+      "referenceSha256": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "copySha256": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "match": true
+    },
+    "LMY6.accdb": {
+      "referenceSha256": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "copySha256": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "match": true
+    }
+  }
+}

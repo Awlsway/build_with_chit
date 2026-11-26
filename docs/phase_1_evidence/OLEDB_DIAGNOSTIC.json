@@ -1,0 +1,21 @@
+{
+  "sha256": "2BD8F3E5752C83DA2A5305AEEF6C6474DDD745FA4D9AC8A514892902B2524230",
+  "unchanged": true,
+  "scope": "OLE DB diagnostic using existing application credential, not owner-entered credential or selected Python adapter",
+  "results": [
+    {
+      "provider": "Microsoft.ACE.OLEDB.16.0",
+      "success": false,
+      "passwordRejected": false,
+      "providerUnavailable": false,
+      "exceptionType": "System.ArgumentException"
+    },
+    {
+      "provider": "Microsoft.ACE.OLEDB.12.0",
+      "success": false,
+      "passwordRejected": false,
+      "providerUnavailable": false,
+      "exceptionType": "System.ArgumentException"
+    }
+  ]
+}

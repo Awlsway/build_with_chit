@@ -1,0 +1,412 @@
+{
+  "scope": "controlled investigation steps 1\u20133 only; architecture decision deferred",
+  "credentialSource": "existing application code; no credential value saved",
+  "executionContext": "restricted Codex command session, current interactive user; not native service/clean PC",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "pythonBits": 64,
+  "pyodbc": "5.3.0",
+  "pooling": false,
+  "perCaseTimeoutSeconds": 20,
+  "results": [
+    {
+      "id": "P-01",
+      "input": "LMY6",
+      "method": "odbc",
+      "settings": {},
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.647,
+      "success": true,
+      "stage": "count",
+      "rowCount": 12
+    },
+    {
+      "id": "P-02",
+      "input": "LMY6",
+      "method": "odbc",
+      "settings": {
+        "ansi": true
+      },
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.4871,
+      "success": true,
+      "stage": "count",
+      "rowCount": 12
+    },
+    {
+      "id": "P-03a",
+      "input": "LMY6",
+      "method": "odbc",
+      "settings": {
+        "readonly": false
+      },
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.4758,
+      "success": true,
+      "stage": "count",
+      "rowCount": 12
+    },
+    {
+      "id": "P-03b",
+      "input": "LMY6",
+      "method": "odbc",
+      "settings": {
+        "readOnlyString": false
+      },
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.4693,
+      "success": true,
+      "stage": "count",
+      "rowCount": 12
+    },
+    {
+      "id": "P-04a",
+      "input": "LMY6",
+      "method": "odbc",
+      "settings": {
+        "admin": true
+      },
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.4415,
+      "success": true,
+      "stage": "count",
+      "rowCount": 12
+    },
+    {
+      "id": "P-04b",
+      "input": "LMY6",
+      "method": "odbc",
+      "settings": {
+        "ansiSQL": true
+      },
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.5466,
+      "success": true,
+      "stage": "count",
+      "rowCount": 12
+    },
+    {
+      "id": "P-04c",
+      "input": "LMY6",
+      "method": "odbc",
+      "settings": {
+        "autocommit": true
+      },
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.4734,
+      "success": true,
+      "stage": "count",
+      "rowCount": 12
+    },
+    {
+      "id": "P-04d",
+      "input": "LMY6",
+      "method": "odbc",
+      "settings": {
+        "keywordPassword": true
+      },
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.4514,
+      "success": true,
+      "stage": "count",
+      "rowCount": 12
+    },
+    {
+      "id": "P-05a",
+      "input": "LMY6",
+      "method": "ado",
+      "settings": {
+        "provider": "Microsoft.ACE.OLEDB.12.0"
+      },
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.4507,
+      "success": true,
+      "rowCount": 12,
+      "stage": "close recordset/database"
+    },
+    {
+      "id": "P-05b",
+      "input": "LMY6",
+      "method": "ado",
+      "settings": {
+        "provider": "Microsoft.ACE.OLEDB.16.0"
+      },
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.4743,
+      "success": true,
+      "rowCount": 12,
+      "stage": "close recordset/database"
+    },
+    {
+      "id": "P-06",
+      "input": "LMY6",
+      "method": "dao",
+      "settings": {},
+      "sha256Before": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "sha256After": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+      "unchanged": true,
+      "elapsedSeconds": 0.4399,
+      "success": true,
+      "rowCount": 12,
+      "stage": "close recordset/database"
+    },
+    {
+      "id": "P-01",
+      "input": "MY6",
+      "method": "odbc",
+      "settings": {},
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.4426,
+      "success": false,
+      "stage": "connect",
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true,
+      "isamError": false
+    },
+    {
+      "id": "P-02",
+      "input": "MY6",
+      "method": "odbc",
+      "settings": {
+        "ansi": true
+      },
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.4611,
+      "success": false,
+      "stage": "connect",
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true,
+      "isamError": false
+    },
+    {
+      "id": "P-03a",
+      "input": "MY6",
+      "method": "odbc",
+      "settings": {
+        "readonly": false
+      },
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.5105,
+      "success": false,
+      "stage": "connect",
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true,
+      "isamError": false
+    },
+    {
+      "id": "P-03b",
+      "input": "MY6",
+      "method": "odbc",
+      "settings": {
+        "readOnlyString": false
+      },
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.5429,
+      "success": false,
+      "stage": "connect",
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true,
+      "isamError": false
+    },
+    {
+      "id": "P-04a",
+      "input": "MY6",
+      "method": "odbc",
+      "settings": {
+        "admin": true
+      },
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.5572,
+      "success": false,
+      "stage": "connect",
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true,
+      "isamError": false
+    },
+    {
+      "id": "P-04b",
+      "input": "MY6",
+      "method": "odbc",
+      "settings": {
+        "ansiSQL": true
+      },
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.4882,
+      "success": false,
+      "stage": "connect",
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true,
+      "isamError": false
+    },
+    {
+      "id": "P-04c",
+      "input": "MY6",
+      "method": "odbc",
+      "settings": {
+        "autocommit": true
+      },
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.5096,
+      "success": false,
+      "stage": "connect",
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true,
+      "isamError": false
+    },
+    {
+      "id": "P-04d",
+      "input": "MY6",
+      "method": "odbc",
+      "settings": {
+        "keywordPassword": true
+      },
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.4427,
+      "success": false,
+      "stage": "connect",
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true,
+      "isamError": false
+    },
+    {
+      "id": "P-05a",
+      "input": "MY6",
+      "method": "ado",
+      "settings": {
+        "provider": "Microsoft.ACE.OLEDB.12.0"
+      },
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.479,
+      "success": true,
+      "rowCount": 950,
+      "stage": "close recordset/database"
+    },
+    {
+      "id": "P-05b",
+      "input": "MY6",
+      "method": "ado",
+      "settings": {
+        "provider": "Microsoft.ACE.OLEDB.16.0"
+      },
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.5017,
+      "success": true,
+      "rowCount": 950,
+      "stage": "close recordset/database"
+    },
+    {
+      "id": "P-06",
+      "input": "MY6",
+      "method": "dao",
+      "settings": {},
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.5141,
+      "success": true,
+      "rowCount": 950,
+      "stage": "close recordset/database"
+    },
+    {
+      "id": "C-01",
+      "input": "MY6",
+      "method": "odbc",
+      "settings": {},
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.4607,
+      "success": false,
+      "stage": "connect",
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true,
+      "isamError": false
+    },
+    {
+      "id": "C-01",
+      "input": "MY6",
+      "method": "ado",
+      "settings": {
+        "provider": "Microsoft.ACE.OLEDB.16.0"
+      },
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.4258,
+      "success": false,
+      "stage": "open read-only ADO connection",
+      "hresult": "0x80040e21",
+      "passwordRejected": false,
+      "isamError": false,
+      "providerUnavailable": false,
+      "registryError": false,
+      "locked": false
+    },
+    {
+      "id": "C-01",
+      "input": "MY6",
+      "method": "dao",
+      "settings": {},
+      "sha256Before": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "sha256After": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+      "unchanged": true,
+      "elapsedSeconds": 0.402,
+      "success": false,
+      "stage": "open shared read-only DAO database",
+      "hresult": "0x800a0bd7",
+      "passwordRejected": true,
+      "isamError": false,
+      "providerUnavailable": false,
+      "registryError": false,
+      "locked": false
+    }
+  ]
+}

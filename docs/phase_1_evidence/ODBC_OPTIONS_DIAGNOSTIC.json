@@ -1,0 +1,62 @@
+{
+  "credentialSource": "existing application code, not owner transient input",
+  "inputsUnchanged": true,
+  "results": [
+    {
+      "input": "MY6",
+      "option": "unicode",
+      "success": false,
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true
+    },
+    {
+      "input": "MY6",
+      "option": "ansi",
+      "success": false,
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true
+    },
+    {
+      "input": "MY6",
+      "option": "ansi-sql",
+      "success": false,
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true
+    },
+    {
+      "input": "MY6",
+      "option": "autocommit",
+      "success": false,
+      "sqlState": "HY000",
+      "passwordRejected": true,
+      "registryError": true
+    },
+    {
+      "input": "LMY6",
+      "option": "unicode",
+      "success": true,
+      "rowCount": 12
+    },
+    {
+      "input": "LMY6",
+      "option": "ansi",
+      "success": true,
+      "rowCount": 12
+    },
+    {
+      "input": "LMY6",
+      "option": "ansi-sql",
+      "success": true,
+      "rowCount": 12
+    },
+    {
+      "input": "LMY6",
+      "option": "autocommit",
+      "success": true,
+      "rowCount": 12
+    }
+  ]
+}

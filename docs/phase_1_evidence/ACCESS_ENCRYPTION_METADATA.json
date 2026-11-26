@@ -1,0 +1,43 @@
+[
+  {
+    "input": "MY6",
+    "sha256": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+    "bytes": 6164480,
+    "headerEngine": "Standard ACE DB",
+    "formatVersionByte": 3,
+    "pageSize": 4096,
+    "method": "read-only header metadata using existing parser; not a Microsoft certification",
+    "encodingKeyNonzero": true,
+    "providerVersion": "4.4",
+    "encryptionFamily": "Office Agile",
+    "dataCipher": {
+      "algorithm": "AES",
+      "chaining": "ChainingModeCBC"
+    },
+    "dataKeyBits": 256,
+    "dataHash": "SHA512",
+    "passwordKey": {
+      "cipher": {
+        "algorithm": "AES",
+        "chaining": "ChainingModeCBC"
+      },
+      "keyBits": 256,
+      "hash": "SHA512",
+      "spinCount": 100000,
+      "blockSize": 16
+    },
+    "unchanged": true
+  },
+  {
+    "input": "LMY6",
+    "sha256": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+    "bytes": 6266880,
+    "headerEngine": "Standard ACE DB",
+    "formatVersionByte": 3,
+    "pageSize": 4096,
+    "method": "read-only header metadata using existing parser; not a Microsoft certification",
+    "encodingKeyNonzero": false,
+    "encryptionFamily": "No Office page encryption indicated by encoding-key field",
+    "unchanged": true
+  }
+]

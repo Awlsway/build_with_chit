@@ -1,0 +1,702 @@
+{
+  "adapter": "ado-ace16-candidate",
+  "mis": {
+    "sha256": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+    "schema": {
+      "01Client": [
+        {
+          "name": "RDate",
+          "adoType": 7,
+          "pythonTypes": [
+            "datetime"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "SPoint",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "PYear",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "PSite",
+          "adoType": 202,
+          "pythonTypes": [
+            "str"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "CCode",
+          "adoType": 202,
+          "pythonTypes": [
+            "str"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "CName",
+          "adoType": 202,
+          "pythonTypes": [
+            "str"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Address",
+          "adoType": 202,
+          "pythonTypes": [
+            "str"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "WardVil",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Genders",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Age",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Marrital",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Race",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Religion",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Education",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Occupation",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Risk1",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Risk2",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Remark",
+          "adoType": 202,
+          "pythonTypes": [
+            "NoneType",
+            "str"
+          ],
+          "nullCount": 946
+        },
+        {
+          "name": "Previous HTC Status",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Previous HCV Status",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Previous HBV Status",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "ART Status",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "MMT Status",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Township",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Status",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        }
+      ]
+    },
+    "counts": {
+      "01Client": 950
+    },
+    "unchanged": true
+  },
+  "lmis": {
+    "sha256": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+    "schema": {
+      "Essential": [
+        {
+          "name": "EID",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Essential Name",
+          "adoType": 202,
+          "pythonTypes": [
+            "str"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "ESort",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Value Type",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        }
+      ],
+      "2Description": [
+        {
+          "name": "DesID",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Description",
+          "adoType": 202,
+          "pythonTypes": [
+            "str"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "ExcelNo",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "CatID",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Unit",
+          "adoType": 2,
+          "pythonTypes": [
+            "NoneType",
+            "int"
+          ],
+          "nullCount": 11
+        },
+        {
+          "name": "Filter",
+          "adoType": 3,
+          "pythonTypes": [
+            "NoneType",
+            "int"
+          ],
+          "nullCount": 152
+        },
+        {
+          "name": "EID",
+          "adoType": 3,
+          "pythonTypes": [
+            "NoneType",
+            "int"
+          ],
+          "nullCount": 329
+        },
+        {
+          "name": "NAPID",
+          "adoType": 3,
+          "pythonTypes": [
+            "NoneType",
+            "int"
+          ],
+          "nullCount": 307
+        }
+      ],
+      "5Receive": [
+        {
+          "name": "ItemID",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "RDate",
+          "adoType": 7,
+          "pythonTypes": [
+            "datetime"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "From",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "FormNo",
+          "adoType": 202,
+          "pythonTypes": [
+            "str"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "DesID",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Quantity",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "ExDate",
+          "adoType": 7,
+          "pythonTypes": [
+            "NoneType",
+            "datetime"
+          ],
+          "nullCount": 18
+        },
+        {
+          "name": "LotNo",
+          "adoType": 202,
+          "pythonTypes": [
+            "NoneType",
+            "str"
+          ],
+          "nullCount": 17
+        },
+        {
+          "name": "Remark",
+          "adoType": 202,
+          "pythonTypes": [
+            "NoneType",
+            "str"
+          ],
+          "nullCount": 114
+        },
+        {
+          "name": "Rtype",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "PSite",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "OB",
+          "adoType": 11,
+          "pythonTypes": [
+            "bool"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "SupplyOrg",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        }
+      ],
+      "6Issue": [
+        {
+          "name": "IssID",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "IssDate",
+          "adoType": 7,
+          "pythonTypes": [
+            "datetime"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "IssFormNo",
+          "adoType": 202,
+          "pythonTypes": [
+            "str"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "IssTo",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "ItemID",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Quantity",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Remark",
+          "adoType": 202,
+          "pythonTypes": [
+            "NoneType",
+            "str"
+          ],
+          "nullCount": 229
+        },
+        {
+          "name": "PSite",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "DesID",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "SOB",
+          "adoType": 11,
+          "pythonTypes": [
+            "bool"
+          ],
+          "nullCount": 0
+        }
+      ],
+      "7Consumption": [
+        {
+          "name": "CID",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "ConDate",
+          "adoType": 7,
+          "pythonTypes": [
+            "datetime"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "ItemID",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "ConQty",
+          "adoType": 3,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Remark",
+          "adoType": 202,
+          "pythonTypes": [
+            "NoneType"
+          ],
+          "nullCount": 405
+        },
+        {
+          "name": "Otype",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "Location",
+          "adoType": 17,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "PSite",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "DesID",
+          "adoType": 2,
+          "pythonTypes": [
+            "int"
+          ],
+          "nullCount": 0
+        },
+        {
+          "name": "FormNo",
+          "adoType": 202,
+          "pythonTypes": [
+            "NoneType",
+            "str"
+          ],
+          "nullCount": 398
+        },
+        {
+          "name": "IsstblID",
+          "adoType": 3,
+          "pythonTypes": [
+            "NoneType"
+          ],
+          "nullCount": 405
+        }
+      ]
+    },
+    "counts": {
+      "Essential": 12,
+      "2Description": 353,
+      "5Receive": 178,
+      "6Issue": 230,
+      "7Consumption": 405
+    },
+    "unchanged": true
+  },
+  "elapsedSeconds": 0.7153,
+  "reach": {
+    "annual": {
+      "id": "reach_pwid",
+      "name": "Reach (PWID)",
+      "category": "Reach",
+      "value": 885,
+      "breakdown": {
+        "gender": {
+          "Male": 882,
+          "Female": 3,
+          "Other": 0
+        },
+        "ageGroup": {
+          "<25": 68,
+          "25 & above": 817,
+          "Unknown": 0
+        },
+        "servicePoint": {
+          "Outreach": 438,
+          "DIC": 447,
+          "Unknown": 0
+        },
+        "riskGroup": {
+          "PWID": 885,
+          "PWUD": 0,
+          "Other": 0
+        }
+      }
+    },
+    "jan-jun": {
+      "id": "reach_pwid",
+      "name": "Reach (PWID)",
+      "category": "Reach",
+      "value": 719,
+      "breakdown": {
+        "gender": {
+          "Male": 716,
+          "Female": 3,
+          "Other": 0
+        },
+        "ageGroup": {
+          "<25": 55,
+          "25 & above": 664,
+          "Unknown": 0
+        },
+        "servicePoint": {
+          "Outreach": 357,
+          "DIC": 362,
+          "Unknown": 0
+        },
+        "riskGroup": {
+          "PWID": 719,
+          "PWUD": 0,
+          "Other": 0
+        }
+      }
+    },
+    "jul-dec": {
+      "id": "reach_pwid",
+      "name": "Reach (PWID)",
+      "category": "Reach",
+      "value": 166,
+      "breakdown": {
+        "gender": {
+          "Male": 166,
+          "Female": 0,
+          "Other": 0
+        },
+        "ageGroup": {
+          "<25": 13,
+          "25 & above": 153,
+          "Unknown": 0
+        },
+        "servicePoint": {
+          "Outreach": 81,
+          "DIC": 85,
+          "Unknown": 0
+        },
+        "riskGroup": {
+          "PWID": 166,
+          "PWUD": 0,
+          "Other": 0
+        }
+      }
+    }
+  }
+}

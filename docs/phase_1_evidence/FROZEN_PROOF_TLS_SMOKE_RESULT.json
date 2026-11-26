@@ -1,0 +1,25 @@
+{
+  "scope": "local copied frozen package; installed ACE on developer PC; not clean Windows or WinSW",
+  "exeSha256": "2388921beb87ee04041d26ce1e99b096d85ee2eeddf89e42c3eac9dc088ccb6f",
+  "runtimeExitCode": 0,
+  "independentWorkingDirectory": true,
+  "developerPythonAndNodeRemovedFromPATH": true,
+  "nativeServiceAcceptance": "pending",
+  "runtime": {
+    "frozen": true,
+    "python": "3.11.9",
+    "bcrypt": "5.0.0",
+    "adapter": "ado-ace16-candidate",
+    "automationAvailable": true
+  },
+  "anonymousStatus": 401,
+  "loginStatus": 200,
+  "dataStatus": 200,
+  "reach": 885,
+  "adapter": "ado-ace16-candidate",
+  "frontendStatus": 200,
+  "sessionAfterRestartStatus": 401,
+  "passed": true,
+  "shutdownScope": "Own test processes terminated for cleanup; graceful WinSW shutdown/recovery not established",
+  "tlsScope": "Verified localhost SAN and dedicated certificate via explicit client trust; no Windows trust-store/browser/service acceptance"
+}

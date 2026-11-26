@@ -1,0 +1,57 @@
+{
+  "scope": "Native preflight only; no installation/TLS/service/driver changes",
+  "computer": "L-58-15-11-2023",
+  "administrator": false,
+  "checks": [
+    {
+      "name": "Windows x64",
+      "passed": true,
+      "detail": "Candidate requires Windows x64."
+    },
+    {
+      "name": "Exact runtime files",
+      "passed": true,
+      "detail": "Manifest mismatches: 0"
+    },
+    {
+      "name": "Frozen runtime launch",
+      "passed": true,
+      "detail": "Metadata check only; no accounts or Access inputs opened."
+    },
+    {
+      "name": "ACE OLE DB 16.0 x64 registered",
+      "passed": true,
+      "detail": "Presence is not an encrypted-file or service-account read pass; no driver is installed by this script."
+    },
+    {
+      "name": "Pinned WinSW supply",
+      "passed": true,
+      "detail": "Hash check only; wrapper is not installed or started."
+    },
+    {
+      "name": "Proof service identity unused",
+      "passed": true,
+      "detail": "No existing service is stopped, removed or changed."
+    },
+    {
+      "name": "Browser proof port 8454 free",
+      "passed": false,
+      "detail": "Could not read active listeners."
+    }
+  ],
+  "providerVersion": "16.0.19127.20800",
+  "runtime": {
+    "frozen": true,
+    "python": "3.11.9",
+    "bcrypt": "5.0.0",
+    "adapter": "ado-ace16-candidate",
+    "automationAvailable": true
+  },
+  "devicePort3443Occupied": null,
+  "packageMismatchPaths": [],
+  "allListedChecksPassed": false,
+  "nativeServiceAccepted": false,
+  "readyForServiceInstallation": false,
+  "deploymentSupportReviewRequired": true,
+  "next": "Return this report for review. A clean profile, private input/credential setup, native service identity/ACLs and trusted HTTPS remain unverified."
+}

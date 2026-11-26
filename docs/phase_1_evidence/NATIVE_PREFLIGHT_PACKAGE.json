@@ -1,0 +1,8 @@
+{
+  "scope": "preflight-only artifact, not installed/accepted release",
+  "file": "KscPhase1-NativePreflight.zip",
+  "bytes": 16440207,
+  "sha256": "d32594882b92b7821642e03a972f7795923a312b0f9bb8171182cb953e205471",
+  "serviceWrapperSha256": "b5066b7bbdfba1293e5d15cda3caaea88fbeab35bd5b38c41c913d492aadfc4f",
+  "nativeAcceptance": "pending"
+}

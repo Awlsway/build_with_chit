@@ -1,0 +1,74 @@
+[
+  {
+    "input": "MY6",
+    "uidAdmin": false,
+    "ok": false,
+    "sqlState": "42000",
+    "passwordRejected": true,
+    "registryError": false
+  },
+  {
+    "input": "MY6",
+    "uidAdmin": true,
+    "ok": false,
+    "sqlState": "42000",
+    "passwordRejected": true,
+    "registryError": false
+  },
+  {
+    "input": "MY6",
+    "sha256": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+    "unchanged": true
+  },
+  {
+    "input": "LMY6",
+    "uidAdmin": false,
+    "ok": true,
+    "tables": [
+      "10Indent",
+      "11PSite",
+      "1Category",
+      "2Description",
+      "3SUD",
+      "4Location",
+      "5Receive",
+      "6Issue",
+      "7Consumption",
+      "8Receivetype",
+      "9Otype",
+      "Essential",
+      "Pdcombo",
+      "Pddetail",
+      "PdName"
+    ],
+    "driverVersion": "Microsoft Access database engine"
+  },
+  {
+    "input": "LMY6",
+    "uidAdmin": true,
+    "ok": true,
+    "tables": [
+      "10Indent",
+      "11PSite",
+      "1Category",
+      "2Description",
+      "3SUD",
+      "4Location",
+      "5Receive",
+      "6Issue",
+      "7Consumption",
+      "8Receivetype",
+      "9Otype",
+      "Essential",
+      "Pdcombo",
+      "Pddetail",
+      "PdName"
+    ],
+    "driverVersion": "Microsoft Access database engine"
+  },
+  {
+    "input": "LMY6",
+    "sha256": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+    "unchanged": true
+  }
+]

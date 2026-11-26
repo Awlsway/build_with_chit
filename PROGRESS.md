@@ -1,0 +1,175 @@
+# LAN Dashboard Rebuild — Progress
+
+**Last Updated:** 26 November 2026  
+**Current Phase:** Phase 2 — Establish shared foundations  
+**Status:** Planning
+
+---
+
+## Current Phase: Phase 2
+
+**Goal:** Turn the successful Phase 1 approach into an organized, reusable base for later modules. Establish shared configuration, storage conventions, API/error handling, logs and build checks.
+
+**Prerequisites:** ✅ Phase 1 closed with owner-approved exceptions (26 November 2026)
+
+**Phase Execution Plan:** ⏳ In preparation — `docs/execution/PHASE_02.md`
+
+**Integration Lead:** Claude Code (sole developer, Codex unavailable)
+
+---
+
+## Phase 2 Work Packages
+
+Status: Planning phase — work packages to be defined in execution plan.
+
+### Planned Scope (from 04 Roadmap)
+
+| Component | Purpose |
+|-----------|---------|
+| Project structure | Establish clear layer boundaries and repeatable patterns |
+| Configuration | Shared settings for reporting year, paths, operating settings |
+| Storage conventions | Read-only sources vs writable stores, initialization, schema versions |
+| API and errors | Request validation, response/error conventions, frontend handling |
+| Logs and utilities | Diagnostic logging, shared errors, security/config utilities |
+| Build and dev checks | Pinned dependencies, repeatable build/start, isolated test setup |
+
+---
+
+## Team Assignments
+
+| Role | Assigned To | Current Task |
+|------|-------------|--------------|
+| Project Owner & PM | Human | Awaiting Phase 2 execution plan for approval |
+| Software Developer | Claude Code | Preparing Phase 2 execution plan |
+| Integration Lead | Claude Code | (Will coordinate when implementation starts) |
+
+**Note:** Codex (Developer A) is not currently available. Claude Code is sole developer.
+
+---
+
+## Branch Status
+
+**Protected branch:** `main`  
+**Current HEAD:** Phase 1 closure (all evidence committed)  
+**Active branches:** None (Phase 2 not started)
+
+**Planned Phase 2 branches:**
+- `phase-02/integration` — Phase integration branch
+- `phase-02/claude/wp-02x` — Feature branches per work package
+
+---
+
+## Recent Milestones
+
+### Phase 1 Closure (26 November 2026)
+- ✅ Owner approved closing Phase 1 with documented exceptions
+- ✅ Technical direction confirmed: React → FastAPI → Python → ADO/ACE
+- ✅ Core proofs passed: data access, calculations, API, security, Windows operation
+- ⚠️ Deferred: clean installation test, before-login timing, ACE support clarification
+- 📁 Evidence archived in `docs/phase_1_evidence/` (45 files)
+
+### Documentation Organization (26 November 2026)
+- ✅ Created CLAUDE.md as agent entry point
+- ✅ Organized docs/ folder structure
+- ✅ Created PROGRESS.md (this file)
+- ✅ Established docs/execution/ for phase plans
+
+---
+
+## Evidence References
+
+### Phase 1 Evidence
+**Location:** `docs/phase_1_evidence/`
+
+**Key Results:**
+- Data access: ADO_CANDIDATE_RESULT.json, ADO_PARITY_RESULT.json
+- Calculations: 885/719/166 matches in ADO_PARITY_RESULT.json
+- Security: VERIFICATION_RESULT.json
+- Native operation: SERVICE_ACCOUNT_R2_REVIEW.md, SPARE_PC_HTTPS_REVIEW.md
+- Closure decision: PHASE_1_CLOSURE.md
+- Full progress: PHASE_1_PROGRESS.md
+
+### Phase 2 Evidence
+**Location:** TBD in execution plan
+
+**Expected Categories:**
+- Configuration and storage checks
+- API/error handling verification
+- Build and test execution results
+- Small integrated example results
+
+---
+
+## Blockers and Risks
+
+### Current Blockers
+None. Phase 2 planning can proceed.
+
+### Known Risks
+1. **Single developer:** Codex unavailable means no independent peer review during implementation. Mitigation: Owner performs thorough review of PRs and UAT.
+2. **Phase 1 technical debt:** Clean installation test, before-login timing and ACE support limitations carry forward. Must be resolved before deployment.
+3. **Phase 1 code reuse:** Proof code needs review before becoming permanent foundation. Not all experimental code is production-ready.
+
+### Decisions Pending
+- Phase 2 work package breakdown and assignment
+- Autonomy level for Phase 2 work
+- Phase 2 acceptance criteria details
+- Integration and UAT approach with single developer
+
+---
+
+## Next Actions
+
+### Immediate (Claude Code)
+1. ✅ Create PROGRESS.md (this file)
+2. ⏳ Review Phase 1 proof code in backend/ and frontend/
+3. ⏳ Review 04 Phase 2 scope and completion conditions
+4. ⏳ Draft Phase 2 execution plan (`docs/execution/PHASE_02.md`)
+5. ⏳ Present plan to owner for approval
+
+### After Owner Approval
+1. Commit approved Phase 2 execution plan to main
+2. Create `phase-02/integration` branch from main
+3. Create feature branch(es) per work package
+4. Begin autonomous implementation (Level B)
+5. Update PROGRESS.md at meaningful checkpoints
+
+### Owner Actions Required
+1. Review and approve Phase 2 execution plan
+2. Confirm work package assignments and autonomy level
+3. Approve any material decisions during planning
+4. Perform UAT when implementation complete
+
+---
+
+## Notes
+
+### Workflow Adoption
+This is the first phase using the new AGENTS.md workflow. Phase 1 was completed before the workflow was established. Any process issues should be escalated and resolved early.
+
+### Repository Conventions
+- Management docs: Minimal set only (CLAUDE.md, AGENTS.md, PROGRESS.md, phase execution plans)
+- Evidence: Organized by phase in docs/
+- Code: Layer boundaries per 03 Target Architecture
+- Tests: Isolated test execution without touching installed demo
+
+### Communication
+Since Codex is unavailable:
+- Technical decisions documented in commits and PRs
+- Progress updates in this file
+- Material decisions escalated to owner via consolidated questions
+- No assumptions about concurrent work
+
+---
+
+## Phase History
+
+| Phase | Status | Start | End | Key Deliverable |
+|-------|--------|-------|-----|-----------------|
+| 1 | Closed with exceptions | (Pre-workflow) | 26 Nov 2026 | Technical feasibility proven, proceed decision obtained |
+| 2 | Planning | 26 Nov 2026 | TBD | Shared foundations and reusable base |
+| 3-12 | Not started | TBD | TBD | Per 04 Roadmap |
+
+---
+
+**Update Protocol:** Integration lead updates this file at meaningful milestones. Avoid concurrent edits by coordinating updates. Record what happened, not predictions.

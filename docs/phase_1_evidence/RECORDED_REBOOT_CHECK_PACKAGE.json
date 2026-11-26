@@ -1,0 +1,8 @@
+{
+  "file": "D:\\LAN2\\dist\\KscPhase1-RecordedRebootCheck.zip",
+  "bytes": 3633,
+  "sha256": "c2496aa939ff43f766087c121561b71bed95c60bc56d5b06a77839bcf6e585c5",
+  "scope": "Reporting-only launcher for existing candidate; no runtime rebuild or native acceptance",
+  "originalPackageUnchanged": true,
+  "phase1Complete": false
+}

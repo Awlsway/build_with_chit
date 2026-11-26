@@ -1,0 +1,10 @@
+{
+  "scope": "Developer copied frozen boundary smoke, deliberately wrong SID; no native service/account/profile operations",
+  "exeSha256": "91719c935c5e6eb0adb93d3ec3a286edc0689df6bcfe5519e7056ba6b9d42639",
+  "dotnetDpapiReadableByFrozenPython": true,
+  "identityRejectedBeforeSourceRead": true,
+  "passwordAbsentFromReport": true,
+  "nativeServiceAccepted": false,
+  "phase1Complete": false,
+  "passed": true
+}

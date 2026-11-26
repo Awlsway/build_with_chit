@@ -1,0 +1,79 @@
+{
+  "adapter": "ado-ace16-candidate",
+  "sourceHashes": {
+    "mis": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+    "lmis": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36"
+  },
+  "tables": [
+    {
+      "group": "mis",
+      "table": "01Client",
+      "rows": 950,
+      "referenceRows": 950,
+      "columns": 25,
+      "rowMultisetMatches": true,
+      "fieldMismatchCounts": {}
+    },
+    {
+      "group": "lmis",
+      "table": "Essential",
+      "rows": 12,
+      "referenceRows": 12,
+      "columns": 4,
+      "rowMultisetMatches": true,
+      "fieldMismatchCounts": {}
+    },
+    {
+      "group": "lmis",
+      "table": "2Description",
+      "rows": 353,
+      "referenceRows": 353,
+      "columns": 8,
+      "rowMultisetMatches": true,
+      "fieldMismatchCounts": {}
+    },
+    {
+      "group": "lmis",
+      "table": "5Receive",
+      "rows": 178,
+      "referenceRows": 178,
+      "columns": 13,
+      "rowMultisetMatches": true,
+      "fieldMismatchCounts": {}
+    },
+    {
+      "group": "lmis",
+      "table": "6Issue",
+      "rows": 230,
+      "referenceRows": 230,
+      "columns": 10,
+      "rowMultisetMatches": true,
+      "fieldMismatchCounts": {}
+    },
+    {
+      "group": "lmis",
+      "table": "7Consumption",
+      "rows": 405,
+      "referenceRows": 405,
+      "columns": 11,
+      "rowMultisetMatches": true,
+      "fieldMismatchCounts": {}
+    }
+  ],
+  "periods": {
+    "annual": {
+      "matches": true,
+      "value": 885
+    },
+    "jan-jun": {
+      "matches": true,
+      "value": 719
+    },
+    "jul-dec": {
+      "matches": true,
+      "value": 166
+    }
+  },
+  "scope": "complete selected tables; multiset comparison retains duplicates; no PII output",
+  "normalization": "native datetimes vs reference ISO milliseconds, exact decimal numeric spelling, boolean distinct from number; no numeric tolerance or value repair"
+}

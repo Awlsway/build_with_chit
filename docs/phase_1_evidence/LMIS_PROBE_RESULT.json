@@ -1,0 +1,207 @@
+{
+  "sha256": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36",
+  "unchanged": true,
+  "schema": {
+    "Essential": [
+      {
+        "name": "EID",
+        "pythonType": "int"
+      },
+      {
+        "name": "Essential Name",
+        "pythonType": "str"
+      },
+      {
+        "name": "ESort",
+        "pythonType": "int"
+      },
+      {
+        "name": "Value Type",
+        "pythonType": "int"
+      }
+    ],
+    "2Description": [
+      {
+        "name": "DesID",
+        "pythonType": "int"
+      },
+      {
+        "name": "Description",
+        "pythonType": "str"
+      },
+      {
+        "name": "ExcelNo",
+        "pythonType": "int"
+      },
+      {
+        "name": "CatID",
+        "pythonType": "int"
+      },
+      {
+        "name": "Unit",
+        "pythonType": "int"
+      },
+      {
+        "name": "Filter",
+        "pythonType": "int"
+      },
+      {
+        "name": "EID",
+        "pythonType": "int"
+      },
+      {
+        "name": "NAPID",
+        "pythonType": "int"
+      }
+    ],
+    "5Receive": [
+      {
+        "name": "ItemID",
+        "pythonType": "int"
+      },
+      {
+        "name": "RDate",
+        "pythonType": "datetime"
+      },
+      {
+        "name": "From",
+        "pythonType": "int"
+      },
+      {
+        "name": "FormNo",
+        "pythonType": "str"
+      },
+      {
+        "name": "DesID",
+        "pythonType": "int"
+      },
+      {
+        "name": "Quantity",
+        "pythonType": "int"
+      },
+      {
+        "name": "ExDate",
+        "pythonType": "datetime"
+      },
+      {
+        "name": "LotNo",
+        "pythonType": "str"
+      },
+      {
+        "name": "Remark",
+        "pythonType": "str"
+      },
+      {
+        "name": "Rtype",
+        "pythonType": "int"
+      },
+      {
+        "name": "PSite",
+        "pythonType": "int"
+      },
+      {
+        "name": "OB",
+        "pythonType": "bool"
+      },
+      {
+        "name": "SupplyOrg",
+        "pythonType": "int"
+      }
+    ],
+    "6Issue": [
+      {
+        "name": "IssID",
+        "pythonType": "int"
+      },
+      {
+        "name": "IssDate",
+        "pythonType": "datetime"
+      },
+      {
+        "name": "IssFormNo",
+        "pythonType": "str"
+      },
+      {
+        "name": "IssTo",
+        "pythonType": "int"
+      },
+      {
+        "name": "ItemID",
+        "pythonType": "int"
+      },
+      {
+        "name": "Quantity",
+        "pythonType": "int"
+      },
+      {
+        "name": "Remark",
+        "pythonType": "str"
+      },
+      {
+        "name": "PSite",
+        "pythonType": "int"
+      },
+      {
+        "name": "DesID",
+        "pythonType": "int"
+      },
+      {
+        "name": "SOB",
+        "pythonType": "bool"
+      }
+    ],
+    "7Consumption": [
+      {
+        "name": "CID",
+        "pythonType": "int"
+      },
+      {
+        "name": "ConDate",
+        "pythonType": "datetime"
+      },
+      {
+        "name": "ItemID",
+        "pythonType": "int"
+      },
+      {
+        "name": "ConQty",
+        "pythonType": "int"
+      },
+      {
+        "name": "Remark",
+        "pythonType": "str"
+      },
+      {
+        "name": "Otype",
+        "pythonType": "int"
+      },
+      {
+        "name": "Location",
+        "pythonType": "int"
+      },
+      {
+        "name": "PSite",
+        "pythonType": "int"
+      },
+      {
+        "name": "DesID",
+        "pythonType": "int"
+      },
+      {
+        "name": "FormNo",
+        "pythonType": "str"
+      },
+      {
+        "name": "IsstblID",
+        "pythonType": "int"
+      }
+    ]
+  },
+  "counts": {
+    "Essential": 12,
+    "2Description": 353,
+    "5Receive": 178,
+    "6Issue": 230,
+    "7Consumption": 405
+  }
+}
