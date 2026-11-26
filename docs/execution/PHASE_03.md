@@ -109,32 +109,40 @@ Phase 3 is complete when:
 | WP ID | Component | Scope | Estimated Effort |
 |-------|-----------|-------|------------------|
 | WP-03A | Decisions and Access Matrix | Resolve BEH-03/04/05, document access matrix, exemptions | 2-3 days |
-| WP-03B | Session Management | Lifecycle, timeout, renewal, cache invalidation | 3-4 days |
-| WP-03C | Role and Permission System | Role model, permission checks, policy engine | 3-4 days |
-| WP-03D | User Administration + First-Admin | CRUD, first-admin setup, disable after use | 3-4 days |
-| WP-03E | Audit Logging | Identity events, admin actions, session events | 2-3 days |
-| WP-03F | Integration and Testing | Full flows, BEH verification, regression | 2-3 days |
-| WP-03G | UAT Preparation | Documentation, UAT guide, handoff to Phase 4 | 1-2 days |
+| WP-03B | First-Admin Setup | One-time initialization, disable after use, bootstrap testing | 2-3 days |
+| WP-03C | Session Management | Lifecycle, timeout, renewal (defer BEH-03 to WP-03E) | 2-3 days |
+| WP-03D | User Administration | CRUD, role assignment, account activation/deactivation | 2-3 days |
+| WP-03E | Role and Permission System + BEH | Permissions, BEH-03/04/05 implementation | 3-4 days |
+| WP-03F | Audit Logging | Identity events, admin actions, BEH events | 2-3 days |
+| WP-03G | Integration and Testing | Full flows, BEH verification, regression | 2-3 days |
+| WP-03H | UAT Preparation | Documentation, UAT guide, handoff to Phase 4 | 1-2 days |
 
-**Total Estimated Duration:** 16-23 days (single developer, sequential work)
+**Total Estimated Duration:** 16-24 days (single developer, sequential work)
 
 ### Implementation Order and Dependencies
 
 ```
 WP-03A (Decisions & Matrix) → Must complete before implementation
     ↓
-WP-03B (Session) → Implements matrix decisions
+WP-03B (First-Admin) → Need admin user to test everything
     ↓
-WP-03C (Permissions) → Implements BEH-03/04/05 resolution
+WP-03C (Session) → Session lifecycle (BEH-03 deferred)
     ↓
-WP-03D (User Admin + First-Admin) → Needs permission checks
+WP-03D (User Admin) → Can now create/disable users
     ↓
-WP-03E (Audit) → Needs complete flows to log
+WP-03E (Permissions + BEH) → Now can implement BEH-03/04/05
     ↓
-WP-03F (Integration) → Validates all components, BEH tests
+WP-03F (Audit) → Log complete flows
     ↓
-WP-03G (UAT) → Final verification
+WP-03G (Integration) → Full BEH verification with all components
+    ↓
+WP-03H (UAT) → Final verification
 ```
+
+**Key Dependencies:**
+- First-admin (WP-03B) needed before any authenticated testing
+- User admin (WP-03D) needed before BEH-03 (disabled accounts) can be implemented
+- BEH-03/04/05 implementation (WP-03E) requires user admin to be complete
 
 ---
 
@@ -185,7 +193,7 @@ WP-03G (UAT) → Final verification
 
 ---
 
-### WP-03B: Session Management
+### WP-03B: First-Admin Setup
 
 **Implementer:** Claude Code  
 **Reviewer:** Codex (if available) / Owner  
@@ -194,33 +202,38 @@ WP-03G (UAT) → Final verification
 **Depends On:** WP-03A complete and approved
 
 **Scope:**
-- Implement decisions from WP-03A
-- Complete session lifecycle (create, validate, renew, destroy)
-- Configurable timeout (default 15 minutes from Phase 1)
-- Session renewal per WP-03A decision
-- Session invalidation (logout, admin revoke, BEH-03 disabled account)
-- Concurrent session handling per WP-03A decision
-- Session storage per WP-03A decision
+- Implement first-admin setup per WP-03A decision
+- One-time initialization (triggered per WP-03A approach)
+- Credential handling per WP-03A decision
+- Disable mechanism after successful initialization
+- Security checks (cannot re-initialize)
+- Bootstrap admin account for testing
 
 **Deliverables:**
-- `backend/app/core/sessions.py` - Session manager
-- Configuration for session policies
-- Session renewal logic
-- BEH-03 implementation (disabled account handling)
-- Tests for lifecycle, timeout, renewal, invalidation, BEH-03
+- `/api/setup/first-admin` endpoint OR command-line tool (per WP-03A)
+- First-admin setup logic (one-time use)
+- First-admin disable mechanism
+- Configuration/state to track initialization
+- Tests for setup, disable, re-initialization prevention
+- Bootstrap admin for all subsequent WP testing
 
 **Acceptance Criteria:**
-- Sessions expire after configured timeout
-- Renewal works per WP-03A decision
-- Logout destroys session
-- Admin can revoke sessions
-- BEH-03: Disabled accounts handled per decision
-- Phase 1 15-minute TTL preserved as default
-- Tests verify all lifecycle states and BEH-03
+- First-admin setup works per WP-03A approach
+- Creates first admin account successfully
+- Becomes unavailable after first use
+- Cannot be re-initialized (security test)
+- Clear error if attempted after initialization
+- Provides admin account for WP-03C+ testing
+- Tests verify one-time use and disable
+
+**Why First:**
+- All subsequent WPs need an admin user for testing
+- Cannot test authenticated endpoints without first-admin
+- Establishes baseline for user administration testing
 
 ---
 
-### WP-03C: Role and Permission System
+### WP-03C: Session Management
 
 **Implementer:** Claude Code  
 **Reviewer:** Codex (if available) / Owner  
@@ -229,36 +242,40 @@ WP-03G (UAT) → Final verification
 **Depends On:** WP-03A, WP-03B
 
 **Scope:**
-- Implement BEH-04/05 decisions from WP-03A
-- Role model (admin, officer, guest from Phase 1 + extensible)
-- Permission model per WP-03A decision
-- Permission checks integrated with guards
-- BEH-04: Multiple role combination per decision
-- BEH-05: Permission/guard precedence per decision
-- Policy engine for complex rules
-- Permission cache (invalidated on role changes)
+- Implement session policies from WP-03A
+- Complete session lifecycle (create, validate, renew, destroy)
+- Configurable timeout (default 15 minutes from Phase 1)
+- Session renewal per WP-03A decision
+- Session invalidation (logout, admin revoke)
+- Concurrent session handling per WP-03A decision
+- Session storage per WP-03A decision
+- **Note:** BEH-03 (disabled account session handling) deferred to WP-03E
 
 **Deliverables:**
-- `backend/app/core/permissions.py` - Permission system
-- Database schema for roles and permissions
-- Guard updates (require_permission dependency)
-- BEH-04 implementation (role combination)
-- BEH-05 implementation (precedence rules)
-- Permission configuration
-- Tests for role checks, permissions, caching, BEH-04/05
+- `backend/app/core/sessions.py` - Session manager
+- Configuration for session policies
+- Session renewal logic
+- Admin session revocation endpoint
+- Tests for lifecycle, timeout, renewal, invalidation
 
 **Acceptance Criteria:**
-- Three Phase 1 roles work (admin, officer, guest)
-- Clinical access enforcement preserved
-- BEH-04: Multiple roles handled per decision
-- BEH-05: Permission/guard conflicts resolved per decision
-- New permissions definable per WP-03A approach
-- Permission cache invalidates correctly
-- Tests verify enforcement, caching, BEH-04/05
+- Sessions expire after configured timeout
+- Renewal works per WP-03A decision
+- Logout destroys session
+- Admin can revoke sessions (uses first-admin from WP-03B)
+- Concurrent sessions handled per WP-03A decision
+- Phase 1 15-minute TTL preserved as default
+- Tests verify all lifecycle states
+- **BEH-03 explicitly deferred** (need user admin from WP-03D)
+
+**Why BEH-03 Deferred:**
+- Cannot disable accounts until WP-03D (User Administration)
+- Cannot test disabled account session behavior without user CRUD
+- BEH-03 will be implemented in WP-03E after user admin exists
 
 ---
 
-### WP-03D: User Administration and First-Admin Setup
+### WP-03D: User Administration
 
 **Implementer:** Claude Code  
 **Reviewer:** Codex (if available) / Owner  
@@ -269,45 +286,87 @@ WP-03G (UAT) → Final verification
 **Scope:**
 - API endpoints for user CRUD (admin-only per access matrix)
 - Role assignment/revocation
-- Account activation/deactivation (triggers BEH-03)
+- **Account activation/deactivation** (enables BEH-03 testing)
 - Password change per WP-03A policy
 - User listing and search
-- **First-admin setup** per WP-03A decision
-- **First-admin disable** after successful initialization
 - Admin-only access controls
 
 **Deliverables:**
 - `/api/users` endpoints (list, create, update, delete, change password)
-- `/api/setup/first-admin` endpoint (or command-line tool)
-- First-admin setup logic (one-time use)
-- First-admin disable mechanism
+- `/api/users/{id}/activate` and `/api/users/{id}/deactivate`
 - Permission checks on all admin endpoints
-- Tests for CRUD operations, permissions, first-admin
+- Tests for CRUD operations, permissions
+- Account deactivation tests (prerequisite for BEH-03)
 
 **Acceptance Criteria:**
 - Admin can create/update/delete users
 - Admin can assign/revoke roles
+- **Admin can activate/deactivate accounts**
 - Password changes work per WP-03A policy
 - Non-admin cannot access user management
-- Deleted/deactivated users cannot login (BEH-03)
-- **First-admin setup works exactly once**
-- **First-admin setup becomes unavailable after use**
-- Tests verify all operations, permissions, first-admin
+- Deactivated users cannot login
+- Tests verify all operations and permissions
 
-**Key Security:**
-- First-admin setup must check if already initialized
-- First-admin setup must not be callable after first admin exists
-- Clear error if first-admin attempted when already initialized
+**Why Now:**
+- Provides account deactivation needed for BEH-03
+- Must come before WP-03E (permissions + BEH)
+- Builds on first-admin from WP-03B and sessions from WP-03C
 
 ---
 
-### WP-03E: Audit Logging
+### WP-03E: Role and Permission System + BEH Implementation
 
 **Implementer:** Claude Code  
 **Reviewer:** Codex (if available) / Owner  
 **Autonomy:** Level B (autonomous within approved WP-03A decisions)  
 **Branch:** `phase-03/claude/wp-03e`  
 **Depends On:** WP-03A, WP-03B, WP-03C, WP-03D
+
+**Scope:**
+- Implement BEH-03/04/05 decisions from WP-03A
+- Role model (admin, officer, guest from Phase 1 + extensible)
+- Permission model per WP-03A decision
+- Permission checks integrated with guards
+- **BEH-03: Disabled account session handling** (now possible with WP-03D)
+- **BEH-04: Multiple role combination** per decision
+- **BEH-05: Permission/guard precedence** per decision
+- Policy engine for complex rules
+- Permission cache (invalidated on role changes)
+
+**Deliverables:**
+- `backend/app/core/permissions.py` - Permission system
+- Database schema for roles and permissions
+- Guard updates (require_permission dependency)
+- **BEH-03 implementation** (session invalidation on account disable)
+- **BEH-04 implementation** (role combination)
+- **BEH-05 implementation** (precedence rules)
+- Permission configuration
+- Tests for role checks, permissions, caching, BEH-03/04/05
+
+**Acceptance Criteria:**
+- Three Phase 1 roles work (admin, officer, guest)
+- Clinical access enforcement preserved
+- **BEH-03: Disabled accounts handled per decision** (session behavior)
+- **BEH-04: Multiple roles handled per decision**
+- **BEH-05: Permission/guard conflicts resolved per decision**
+- New permissions definable per WP-03A approach
+- Permission cache invalidates correctly
+- Tests verify enforcement, caching, all three BEH scenarios
+
+**Why Now:**
+- WP-03D provides account deactivation needed for BEH-03
+- Can now test disabled account session behavior
+- All prerequisites (first-admin, sessions, user admin) in place
+
+---
+
+### WP-03F: Audit Logging
+
+**Implementer:** Claude Code  
+**Reviewer:** Codex (if available) / Owner  
+**Autonomy:** Level B (autonomous within approved WP-03A decisions)  
+**Branch:** `phase-03/claude/wp-03f`  
+**Depends On:** WP-03A, WP-03B, WP-03C, WP-03D, WP-03E
 
 **Scope:**
 - Audit log structure and storage
@@ -337,16 +396,16 @@ WP-03G (UAT) → Final verification
 
 ---
 
-### WP-03F: Integration and Testing
+### WP-03G: Integration and Testing
 
 **Implementer:** Claude Code  
 **Reviewer:** Codex (if available) / Owner  
 **Autonomy:** Level B  
-**Branch:** `phase-03/claude/wp-03f`  
+**Branch:** `phase-03/claude/wp-03g`  
 **Depends On:** All previous WPs
 
 **Scope:**
-- Full authentication flows (login → use → logout)
+- Full authentication flows (first-admin → user admin → login → use → logout)
 - **BEH-03/04/05 verification tests**
 - First-admin setup → disable verification
 - Permission enforcement across all endpoints per access matrix
@@ -377,13 +436,13 @@ WP-03G (UAT) → Final verification
 
 ---
 
-### WP-03G: UAT Preparation
+### WP-03H: UAT Preparation
 
 **Implementer:** Claude Code  
 **Reviewer:** Owner  
 **Autonomy:** Level B  
-**Branch:** `phase-03/claude/wp-03g`  
-**Depends On:** WP-03F
+**Branch:** `phase-03/claude/wp-03h`  
+**Depends On:** WP-03G
 
 **Scope:**
 - Phase 3 UAT guide (identity journeys including BEH tests)
@@ -433,7 +492,8 @@ WP-03G (UAT) → Final verification
 | WP-03D | Claude Code | Codex / Owner | Owner |
 | WP-03E | Claude Code | Codex / Owner | Owner |
 | WP-03F | Claude Code | Codex / Owner | Owner |
-| WP-03G | Claude Code | Owner | Owner |
+| WP-03G | Claude Code | Codex / Owner | Owner |
+| WP-03H | Claude Code | Owner | Owner |
 
 ---
 
@@ -472,12 +532,13 @@ Same as Phase 2:
 master (protected)
   └── phase-03/integration
        ├── phase-03/claude/wp-03a (decisions + matrix)
-       ├── phase-03/claude/wp-03b (sessions)
-       ├── phase-03/claude/wp-03c (permissions)
-       ├── phase-03/claude/wp-03d (user admin + first-admin)
-       ├── phase-03/claude/wp-03e (audit)
-       ├── phase-03/claude/wp-03f (integration)
-       └── phase-03/claude/wp-03g (UAT)
+       ├── phase-03/claude/wp-03b (first-admin setup)
+       ├── phase-03/claude/wp-03c (sessions)
+       ├── phase-03/claude/wp-03d (user admin)
+       ├── phase-03/claude/wp-03e (permissions + BEH)
+       ├── phase-03/claude/wp-03f (audit)
+       ├── phase-03/claude/wp-03g (integration)
+       └── phase-03/claude/wp-03h (UAT)
 ```
 
 ---
@@ -556,18 +617,19 @@ master (protected)
 
 ## 11. Timeline and Milestones
 
-**Estimated Duration:** 16-23 days (single developer)
+**Estimated Duration:** 16-24 days (single developer)
 
 **Critical Path:** WP-03A must complete before any implementation begins
 
 Milestones:
 - Day 2-3: **WP-03A decisions approved** (BLOCKS all implementation)
-- Day 6-7: Session management complete
-- Day 10-11: Permissions complete (BEH-04/05 implemented)
-- Day 14-15: User admin + first-admin complete
-- Day 17-18: Audit logging complete
-- Day 20-21: Integration testing complete (BEH verification)
-- Day 22-23: UAT ready
+- Day 5-6: First-admin setup complete (bootstrap for testing)
+- Day 8-9: Session management complete
+- Day 12-13: User administration complete (enables BEH-03)
+- Day 16-17: Permissions + BEH-03/04/05 complete
+- Day 19-20: Audit logging complete
+- Day 22-23: Integration testing complete (BEH verification)
+- Day 24: UAT ready
 
 ---
 
