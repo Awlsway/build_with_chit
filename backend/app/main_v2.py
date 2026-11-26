@@ -4,22 +4,28 @@ Preserves Phase 1 behavior while using new foundations:
 - Configuration from core.config (TOML + env)
 - Storage initialization with schema versioning
 - State ownership boundaries
+- Structured errors from core.errors
+- Authentication guards from core.guards
 """
 import secrets
 import time
 import sys
 from pathlib import Path
 from typing import Literal, Optional
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, Request, Response, Depends
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
 from .core.config import get_config, Config
+from .core.errors import invalid_credentials, source_unavailable
+from .core.guards import get_current_user, require_clinical_access
+from .core.logging import get_logger, log_config_loaded
 from .repositories.accounts import Accounts
 from .repositories.access_ado import read_pair
 from .services.reach import calculate_reach
 
 
+logger = get_logger(__name__)
 COOKIE = 'lan_session'
 
 
@@ -42,6 +48,13 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
     app = FastAPI(title='LAN Dashboard', docs_url=None, redoc_url=None)
 
+    # Log configuration (secrets redacted)
+    log_config_loaded(logger, {
+        'reporting_year': config.app.reporting_year,
+        'adapter': config.app.adapter,
+        'storage_root': str(config.storage.root)
+    })
+
     # Initialize accounts repository with configured path
     accounts_path = config.storage.get_accounts_path()
     accounts = Accounts(accounts_path)
@@ -51,13 +64,6 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     # Sessions in memory (cleared on restart)
     sessions = {}
     app.state.sessions = sessions
-
-    def get_user(request: Request):
-        """Get authenticated user from session."""
-        session = sessions.get(request.cookies.get(COOKIE, ''))
-        if not session or session['expires'] <= time.monotonic() or session['scheme'] != request.url.scheme:
-            raise HTTPException(401, detail={'code': 'authentication_required'})
-        return session['user']
 
     @app.get('/api/health')
     def health():
@@ -71,7 +77,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     def login(body: Login, request: Request, response: Response):
         authenticated = accounts.verify(body.username, body.password)
         if not authenticated:
-            raise HTTPException(401, detail={'code': 'invalid_credentials'})
+            raise invalid_credentials()
 
         # Clear previous session
         previous = request.cookies.get(COOKIE)
@@ -95,8 +101,8 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         return authenticated
 
     @app.get('/api/me')
-    def me(request: Request):
-        return get_user(request)
+    def me(user: dict = Depends(get_current_user)):
+        return user
 
     @app.post('/api/logout')
     def logout(request: Request, response: Response):
@@ -135,27 +141,21 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         )
 
     @app.get('/api/data')
-    def data(request: Request, period: Literal['annual', 'jan-jun', 'jul-dec'] = 'annual'):
+    def data(period: Literal['annual', 'jan-jun', 'jul-dec'] = 'annual',
+             user: dict = Depends(require_clinical_access)):
         """Get clinical data for authenticated user.
 
         Phase 2: Uses configured sources and reporting year.
         Phase 4 will add complete loading/publication workflows.
         """
-        authenticated = get_user(request)
-        if authenticated['role'] not in ('admin', 'officer'):
-            raise HTTPException(403, detail={'code': 'clinical_access_denied'})
-
         try:
             rows, evidence = (source_loader or load_configured_pair)()
         except ValueError as e:
             # Configuration error - sources not configured
-            raise HTTPException(503, detail={
-                'code': 'source_not_configured',
-                'message': 'MIS/LMIS source paths not configured'
-            }) from None
+            raise source_unavailable(configured=False) from None
         except Exception:
             # Read/parse error - never expose driver exceptions, paths or passwords
-            raise HTTPException(503, detail={'code': 'source_pair_unavailable'}) from None
+            raise source_unavailable(configured=True) from None
 
         return {
             'kpis': [calculate_reach(rows, period, config.app.reporting_year)],
