@@ -813,6 +813,14 @@ Milestones:
 - Backward compatibility requirements added
 - Migration strategies documented
 
+**v1.3 → v1.4:**
+- Fixed file paths: docs/phase_3_evidence/ → docs/ (no new directory)
+- Clarified Redis requires dependency installation
+- Added database migration strategy (schema v1 → v2)
+- Specified audit storage (separate audit.db)
+- Added retention enforcement note (requires cleanup task)
+- Made all assumptions explicit
+
 ---
 
 ## 14. Approval
