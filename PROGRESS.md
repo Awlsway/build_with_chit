@@ -30,22 +30,33 @@
 
 ### WP-02A Complete (26 November 2026)
 
-**Status:** ✅ Ready for independent review by Codex
+**Status:** ✅ Review findings addressed - Ready for re-review
+
+**Independent Review:** Completed by Codex at commit 07849d7
+- Found 5 high/medium priority issues + test corrections needed
+- All findings addressed in commit cb0e1a3
+
+**Corrections Applied:**
+1. ✅ Reporting year passed to calculations (not hardcoded)
+2. ✅ TOML password boundary enforced (rejected + masked)
+3. ✅ Database schema validation strengthened (version + structure)
+4. ✅ Custom account paths resolved to absolute consistently
+5. ✅ Phase 2 startup path provided (backend/start.py)
+6. ✅ Test corrections (7 new/fixed tests)
 
 **Deliverables:**
 - ✅ Core configuration system (TOML + env variables, validated)
 - ✅ Storage initialization with schema versioning
 - ✅ State ownership map (memory vs persistent)
-- ✅ Phase 1 integration (main_v2.py, updated Accounts)
+- ✅ Phase 1 integration (main_v2.py, start.py)
 - ✅ Documentation (config.toml.example, CONFIGURATION.md)
-- ✅ Comprehensive test coverage (37 tests total)
-- ✅ Integration tests verifying Phase 1 behavior preserved
+- ✅ Comprehensive test coverage (41 tests after corrections)
 
-**Commits:** a6a3cff, 8161e28, 7cd0bed, 5a4b2f1
+**Commits:** a6a3cff, 8161e28, 7cd0bed, f613e61, 07849d7, cb0e1a3
 
-**Review Document:** See `docs/WP-02A_SUMMARY.md` for complete details
+**Review Document:** `docs/WP-02A_SUMMARY.md` (updated with corrections)
 
-**Next:** Awaiting Codex's independent technical review before PR to phase-02/integration
+**Next:** Awaiting Codex's verification of corrections, then merge to phase-02/integration
 
 ---
 
