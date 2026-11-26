@@ -22,9 +22,9 @@ def test_init_fresh_accounts_db(tmp_path):
     version = get_schema_version(db_path)
     assert version == SchemaVersion.ACCOUNTS_V1
 
-    # Verify accounts table exists
+    # Verify users table exists (Phase 1 schema name)
     conn = sqlite3.connect(db_path)
-    cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='accounts'")
+    cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")
     assert cursor.fetchone() is not None
     conn.close()
 
@@ -38,8 +38,8 @@ def test_init_existing_accounts_db_same_version(tmp_path):
 
     # Add test data
     conn = sqlite3.connect(db_path)
-    conn.execute("INSERT INTO accounts (username, password_hash, role) VALUES (?, ?, ?)",
-                 ('testuser', 'hash123', 'admin'))
+    conn.execute("INSERT INTO users (username, hash, role) VALUES (?, ?, ?)",
+                 ('testuser', b'hash123', 'admin'))
     conn.commit()
     conn.close()
 
@@ -48,7 +48,7 @@ def test_init_existing_accounts_db_same_version(tmp_path):
 
     # Verify data still exists
     conn = sqlite3.connect(db_path)
-    cursor = conn.execute("SELECT username FROM accounts WHERE username='testuser'")
+    cursor = conn.execute("SELECT username FROM users WHERE username='testuser'")
     assert cursor.fetchone() is not None
     conn.close()
 
@@ -106,18 +106,17 @@ def test_newer_schema_raises_error(tmp_path):
 
 
 def test_accounts_table_schema(tmp_path):
-    """Test that accounts table has correct schema."""
+    """Test that users table has correct schema."""
     db_path = tmp_path / 'accounts.db'
     init_accounts_db(db_path)
 
     conn = sqlite3.connect(db_path)
-    cursor = conn.execute("PRAGMA table_info(accounts)")
+    cursor = conn.execute("PRAGMA table_info(users)")
     columns = {row[1]: row[2] for row in cursor.fetchall()}
 
     assert 'username' in columns
-    assert 'password_hash' in columns
+    assert 'hash' in columns
     assert 'role' in columns
-    assert 'active' in columns
 
     conn.close()
 

@@ -50,12 +50,13 @@ def init_accounts_db(db_path: Path) -> None:
             )
         ''')
 
+        # Create accounts table compatible with existing Phase 1 schema
+        # Uses 'users' table name and 'hash' column to match Phase 1
         conn.execute('''
-            CREATE TABLE IF NOT EXISTS accounts (
+            CREATE TABLE IF NOT EXISTS users (
                 username TEXT PRIMARY KEY NOT NULL,
-                password_hash TEXT NOT NULL,
-                role TEXT NOT NULL,
-                active INTEGER NOT NULL DEFAULT 1
+                hash BLOB NOT NULL,
+                role TEXT NOT NULL CHECK(role IN ('admin','officer','guest'))
             )
         ''')
 
