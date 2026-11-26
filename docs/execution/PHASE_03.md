@@ -233,7 +233,7 @@ WP-03H (UAT) → Final verification
 
 ---
 
-### WP-03C: Session Management
+### WP-03C: Session Management Extensions
 
 **Implementer:** Claude Code  
 **Reviewer:** Codex (if available) / Owner  
@@ -242,40 +242,54 @@ WP-03H (UAT) → Final verification
 **Depends On:** WP-03A, WP-03B
 
 **Scope:**
-- Implement session policies from WP-03A
-- Complete session lifecycle (create, validate, renew, destroy)
-- Configurable timeout (default 15 minutes from Phase 1)
-- Session renewal per WP-03A decision
-- Session invalidation (logout, admin revoke)
-- Concurrent session handling per WP-03A decision
-- Session storage per WP-03A decision
+- **Extend** Phase 2 session implementation (NOT rewrite)
+- Add session renewal per WP-03A decision
+- Add logout endpoint (session destruction)
+- Add admin session revocation endpoint
+- Concurrent session handling per WP-03A decision (if multiple allowed)
+- **Preserve** existing session validation from Phase 2 guards
 - **Note:** BEH-03 (disabled account session handling) deferred to WP-03E
 
+**What Phase 2 Already Has:**
+- Session creation (main_v2.py login endpoint)
+- Session validation (guards.py get_current_user)
+- Expiration checking (time.monotonic() + 900)
+- Scheme validation (http/https)
+- 15-minute TTL
+
+**What Phase 3 Adds:**
+- Session renewal logic (extend expiration on activity)
+- POST /api/logout endpoint
+- POST /api/admin/sessions/{session_id}/revoke endpoint
+- Concurrent session tracking (if WP-03A allows multiple)
+- Session storage abstraction (if WP-03A chooses Redis)
+
 **Deliverables:**
-- `backend/app/core/sessions.py` - Session manager
-- Configuration for session policies
-- Session renewal logic
-- Admin session revocation endpoint
-- Tests for lifecycle, timeout, renewal, invalidation
+- Session renewal logic in existing guards OR new session manager
+- `/api/logout` endpoint
+- `/api/admin/sessions/{session_id}/revoke` endpoint
+- Session list/query for admin (if needed for revocation)
+- Configuration for renewal policy per WP-03A
+- Tests for renewal, logout, revocation
 
 **Acceptance Criteria:**
-- Sessions expire after configured timeout
+- Phase 2 session validation **still works** (no breaking changes)
 - Renewal works per WP-03A decision
 - Logout destroys session
-- Admin can revoke sessions (uses first-admin from WP-03B)
-- Concurrent sessions handled per WP-03A decision
-- Phase 1 15-minute TTL preserved as default
-- Tests verify all lifecycle states
+- Admin can list and revoke sessions
+- 15-minute default TTL preserved
+- Tests verify new functionality without breaking Phase 2
 - **BEH-03 explicitly deferred** (need user admin from WP-03D)
 
-**Why BEH-03 Deferred:**
-- Cannot disable accounts until WP-03D (User Administration)
-- Cannot test disabled account session behavior without user CRUD
-- BEH-03 will be implemented in WP-03E after user admin exists
+**Migration Strategy:**
+- Keep Phase 2 `app.state.sessions` dict
+- Add renewal to existing validation in guards
+- Add new endpoints only (no refactoring of existing code)
+- If Redis chosen in WP-03A, create abstraction layer
 
 ---
 
-### WP-03D: User Administration
+### WP-03D: User Administration API
 
 **Implementer:** Claude Code  
 **Reviewer:** Codex (if available) / Owner  
@@ -284,37 +298,58 @@ WP-03H (UAT) → Final verification
 **Depends On:** WP-03A, WP-03B, WP-03C
 
 **Scope:**
-- API endpoints for user CRUD (admin-only per access matrix)
-- Role assignment/revocation
-- **Account activation/deactivation** (enables BEH-03 testing)
-- Password change per WP-03A policy
-- User listing and search
-- Admin-only access controls
+- **Wrap** existing Accounts class with API endpoints (NOT rewrite)
+- Add account activation/deactivation
+- Add role assignment API
+- Add password change API per WP-03A policy
+- Add user listing and search
+- Admin-only access controls per access matrix
+
+**What Phase 2 Already Has:**
+- `Accounts` class with create() and verify()
+- `users` table with username, hash, role
+- Schema versioning via init_accounts_db()
+- Password hashing with bcrypt
+- Three roles: admin, officer, guest
+
+**What Phase 3 Adds:**
+- GET /api/users (list users)
+- POST /api/users (create user - wraps Accounts.create())
+- PUT /api/users/{id} (update user)
+- DELETE /api/users/{id} OR /api/users/{id}/deactivate
+- PUT /api/users/{id}/role (assign role)
+- PUT /api/users/{id}/password (change password)
+- PUT /api/users/{id}/activate and /api/users/{id}/deactivate
+- User search/filter
+- **Active flag** in database (for soft delete if chosen in WP-03A)
 
 **Deliverables:**
-- `/api/users` endpoints (list, create, update, delete, change password)
-- `/api/users/{id}/activate` and `/api/users/{id}/deactivate`
-- Permission checks on all admin endpoints
-- Tests for CRUD operations, permissions
-- Account deactivation tests (prerequisite for BEH-03)
+- API endpoints wrapping existing Accounts class
+- Database migration for `active` column (if soft delete chosen)
+- Password change logic (wraps bcrypt from Accounts)
+- Role assignment validation
+- Permission checks on all endpoints (admin-only)
+- Tests for all CRUD operations
 
 **Acceptance Criteria:**
-- Admin can create/update/delete users
-- Admin can assign/revoke roles
-- **Admin can activate/deactivate accounts**
+- Phase 2 Accounts.create() **still works** (backward compatible)
+- Phase 2 Accounts.verify() **still works**
+- Admin can list/create/update/delete users via API
+- Admin can activate/deactivate accounts
 - Password changes work per WP-03A policy
-- Non-admin cannot access user management
-- Deactivated users cannot login
-- Tests verify all operations and permissions
+- Deactivated users cannot login (Accounts.verify returns None)
+- Tests verify backward compatibility + new features
 
-**Why Now:**
-- Provides account deactivation needed for BEH-03
-- Must come before WP-03E (permissions + BEH)
-- Builds on first-admin from WP-03B and sessions from WP-03C
+**Migration Strategy:**
+- Keep existing Accounts class
+- Add `active` column to users table (default True)
+- Update Accounts.verify() to check active flag
+- Wrap create/verify in API endpoints
+- No breaking changes to Phase 2 code
 
 ---
 
-### WP-03E: Role and Permission System + BEH Implementation
+### WP-03E: Permission System and BEH Implementation
 
 **Implementer:** Claude Code  
 **Reviewer:** Codex (if available) / Owner  
@@ -323,40 +358,57 @@ WP-03H (UAT) → Final verification
 **Depends On:** WP-03A, WP-03B, WP-03C, WP-03D
 
 **Scope:**
+- **Layer permissions ON TOP OF** existing Phase 2 roles (NOT replace)
 - Implement BEH-03/04/05 decisions from WP-03A
-- Role model (admin, officer, guest from Phase 1 + extensible)
-- Permission model per WP-03A decision
-- Permission checks integrated with guards
+- Add permission checks alongside existing role checks
 - **BEH-03: Disabled account session handling** (now possible with WP-03D)
 - **BEH-04: Multiple role combination** per decision
 - **BEH-05: Permission/guard precedence** per decision
-- Policy engine for complex rules
-- Permission cache (invalidated on role changes)
+- Permission cache
+
+**What Phase 2 Already Has:**
+- Three roles: admin, officer, guest
+- `require_clinical_access` guard (checks admin/officer)
+- Role stored in users table
+- Guards use FastAPI Depends()
+
+**What Phase 3 Adds:**
+- Permission model (actions on resources) ON TOP OF roles
+- Permission table in database
+- Role-permission mapping
+- New guard: `require_permission(action, resource)`
+- BEH-03: Session invalidation when account deactivated
+- BEH-04: Multiple role handling (if allowed in WP-03A)
+- BEH-05: Permission precedence over legacy guards
+- Permission cache with invalidation
 
 **Deliverables:**
 - `backend/app/core/permissions.py` - Permission system
-- Database schema for roles and permissions
-- Guard updates (require_permission dependency)
-- **BEH-03 implementation** (session invalidation on account disable)
-- **BEH-04 implementation** (role combination)
+- Database schema for permissions and role_permissions
+- New guard: `require_permission()` dependency
+- **BEH-03 implementation** (hook WP-03D deactivation to kill sessions)
+- **BEH-04 implementation** (role combination logic if multiple roles)
 - **BEH-05 implementation** (precedence rules)
 - Permission configuration
-- Tests for role checks, permissions, caching, BEH-03/04/05
+- **Keep** existing `require_clinical_access` working
+- Tests for permissions, BEH-03/04/05
 
 **Acceptance Criteria:**
-- Three Phase 1 roles work (admin, officer, guest)
-- Clinical access enforcement preserved
-- **BEH-03: Disabled accounts handled per decision** (session behavior)
-- **BEH-04: Multiple roles handled per decision**
-- **BEH-05: Permission/guard conflicts resolved per decision**
-- New permissions definable per WP-03A approach
-- Permission cache invalidates correctly
-- Tests verify enforcement, caching, all three BEH scenarios
+- Phase 2 roles **still work** (admin/officer/guest)
+- Phase 2 `require_clinical_access` **still works**
+- New permission system works alongside roles
+- **BEH-03: Deactivated accounts' sessions handled per decision**
+- **BEH-04: Multiple roles (if allowed) handled per decision**
+- **BEH-05: Conflicts resolved per decision**
+- Permission cache invalidates on role/permission changes
+- Tests verify Phase 2 compatibility + new BEH scenarios
 
-**Why Now:**
-- WP-03D provides account deactivation needed for BEH-03
-- Can now test disabled account session behavior
-- All prerequisites (first-admin, sessions, user admin) in place
+**Migration Strategy:**
+- Keep Phase 2 role-based guards
+- Add permission layer as optional enhancement
+- BEH-03: Hook into WP-03D deactivation
+- BEH-05: Permission checks run AFTER role checks (or per decision)
+- No breaking changes to existing guards
 
 ---
 
@@ -722,19 +774,28 @@ Milestones:
 
 ## 13. Changes from Previous Version
 
-**Version 1.0 → 1.1 Changes:**
+**Version 1.0 → 1.1 → 1.2 → 1.3 Changes:**
 
-1. **Added WP-03A:** Decisions and Access Matrix (REQUIRED before implementation)
-2. **Reordered work packages:** WP-03A must complete first
-3. **Added BEH-03/04/05 resolution** to scope
-4. **Added first-admin setup** (was missing)
-5. **Removed contradictory self-service** language
-6. **Added access matrix documentation** requirement
-7. **Added setup/login exemption** documentation
-8. **Made all 04 roadmap requirements** explicit
-9. **Updated timeline:** 16-23 days (was 13-19)
-10. **Changed WP-03A to Level C autonomy** (owner decisions required)
-11. **Added BEH test scenarios** to integration and UAT
+**v1.0 → v1.1:**
+- Added WP-03A (Decisions & Access Matrix)
+- Added BEH-03/04/05 resolution requirement
+- Added first-admin setup
+- Resolved self-service contradictions
+- Made roadmap requirements explicit
+
+**v1.1 → v1.2:**
+- Fixed sequence order (first-admin early, BEH late)
+- 8 WPs instead of 6
+- BEH-03 deferred to WP-03E
+
+**v1.2 → v1.3:**
+- **Critical: Changed from "rewrite" to "extend" Phase 2**
+- WP-03C: Extends existing sessions (not complete rewrite)
+- WP-03D: Wraps existing Accounts class (not new implementation)
+- WP-03E: Layers permissions ON TOP OF existing roles (not replacement)
+- Explicit preservation of Phase 2 code
+- Backward compatibility requirements added
+- Migration strategies documented
 
 ---
 
