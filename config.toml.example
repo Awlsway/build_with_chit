@@ -1,0 +1,20 @@
+# LAN Dashboard Configuration
+
+# Reporting year for calculations and resources
+[app]
+reporting_year = 2026
+adapter = "ado-ace16"  # Options: "ado-ace16", "pyodbc-diagnostic"
+
+# Writable application storage
+[storage]
+# root = ".private"  # Uncomment to override default
+# accounts_db = ".private/accounts.db"  # Uncomment to specify custom path
+
+# MIS/LMIS source paths
+# Configure via environment variables for security:
+#   LAN_MIS_PATH=/path/to/mis.mdb
+#   LAN_MIS_PASSWORD=password
+#   LAN_LMIS_PATH=/path/to/lmis.mdb
+#   LAN_LMIS_PASSWORD=password
+#
+# [source] section intentionally omitted - use environment variables only

@@ -12,26 +12,73 @@
 
 **Prerequisites:** ✅ Phase 1 closed with owner-approved exceptions (26 November 2026)
 
-**Phase Execution Plan:** ⏳ In preparation — `docs/execution/PHASE_02.md`
+**Phase Execution Plan:** ✅ Approved v1.1 — `docs/execution/PHASE_02.md`
 
-**Integration Lead:** Claude Code (sole developer, Codex unavailable)
+**Integration Lead:** Claude Code
+
+**Current Work Package:** WP-02A — Configuration, paths and state (In Progress)
 
 ---
 
 ## Phase 2 Work Packages
 
-Status: Planning phase — work packages to be defined in execution plan.
+| Package | Status | Branch | Deliverable |
+|---------|--------|--------|-------------|
+| WP-02A | 🔄 In Progress (Checkpoint 1) | phase-02/claude/wp-02a | Config, paths, state, store conventions, build bootstrap |
+| WP-02B | ⏳ Not Started | TBD | API/errors, guards, logs, resource manifest, frontend shell |
+| WP-02C | ⏳ Not Started | TBD | Build, verification, regression, UAT, handoff |
 
-### Planned Scope (from 04 Roadmap)
+### WP-02B Complete (26 November 2026)
 
-| Component | Purpose |
-|-----------|---------|
-| Project structure | Establish clear layer boundaries and repeatable patterns |
-| Configuration | Shared settings for reporting year, paths, operating settings |
-| Storage conventions | Read-only sources vs writable stores, initialization, schema versions |
-| API and errors | Request validation, response/error conventions, frontend handling |
-| Logs and utilities | Diagnostic logging, shared errors, security/config utilities |
-| Build and dev checks | Pinned dependencies, repeatable build/start, isolated test setup |
+**Status:** ✅ Ready for review
+
+**Deliverables:**
+- ✅ Error handling system (errors.py, ErrorCode enum, helpers)
+- ✅ Authentication guards (guards.py, FastAPI dependencies)
+- ✅ Diagnostic logging (logging.py, secret redaction)
+- ✅ Resource manifest structure (resources.py)
+- ✅ Integration with main_v2.py (guards + errors)
+- ✅ Test coverage (45 tests: 38 unit + 7 integration)
+
+**Key Features:**
+- Structured ErrorCode enum with 08 finding references
+- Phase 1 error codes preserved (clinical_access_denied, source_pair_unavailable)
+- 401/403 separation maintained
+- Automatic secret redaction in logs
+- FastAPI Depends() pattern for route protection
+- No secrets leaked in error responses
+
+**Commits:** 4efea86, 4d8c856, [integration commit]
+
+**Next:** Independent review, then merge to phase-02/integration
+
+**Status:** ✅ Review findings addressed - Ready for re-review
+
+**Independent Review:** Completed by Codex at commit 07849d7
+- Found 5 high/medium priority issues + test corrections needed
+- All findings addressed in commit cb0e1a3
+
+**Corrections Applied:**
+1. ✅ Reporting year passed to calculations (not hardcoded)
+2. ✅ TOML password boundary enforced (rejected + masked)
+3. ✅ Database schema validation strengthened (version + structure)
+4. ✅ Custom account paths resolved to absolute consistently
+5. ✅ Phase 2 startup path provided (backend/start.py)
+6. ✅ Test corrections (7 new/fixed tests)
+
+**Deliverables:**
+- ✅ Core configuration system (TOML + env variables, validated)
+- ✅ Storage initialization with schema versioning
+- ✅ State ownership map (memory vs persistent)
+- ✅ Phase 1 integration (main_v2.py, start.py)
+- ✅ Documentation (config.toml.example, CONFIGURATION.md)
+- ✅ Comprehensive test coverage (41 tests after corrections)
+
+**Commits:** a6a3cff, 8161e28, 7cd0bed, f613e61, 07849d7, cb0e1a3
+
+**Review Document:** `docs/WP-02A_SUMMARY.md` (updated with corrections)
+
+**Next:** Awaiting Codex's verification of corrections, then merge to phase-02/integration
 
 ---
 

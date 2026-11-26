@@ -1,0 +1,109 @@
+"""Storage initialization and schema version management.
+
+Writable stores persist across restart. Fresh initialization does not reset existing data.
+Unsupported newer schemas must not be overwritten or silently downgraded.
+"""
+import sqlite3
+from pathlib import Path
+from typing import Optional
+
+
+class SchemaVersion:
+    """Schema version constants."""
+    ACCOUNTS_V1 = 1
+
+
+def init_accounts_db(db_path: Path) -> None:
+    """Initialize accounts database with schema version tracking.
+
+    Args:
+        db_path: Path to accounts.db
+
+    Raises:
+        RuntimeError: If existing schema is newer than supported version or invalid
+    """
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+
+    conn = sqlite3.connect(db_path)
+    try:
+        # Check existing schema version
+        cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_version'")
+        if cursor.fetchone():
+            # Schema exists - check version
+            cursor = conn.execute("SELECT version FROM schema_version LIMIT 1")
+            row = cursor.fetchone()
+            if row:
+                existing_version = row[0]
+
+                # Validate version is supported
+                if existing_version < 1:
+                    raise RuntimeError(
+                        f'Invalid schema version {existing_version}. Minimum supported version is 1.'
+                    )
+
+                if existing_version > SchemaVersion.ACCOUNTS_V1:
+                    raise RuntimeError(
+                        f'Accounts database schema v{existing_version} is newer than supported v{SchemaVersion.ACCOUNTS_V1}. '
+                        f'Cannot downgrade. Use newer application version or restore from backup.'
+                    )
+
+                # Validate that required tables exist for this version
+                if existing_version == SchemaVersion.ACCOUNTS_V1:
+                    cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")
+                    if not cursor.fetchone():
+                        raise RuntimeError(
+                            f'Schema version {existing_version} recorded but users table is missing. '
+                            'Database may be corrupt. Restore from backup.'
+                        )
+
+                # Same version - nothing to do
+                return
+
+        # Initialize fresh schema v1
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS schema_version (
+                version INTEGER NOT NULL,
+                applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        # Create accounts table compatible with existing Phase 1 schema
+        # Uses 'users' table name and 'hash' column to match Phase 1
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+                username TEXT PRIMARY KEY NOT NULL,
+                hash BLOB NOT NULL,
+                role TEXT NOT NULL CHECK(role IN ('admin','officer','guest'))
+            )
+        ''')
+
+        # Record schema version
+        conn.execute('INSERT INTO schema_version (version) VALUES (?)', (SchemaVersion.ACCOUNTS_V1,))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_schema_version(db_path: Path) -> Optional[int]:
+    """Get current schema version from database.
+
+    Args:
+        db_path: Path to database file
+
+    Returns:
+        Schema version number, or None if schema_version table doesn't exist
+    """
+    if not db_path.exists():
+        return None
+
+    conn = sqlite3.connect(db_path)
+    try:
+        cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_version'")
+        if not cursor.fetchone():
+            return None
+
+        cursor = conn.execute("SELECT version FROM schema_version ORDER BY applied_at DESC LIMIT 1")
+        row = cursor.fetchone()
+        return row[0] if row else None
+    finally:
+        conn.close()
