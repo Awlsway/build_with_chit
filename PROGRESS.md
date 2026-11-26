@@ -28,7 +28,30 @@
 | WP-02B | ⏳ Not Started | TBD | API/errors, guards, logs, resource manifest, frontend shell |
 | WP-02C | ⏳ Not Started | TBD | Build, verification, regression, UAT, handoff |
 
-### WP-02A Complete (26 November 2026)
+### WP-02B In Progress (26 November 2026)
+
+**Status:** 🔄 Checkpoint 1 - Core utilities complete
+
+**Completed:**
+- ✅ Error handling system (errors.py) - 18 tests
+  - ErrorCode enum with 08 finding references
+  - Structured HTTP exceptions
+  - Phase 1 error codes preserved
+- ✅ Authentication guards (guards.py) - 10 tests
+  - FastAPI dependencies for route protection
+  - Clinical access enforcement
+  - Optional authentication support
+- ✅ Diagnostic logging (logging.py) - 10 tests
+  - Secret redaction (passwords, tokens never logged)
+  - Structured logging with context manager
+  - Configurable levels and output
+- ✅ Resource manifest structure (resources.py)
+  - ResourceEntry, FontResource models
+  - Validation utilities
+
+**Commits:** 4efea86
+
+**Next:** Integrate with main_v2.py, update frontend shell, add integration tests
 
 **Status:** ✅ Review findings addressed - Ready for re-review
 
