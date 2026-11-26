@@ -1,0 +1,137 @@
+"""Tests for storage initialization and schema versioning."""
+import sqlite3
+import tempfile
+from pathlib import Path
+import pytest
+
+from backend.app.core.storage import (
+    init_accounts_db, get_schema_version, SchemaVersion
+)
+
+
+def test_init_fresh_accounts_db(tmp_path):
+    """Test initializing fresh accounts database."""
+    db_path = tmp_path / 'accounts.db'
+
+    init_accounts_db(db_path)
+
+    # Verify database exists
+    assert db_path.exists()
+
+    # Verify schema version table
+    version = get_schema_version(db_path)
+    assert version == SchemaVersion.ACCOUNTS_V1
+
+    # Verify accounts table exists
+    conn = sqlite3.connect(db_path)
+    cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='accounts'")
+    assert cursor.fetchone() is not None
+    conn.close()
+
+
+def test_init_existing_accounts_db_same_version(tmp_path):
+    """Test initializing database that already exists with same schema version."""
+    db_path = tmp_path / 'accounts.db'
+
+    # Initialize first time
+    init_accounts_db(db_path)
+
+    # Add test data
+    conn = sqlite3.connect(db_path)
+    conn.execute("INSERT INTO accounts (username, password_hash, role) VALUES (?, ?, ?)",
+                 ('testuser', 'hash123', 'admin'))
+    conn.commit()
+    conn.close()
+
+    # Initialize again - should not reset data
+    init_accounts_db(db_path)
+
+    # Verify data still exists
+    conn = sqlite3.connect(db_path)
+    cursor = conn.execute("SELECT username FROM accounts WHERE username='testuser'")
+    assert cursor.fetchone() is not None
+    conn.close()
+
+
+def test_init_accounts_db_creates_parent_dirs(tmp_path):
+    """Test that parent directories are created if needed."""
+    db_path = tmp_path / 'subdir1' / 'subdir2' / 'accounts.db'
+
+    init_accounts_db(db_path)
+
+    assert db_path.exists()
+    assert db_path.parent.exists()
+
+
+def test_get_schema_version_nonexistent_db(tmp_path):
+    """Test getting schema version from nonexistent database."""
+    db_path = tmp_path / 'nonexistent.db'
+    version = get_schema_version(db_path)
+    assert version is None
+
+
+def test_get_schema_version_no_schema_table(tmp_path):
+    """Test getting schema version from database without schema_version table."""
+    db_path = tmp_path / 'old.db'
+
+    # Create database without schema_version table
+    conn = sqlite3.connect(db_path)
+    conn.execute("CREATE TABLE dummy (id INTEGER)")
+    conn.close()
+
+    version = get_schema_version(db_path)
+    assert version is None
+
+
+def test_newer_schema_raises_error(tmp_path):
+    """Test that newer schema version raises RuntimeError."""
+    db_path = tmp_path / 'accounts.db'
+
+    # Create database with future schema version
+    conn = sqlite3.connect(db_path)
+    conn.execute('''
+        CREATE TABLE schema_version (
+            version INTEGER NOT NULL,
+            applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    future_version = SchemaVersion.ACCOUNTS_V1 + 10
+    conn.execute('INSERT INTO schema_version (version) VALUES (?)', (future_version,))
+    conn.commit()
+    conn.close()
+
+    # Should raise error about unsupported newer schema
+    with pytest.raises(RuntimeError, match='schema v.*is newer than supported'):
+        init_accounts_db(db_path)
+
+
+def test_accounts_table_schema(tmp_path):
+    """Test that accounts table has correct schema."""
+    db_path = tmp_path / 'accounts.db'
+    init_accounts_db(db_path)
+
+    conn = sqlite3.connect(db_path)
+    cursor = conn.execute("PRAGMA table_info(accounts)")
+    columns = {row[1]: row[2] for row in cursor.fetchall()}
+
+    assert 'username' in columns
+    assert 'password_hash' in columns
+    assert 'role' in columns
+    assert 'active' in columns
+
+    conn.close()
+
+
+def test_schema_version_recorded_correctly(tmp_path):
+    """Test that schema version is recorded with timestamp."""
+    db_path = tmp_path / 'accounts.db'
+    init_accounts_db(db_path)
+
+    conn = sqlite3.connect(db_path)
+    cursor = conn.execute("SELECT version, applied_at FROM schema_version")
+    row = cursor.fetchone()
+
+    assert row[0] == SchemaVersion.ACCOUNTS_V1
+    assert row[1] is not None  # Has timestamp
+
+    conn.close()
