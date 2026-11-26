@@ -20,7 +20,7 @@ def init_accounts_db(db_path: Path) -> None:
         db_path: Path to accounts.db
 
     Raises:
-        RuntimeError: If existing schema is newer than supported version
+        RuntimeError: If existing schema is newer than supported version or invalid
     """
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -34,11 +34,28 @@ def init_accounts_db(db_path: Path) -> None:
             row = cursor.fetchone()
             if row:
                 existing_version = row[0]
+
+                # Validate version is supported
+                if existing_version < 1:
+                    raise RuntimeError(
+                        f'Invalid schema version {existing_version}. Minimum supported version is 1.'
+                    )
+
                 if existing_version > SchemaVersion.ACCOUNTS_V1:
                     raise RuntimeError(
                         f'Accounts database schema v{existing_version} is newer than supported v{SchemaVersion.ACCOUNTS_V1}. '
                         f'Cannot downgrade. Use newer application version or restore from backup.'
                     )
+
+                # Validate that required tables exist for this version
+                if existing_version == SchemaVersion.ACCOUNTS_V1:
+                    cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")
+                    if not cursor.fetchone():
+                        raise RuntimeError(
+                            f'Schema version {existing_version} recorded but users table is missing. '
+                            'Database may be corrupt. Restore from backup.'
+                        )
+
                 # Same version - nothing to do
                 return
 

@@ -158,7 +158,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             raise HTTPException(503, detail={'code': 'source_pair_unavailable'}) from None
 
         return {
-            'kpis': [calculate_reach(rows, period)],
+            'kpis': [calculate_reach(rows, period, config.app.reporting_year)],
             'reportingYear': config.app.reporting_year,
             'period': period,
             'source': {

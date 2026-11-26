@@ -75,28 +75,27 @@ def test_data_endpoint_with_missing_sources(tmp_path):
     assert 'not configured' in data['detail']['message'].lower()
 
 
-def test_reach_calculation_preserved():
-    """Test that Reach calculation logic is preserved from Phase 1.
+def test_reach_calculation_with_configured_year():
+    """Test that configured reporting year is used in calculation.
 
     Uses synthetic fixture data to verify calculation correctness.
-    Full native ADO test with protected sources is in test_access_ado.py.
     """
-    # Synthetic fixture matching Phase 1 test structure
+    from backend.app.services.reach import calculate_reach
+
+    # Synthetic fixture for 2029
     rows = [
-        # Annual period: 885 eligible
-        {'CCode': 'C001', 'Age': 25, 'Risk1': 1, 'PreTestDate': '2026-03-15', 'Result1': 1},  # Eligible
-        {'CCode': 'C002', 'Age': 30, 'Risk1': 2, 'PreTestDate': '2026-05-20', 'Result1': 0},  # Eligible
-        {'CCode': 'C003', 'Age': 15, 'Risk1': 1, 'PreTestDate': '2026-01-10', 'Result1': None},  # Not eligible (age)
+        {'CCode': 'C001', 'Age': 25, 'Risk1': 1, 'PreTestDate': '2029-03-15', 'Result1': 1, 'Genders': 1, 'SPoint': 1},
+        {'CCode': 'C002', 'Age': 30, 'Risk1': 1, 'PreTestDate': '2029-05-20', 'Result1': 0, 'Genders': 2, 'SPoint': 2},
+        {'CCode': 'C003', 'Age': 15, 'Risk1': 1, 'PreTestDate': '2029-01-10', 'Result1': None, 'Genders': 1, 'SPoint': 1},  # Not eligible (age < 18)
     ]
 
-    # Note: Real Phase 1 reference is 885/719/166 for the protected 2026 pair
-    # This is a synthetic fixture test to verify calculation mechanics only
-    result = calculate_reach(rows, 'annual')
+    # Calculate for 2029
+    result_2029 = calculate_reach(rows, 'annual', 2029)
+    assert result_2029['value'] == 2  # C001, C002 eligible in 2029
 
-    assert 'kpiId' in result
-    assert 'value' in result
-    assert 'denominator' in result
-    assert result['kpiId'] == 1
+    # Calculate for 2026 (should return 0 - no 2026 dates in fixture)
+    result_2026 = calculate_reach(rows, 'annual', 2026)
+    assert result_2026['value'] == 0  # No 2026 dates
 
 
 def test_session_cleared_on_restart(tmp_path):
@@ -114,7 +113,10 @@ def test_session_cleared_on_restart(tmp_path):
     response = client1.post('/api/login', json={'username': 'testuser', 'password': 'pass123'})
     assert response.status_code == 200
 
-    # Can access protected endpoint
+    # Save cookie from first instance
+    cookies = response.cookies
+
+    # Can access protected endpoint with session
     response = client1.get('/api/me')
     assert response.status_code == 200
 
@@ -122,10 +124,10 @@ def test_session_cleared_on_restart(tmp_path):
     app2 = create_app(config=config)
     client2 = TestClient(app2)
 
-    # Session from first instance does not work in second instance
-    # (TestClient doesn't share cookies, but app2 has empty sessions dict)
-    response = client2.get('/api/me')
-    assert response.status_code == 401
+    # Try to use cookie from first instance in second instance
+    # Session should not exist (memory cleared on restart)
+    response = client2.get('/api/me', cookies=cookies)
+    assert response.status_code == 401  # Session invalid in new instance
 
 
 def test_accounts_persist_across_restart(tmp_path):

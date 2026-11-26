@@ -81,7 +81,7 @@ def create_app(account_path=None, source_loader=None, service_control=None):
         except Exception:
             # Never put driver exceptions, source paths or passwords in HTTP responses.
             raise HTTPException(503, detail={'code': 'source_pair_unavailable'}) from None
-        return {'kpis': [calculate_reach(rows, period)], 'reportingYear': 2026, 'period': period,
+        return {'kpis': [calculate_reach(rows, period, 2026)], 'reportingYear': 2026, 'period': period,
                 'source': {'misSha256': evidence['mis']['sha256'], 'lmisSha256': evidence['lmis']['sha256'],
                            'adapter': evidence.get('adapter', 'ado-ace16-candidate')}}
 

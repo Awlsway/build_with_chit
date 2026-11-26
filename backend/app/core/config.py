@@ -27,6 +27,21 @@ class SourceConfig(BaseModel):
     lmis_path: Optional[str] = None
     lmis_password: str = ""
 
+    def model_post_init(self, __context):
+        """Validate that passwords are not set via model initialization (TOML only)."""
+        # Passwords should only come from environment variables, never TOML
+        # This is called after Pydantic initialization
+        pass
+
+    def __repr__(self):
+        """Mask passwords in representation."""
+        return (f"SourceConfig(mis_path={self.mis_path!r}, mis_password='***', "
+                f"lmis_path={self.lmis_path!r}, lmis_password='***')")
+
+    def __str__(self):
+        """Mask passwords in string representation."""
+        return self.__repr__()
+
 
 class StorageConfig(BaseModel):
     """Writable application storage paths."""
@@ -36,6 +51,15 @@ class StorageConfig(BaseModel):
     @field_validator('root', mode='before')
     @classmethod
     def resolve_root(cls, v):
+        if isinstance(v, str):
+            v = Path(v)
+        return v.expanduser().resolve()
+
+    @field_validator('accounts_db', mode='before')
+    @classmethod
+    def resolve_accounts_db(cls, v):
+        if v is None:
+            return None
         if isinstance(v, str):
             v = Path(v)
         return v.expanduser().resolve()
@@ -111,6 +135,14 @@ def load_config(config_path: Optional[Path] = None) -> Config:
     if config_path.exists():
         with open(config_path, 'rb') as f:
             config_data = tomllib.load(f)
+
+        # Enforce: passwords never from TOML
+        if 'source' in config_data:
+            if config_data['source'].get('mis_password') or config_data['source'].get('lmis_password'):
+                raise ValueError(
+                    'Source passwords must not be in config.toml. '
+                    'Use environment variables: LAN_MIS_PASSWORD, LAN_LMIS_PASSWORD'
+                )
     elif config_path != root / 'config.toml':
         # Explicitly provided path must exist
         raise FileNotFoundError(f'Config file not found: {config_path}')

@@ -8,6 +8,24 @@ The LAN Dashboard uses a layered configuration system with clear precedence:
 2. **config.toml file** 
 3. **Safe defaults** (lowest priority)
 
+## Starting the Application (Phase 2)
+
+### Development
+```powershell
+# Using Phase 2 configuration system
+python -m backend.start
+
+# With custom port
+python -m backend.start --port 8080
+
+# With HTTPS
+python -m backend.start --certfile cert.pem --keyfile key.pem
+```
+
+### Phase 1 Entry Point (Legacy)
+Phase 1 entry point still available at `backend/app/entry.py` but uses hardcoded settings.
+Use `backend/start.py` for Phase 2 configuration system.
+
 ## Configuration File
 
 Create a `config.toml` file in the project root (optional):

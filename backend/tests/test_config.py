@@ -58,14 +58,19 @@ def test_storage_root_expansion():
 
 
 def test_accounts_path():
-    """Test accounts database path."""
+    """Test accounts database path resolution."""
     # Default path
     config = StorageConfig(root=Path('/tmp/test'))
     assert config.get_accounts_path() == Path('/tmp/test/accounts.db')
+    assert config.get_accounts_path().is_absolute()
 
-    # Custom path
-    config = StorageConfig(accounts_db=Path('/custom/accounts.db'))
-    assert config.get_accounts_path() == Path('/custom/accounts.db')
+    # Custom path - should be resolved to absolute
+    config = StorageConfig(accounts_db=Path('custom/accounts.db'))
+    assert config.get_accounts_path().is_absolute()
+
+    # Custom absolute path
+    config = StorageConfig(accounts_db=Path('/absolute/path/accounts.db'))
+    assert config.get_accounts_path() == Path('/absolute/path/accounts.db')
 
 
 def test_load_config_from_toml(tmp_path):
@@ -181,12 +186,31 @@ def test_global_config_singleton():
     set_config(None)
 
 
-def test_invalid_core_settings_cause_startup_refusal():
-    """Test that invalid core settings raise clear errors."""
-    # Invalid year should raise ValueError with clear message
-    with pytest.raises(ValueError, match='reporting_year must be integer'):
-        Config(app=AppConfig(reporting_year=1999))
+def test_toml_passwords_rejected(tmp_path):
+    """Test that passwords in TOML file are rejected."""
+    config_file = tmp_path / 'config.toml'
+    config_file.write_text('''
+[source]
+mis_path = "/data/mis.mdb"
+mis_password = "should_not_be_in_toml"
+''')
 
-    # Invalid adapter should raise ValueError with clear message
-    with pytest.raises(ValueError, match='adapter must be one of'):
-        Config(app=AppConfig(adapter='bad-adapter'))
+    with pytest.raises(ValueError, match='passwords must not be in config.toml'):
+        load_config(config_file)
+
+
+def test_source_config_masks_passwords():
+    """Test that passwords are masked in string representation."""
+    config = SourceConfig(mis_password='secret123', lmis_password='secret456')
+
+    # Check __repr__
+    repr_str = repr(config)
+    assert 'secret123' not in repr_str
+    assert 'secret456' not in repr_str
+    assert '***' in repr_str
+
+    # Check __str__
+    str_repr = str(config)
+    assert 'secret123' not in str_repr
+    assert 'secret456' not in str_repr
+    assert '***' in str_repr

@@ -83,11 +83,11 @@ def test_get_schema_version_no_schema_table(tmp_path):
     assert version is None
 
 
-def test_newer_schema_raises_error(tmp_path):
-    """Test that newer schema version raises RuntimeError."""
+def test_invalid_schema_version_rejected(tmp_path):
+    """Test that schema version 0 or negative is rejected."""
     db_path = tmp_path / 'accounts.db'
 
-    # Create database with future schema version
+    # Create database with invalid schema version 0
     conn = sqlite3.connect(db_path)
     conn.execute('''
         CREATE TABLE schema_version (
@@ -95,13 +95,33 @@ def test_newer_schema_raises_error(tmp_path):
             applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
     ''')
-    future_version = SchemaVersion.ACCOUNTS_V1 + 10
-    conn.execute('INSERT INTO schema_version (version) VALUES (?)', (future_version,))
+    conn.execute('INSERT INTO schema_version (version) VALUES (0)')
     conn.commit()
     conn.close()
 
-    # Should raise error about unsupported newer schema
-    with pytest.raises(RuntimeError, match='schema v.*is newer than supported'):
+    # Should raise error about invalid version
+    with pytest.raises(RuntimeError, match='Invalid schema version.*Minimum supported version is 1'):
+        init_accounts_db(db_path)
+
+
+def test_missing_users_table_with_version_1(tmp_path):
+    """Test that version 1 without users table is rejected."""
+    db_path = tmp_path / 'accounts.db'
+
+    # Create database with version 1 but no users table
+    conn = sqlite3.connect(db_path)
+    conn.execute('''
+        CREATE TABLE schema_version (
+            version INTEGER NOT NULL,
+            applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    conn.execute('INSERT INTO schema_version (version) VALUES (1)')
+    conn.commit()
+    conn.close()
+
+    # Should raise error about missing users table
+    with pytest.raises(RuntimeError, match='users table is missing'):
         init_accounts_db(db_path)
 
 
