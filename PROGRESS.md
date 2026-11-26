@@ -28,30 +28,29 @@
 | WP-02B | ⏳ Not Started | TBD | API/errors, guards, logs, resource manifest, frontend shell |
 | WP-02C | ⏳ Not Started | TBD | Build, verification, regression, UAT, handoff |
 
-### WP-02B In Progress (26 November 2026)
+### WP-02B Complete (26 November 2026)
 
-**Status:** 🔄 Checkpoint 1 - Core utilities complete
+**Status:** ✅ Ready for review
 
-**Completed:**
-- ✅ Error handling system (errors.py) - 18 tests
-  - ErrorCode enum with 08 finding references
-  - Structured HTTP exceptions
-  - Phase 1 error codes preserved
-- ✅ Authentication guards (guards.py) - 10 tests
-  - FastAPI dependencies for route protection
-  - Clinical access enforcement
-  - Optional authentication support
-- ✅ Diagnostic logging (logging.py) - 10 tests
-  - Secret redaction (passwords, tokens never logged)
-  - Structured logging with context manager
-  - Configurable levels and output
+**Deliverables:**
+- ✅ Error handling system (errors.py, ErrorCode enum, helpers)
+- ✅ Authentication guards (guards.py, FastAPI dependencies)
+- ✅ Diagnostic logging (logging.py, secret redaction)
 - ✅ Resource manifest structure (resources.py)
-  - ResourceEntry, FontResource models
-  - Validation utilities
+- ✅ Integration with main_v2.py (guards + errors)
+- ✅ Test coverage (45 tests: 38 unit + 7 integration)
 
-**Commits:** 4efea86
+**Key Features:**
+- Structured ErrorCode enum with 08 finding references
+- Phase 1 error codes preserved (clinical_access_denied, source_pair_unavailable)
+- 401/403 separation maintained
+- Automatic secret redaction in logs
+- FastAPI Depends() pattern for route protection
+- No secrets leaked in error responses
 
-**Next:** Integrate with main_v2.py, update frontend shell, add integration tests
+**Commits:** 4efea86, 4d8c856, [integration commit]
+
+**Next:** Independent review, then merge to phase-02/integration
 
 **Status:** ✅ Review findings addressed - Ready for re-review
 
