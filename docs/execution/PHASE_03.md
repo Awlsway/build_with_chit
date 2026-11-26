@@ -164,8 +164,8 @@ WP-03H (UAT) → Final verification
 - Create decision record document
 
 **Deliverables:**
-- `docs/phase_3_evidence/DECISIONS.md` - All BEH and policy decisions
-- `docs/phase_3_evidence/ACCESS_MATRIX.md` - Endpoint access rules
+- `docs/PHASE_03_DECISIONS.md` - All BEH and policy decisions
+- `docs/PHASE_03_ACCESS_MATRIX.md` - Endpoint access rules
 - Decision on session storage (memory vs Redis)
 - Decision on concurrent sessions
 - Decision on password policy
@@ -179,6 +179,7 @@ WP-03H (UAT) → Final verification
 - Session policies defined
 - First-admin approach defined
 - Owner has approved all decisions
+- Decision documents committed to docs/ (no new directory needed)
 
 **Key Decisions Required:**
 1. BEH-03: Disabled account session handling
@@ -263,13 +264,16 @@ WP-03H (UAT) → Final verification
 - POST /api/admin/sessions/{session_id}/revoke endpoint
 - Concurrent session tracking (if WP-03A allows multiple)
 - Session storage abstraction (if WP-03A chooses Redis)
+  - **Note:** Redis choice requires adding `redis` to requirements.txt
+  - **Note:** Redis must be installed and configured separately
 
 **Deliverables:**
 - Session renewal logic in existing guards OR new session manager
 - `/api/logout` endpoint
-- `/api/admin/sessions/{session_id}/revoke` endpoint
+- `/api/admin/sessions/{session_id}/revoke` endpoint (admin list for revocation)
 - Session list/query for admin (if needed for revocation)
 - Configuration for renewal policy per WP-03A
+- If Redis chosen: redis dependency, connection config, abstraction layer
 - Tests for renewal, logout, revocation
 
 **Acceptance Criteria:**
@@ -321,11 +325,13 @@ WP-03H (UAT) → Final verification
 - PUT /api/users/{id}/password (change password)
 - PUT /api/users/{id}/activate and /api/users/{id}/deactivate
 - User search/filter
-- **Active flag** in database (for soft delete if chosen in WP-03A)
+- **Active flag** in users table (for soft delete if chosen in WP-03A)
 
 **Deliverables:**
 - API endpoints wrapping existing Accounts class
-- Database migration for `active` column (if soft delete chosen)
+- Database migration: ALTER TABLE users ADD COLUMN active INTEGER DEFAULT 1
+  - **Strategy:** Use core.storage pattern - check schema_version, run migration if needed
+  - **Schema version bump:** v1 → v2 (accounts with active column)
 - Password change logic (wraps bcrypt from Accounts)
 - Role assignment validation
 - Permission checks on all endpoints (admin-only)
@@ -333,17 +339,19 @@ WP-03H (UAT) → Final verification
 
 **Acceptance Criteria:**
 - Phase 2 Accounts.create() **still works** (backward compatible)
-- Phase 2 Accounts.verify() **still works**
+- Phase 2 Accounts.verify() **still works** (checks active flag if present)
 - Admin can list/create/update/delete users via API
 - Admin can activate/deactivate accounts
 - Password changes work per WP-03A policy
 - Deactivated users cannot login (Accounts.verify returns None)
+- Database migration runs safely on existing databases
 - Tests verify backward compatibility + new features
 
 **Migration Strategy:**
 - Keep existing Accounts class
-- Add `active` column to users table (default True)
-- Update Accounts.verify() to check active flag
+- Add `active` column via schema migration (default 1 for existing users)
+- Schema version: increment to v2
+- Update Accounts.verify() to check active=1
 - Wrap create/verify in API endpoints
 - No breaking changes to Phase 2 code
 
@@ -427,13 +435,17 @@ WP-03H (UAT) → Final verification
 - Permission denials (403 events, BEH-05 conflicts)
 - Audit log API (admin query/export)
 - Retention policy per WP-03A decision
+- **Storage:** Separate audit.db in storage root (not accounts.db)
 
 **Deliverables:**
 - `backend/app/core/audit.py` - Audit logging
-- Database schema for audit logs
-- Audit log API endpoints
+- Database schema for audit logs (separate audit.db)
+  - Table: audit_log (id, timestamp, actor, action, target, result, details)
+  - Schema version tracking (same pattern as accounts.db)
+- Audit log API endpoints: GET /api/admin/audit (query/export)
 - Configuration for retention per WP-03A
-- Tests for event capture, queries
+- Audit log rotation/cleanup task (if retention policy set)
+- Tests for event capture, queries, retention
 
 **Acceptance Criteria:**
 - All identity events logged
@@ -442,9 +454,10 @@ WP-03H (UAT) → Final verification
 - Permission denials logged (BEH-05 conflicts)
 - First-admin setup logged
 - Audit logs queryable by admin
-- No sensitive data in logs (passwords redacted)
+- No sensitive data in logs (passwords redacted via Phase 2 logging.py)
 - Retention policy enforced per WP-03A
-- Tests verify event capture
+- Audit database separate from accounts (isolation)
+- Tests verify event capture and retention
 
 ---
 
@@ -714,8 +727,9 @@ Milestones:
 ### B. Session Policies
 
 4. **Session storage:**
-   - [ ] Memory only (Phase 2 pattern, simpler)
+   - [ ] Memory only (Phase 2 pattern, simpler, no dependencies)
    - [ ] Add Redis option (scalable, persistent across restarts)
+   - **Note:** Redis choice requires installing Redis server and adding redis-py to requirements.txt
 
 5. **Concurrent sessions:**
    - [ ] One session per user (most secure, simpler)
@@ -746,6 +760,7 @@ Milestones:
     - [ ] 90 days fixed
     - [ ] 1 year fixed
     - [ ] Configurable (specify default: ___ days)
+    - **Note:** Retention enforcement requires cleanup task (cron or manual)
 
 ### E. First-Admin Setup
 
@@ -753,6 +768,7 @@ Milestones:
     - [ ] Automatic on first startup if no admin exists
     - [ ] Special endpoint `/api/setup/first-admin` (one-time use)
     - [ ] Command-line tool (e.g., `python -m backend.setup`)
+    - **Note:** Endpoint approach requires checking initialization state before allowing access
 
 12. **First-admin credentials:**
     - [ ] Prompt during setup (interactive)
