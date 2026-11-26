@@ -12,26 +12,42 @@
 
 **Prerequisites:** ✅ Phase 1 closed with owner-approved exceptions (26 November 2026)
 
-**Phase Execution Plan:** ⏳ In preparation — `docs/execution/PHASE_02.md`
+**Phase Execution Plan:** ✅ Approved v1.1 — `docs/execution/PHASE_02.md`
 
-**Integration Lead:** Claude Code (sole developer, Codex unavailable)
+**Integration Lead:** Claude Code
+
+**Current Work Package:** WP-02A — Configuration, paths and state (In Progress)
 
 ---
 
 ## Phase 2 Work Packages
 
-Status: Planning phase — work packages to be defined in execution plan.
+| Package | Status | Branch | Deliverable |
+|---------|--------|--------|-------------|
+| WP-02A | 🔄 In Progress (Checkpoint 1) | phase-02/claude/wp-02a | Config, paths, state, store conventions, build bootstrap |
+| WP-02B | ⏳ Not Started | TBD | API/errors, guards, logs, resource manifest, frontend shell |
+| WP-02C | ⏳ Not Started | TBD | Build, verification, regression, UAT, handoff |
 
-### Planned Scope (from 04 Roadmap)
+### WP-02A Progress (Checkpoint 2 - 26 November 2026)
 
-| Component | Purpose |
-|-----------|---------|
-| Project structure | Establish clear layer boundaries and repeatable patterns |
-| Configuration | Shared settings for reporting year, paths, operating settings |
-| Storage conventions | Read-only sources vs writable stores, initialization, schema versions |
-| API and errors | Request validation, response/error conventions, frontend handling |
-| Logs and utilities | Diagnostic logging, shared errors, security/config utilities |
-| Build and dev checks | Pinned dependencies, repeatable build/start, isolated test setup |
+**Completed:**
+- ✅ Created `backend/app/core/` module structure
+- ✅ Configuration system with TOML + environment variable support
+- ✅ Storage initialization with schema versioning
+- ✅ State ownership map (memory vs persistent)
+- ✅ Comprehensive test coverage (18 tests)
+- ✅ **Refactored Phase 1 code to use new config**
+  - Created main_v2.py with config integration
+  - Updated Accounts repository to use init_accounts_db
+  - Preserved Phase 1 schema compatibility
+- ✅ **Documentation**
+  - config.toml.example with safe defaults
+  - CONFIGURATION.md comprehensive guide
+
+**Next in WP-02A:**
+- Create integration test verifying Phase 1 Reach example
+- Document remaining items for WP-02A completion
+- Prepare for independent review by Codex
 
 ---
 
