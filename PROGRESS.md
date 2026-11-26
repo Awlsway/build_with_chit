@@ -28,26 +28,24 @@
 | WP-02B | ⏳ Not Started | TBD | API/errors, guards, logs, resource manifest, frontend shell |
 | WP-02C | ⏳ Not Started | TBD | Build, verification, regression, UAT, handoff |
 
-### WP-02A Progress (Checkpoint 2 - 26 November 2026)
+### WP-02A Complete (26 November 2026)
 
-**Completed:**
-- ✅ Created `backend/app/core/` module structure
-- ✅ Configuration system with TOML + environment variable support
+**Status:** ✅ Ready for independent review by Codex
+
+**Deliverables:**
+- ✅ Core configuration system (TOML + env variables, validated)
 - ✅ Storage initialization with schema versioning
 - ✅ State ownership map (memory vs persistent)
-- ✅ Comprehensive test coverage (18 tests)
-- ✅ **Refactored Phase 1 code to use new config**
-  - Created main_v2.py with config integration
-  - Updated Accounts repository to use init_accounts_db
-  - Preserved Phase 1 schema compatibility
-- ✅ **Documentation**
-  - config.toml.example with safe defaults
-  - CONFIGURATION.md comprehensive guide
+- ✅ Phase 1 integration (main_v2.py, updated Accounts)
+- ✅ Documentation (config.toml.example, CONFIGURATION.md)
+- ✅ Comprehensive test coverage (37 tests total)
+- ✅ Integration tests verifying Phase 1 behavior preserved
 
-**Next in WP-02A:**
-- Create integration test verifying Phase 1 Reach example
-- Document remaining items for WP-02A completion
-- Prepare for independent review by Codex
+**Commits:** a6a3cff, 8161e28, 7cd0bed, 5a4b2f1
+
+**Review Document:** See `docs/WP-02A_SUMMARY.md` for complete details
+
+**Next:** Awaiting Codex's independent technical review before PR to phase-02/integration
 
 ---
 
