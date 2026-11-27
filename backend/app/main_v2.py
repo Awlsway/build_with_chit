@@ -156,6 +156,180 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
         return {'ok': False, 'error': 'Session not found'}
 
+    @app.get('/api/users')
+    def list_users(user: dict = Depends(require_admin)):
+        """List all users (Phase 3 - Admin only).
+
+        Returns all users with their active status.
+        """
+        from .api.users import UserResponse, UserListResponse
+
+        users_list = []
+        with accounts.connect() as db:
+            # Try v2 schema first (with active column)
+            try:
+                rows = db.execute('SELECT username, role, active FROM users ORDER BY username').fetchall()
+                for row in rows:
+                    users_list.append(UserResponse(
+                        username=row[0],
+                        role=row[1],
+                        active=bool(row[2])
+                    ))
+            except:
+                # Fallback to v1 schema (no active column)
+                rows = db.execute('SELECT username, role FROM users ORDER BY username').fetchall()
+                for row in rows:
+                    users_list.append(UserResponse(
+                        username=row[0],
+                        role=row[1],
+                        active=True  # v1 schema assumes all active
+                    ))
+
+        return UserListResponse(users=users_list, count=len(users_list))
+
+    @app.post('/api/users')
+    def create_user(user_data: 'UserCreate', user: dict = Depends(require_admin)):
+        """Create a new user (Phase 3 - Admin only).
+
+        Wraps Accounts.create() with API endpoint.
+        """
+        from .api.users import UserCreate, UserResponse
+        from .core.errors import ErrorCode
+
+        try:
+            accounts.create(user_data.username, user_data.password, user_data.role)
+            return UserResponse(
+                username=user_data.username,
+                role=user_data.role,
+                active=True
+            )
+        except ValueError as e:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=400, detail={
+                'code': 'invalid_request',
+                'message': str(e)
+            })
+        except Exception as e:
+            if 'UNIQUE constraint' in str(e):
+                from fastapi import HTTPException
+                raise HTTPException(status_code=400, detail={
+                    'code': 'invalid_request',
+                    'message': 'Username already exists',
+                    'field': 'username'
+                })
+            raise
+
+    @app.put('/api/users/{username}/deactivate')
+    def deactivate_user(username: str, user: dict = Depends(require_admin)):
+        """Deactivate a user account (Phase 3 - Admin only).
+
+        Sets active=0 (soft delete per decision #8).
+        """
+        with accounts.connect() as db:
+            # Check user exists
+            row = db.execute('SELECT username FROM users WHERE username=?', (username,)).fetchone()
+            if not row:
+                from fastapi import HTTPException
+                raise HTTPException(status_code=404, detail={
+                    'code': 'resource_not_found',
+                    'message': 'User not found'
+                })
+
+            # Deactivate
+            db.execute('UPDATE users SET active=0 WHERE username=?', (username,))
+            db.commit()
+
+        return {'ok': True, 'username': username, 'active': False}
+
+    @app.put('/api/users/{username}/activate')
+    def activate_user(username: str, user: dict = Depends(require_admin)):
+        """Activate a user account (Phase 3 - Admin only).
+
+        Sets active=1.
+        """
+        with accounts.connect() as db:
+            # Check user exists
+            row = db.execute('SELECT username FROM users WHERE username=?', (username,)).fetchone()
+            if not row:
+                from fastapi import HTTPException
+                raise HTTPException(status_code=404, detail={
+                    'code': 'resource_not_found',
+                    'message': 'User not found'
+                })
+
+            # Activate
+            db.execute('UPDATE users SET active=1 WHERE username=?', (username,))
+            db.commit()
+
+        return {'ok': True, 'username': username, 'active': True}
+
+    @app.put('/api/users/{username}/password')
+    def change_user_password(username: str, password_data: 'PasswordChange', user: dict = Depends(require_admin)):
+        """Change user password (Phase 3 - Admin only).
+
+        Admin can change any user's password without current password.
+        """
+        from .api.users import PasswordChange
+        import bcrypt
+
+        with accounts.connect() as db:
+            # Check user exists
+            row = db.execute('SELECT username FROM users WHERE username=?', (username,)).fetchone()
+            if not row:
+                from fastapi import HTTPException
+                raise HTTPException(status_code=404, detail={
+                    'code': 'resource_not_found',
+                    'message': 'User not found'
+                })
+
+            # Hash new password
+            from .repositories.accounts import password_bytes
+            hashed = bcrypt.hashpw(password_bytes(password_data.new_password), bcrypt.gensalt(rounds=12))
+
+            # Update password
+            db.execute('UPDATE users SET hash=? WHERE username=?', (hashed, username))
+            db.commit()
+
+        return {'ok': True, 'username': username}
+
+    @app.put('/api/users/me/password')
+    def change_own_password(password_data: 'PasswordChange', user: dict = Depends(get_current_user)):
+        """Change own password (Phase 3 - Self-service per decision #9).
+
+        Requires current password verification.
+        """
+        from .api.users import PasswordChange
+        from fastapi import HTTPException
+        import bcrypt
+
+        # Require current password
+        if not password_data.current_password:
+            raise HTTPException(status_code=400, detail={
+                'code': 'invalid_request',
+                'message': 'current_password is required',
+                'field': 'current_password'
+            })
+
+        # Verify current password
+        verified = accounts.verify(user['username'], password_data.current_password)
+        if not verified:
+            raise HTTPException(status_code=400, detail={
+                'code': 'invalid_request',
+                'message': 'Current password is incorrect',
+                'field': 'current_password'
+            })
+
+        # Hash new password
+        from .repositories.accounts import password_bytes
+        hashed = bcrypt.hashpw(password_bytes(password_data.new_password), bcrypt.gensalt(rounds=12))
+
+        # Update password
+        with accounts.connect() as db:
+            db.execute('UPDATE users SET hash=? WHERE username=?', (hashed, user['username']))
+            db.commit()
+
+        return {'ok': True}
+
     def load_configured_pair():
         """Load MIS/LMIS pair using configuration.
 
