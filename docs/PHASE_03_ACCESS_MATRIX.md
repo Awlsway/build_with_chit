@@ -35,11 +35,18 @@ This document defines the access control rules for all LAN Dashboard endpoints i
 
 ### Setup Endpoints (One-Time Initialization)
 
-| Endpoint | Method | Purpose | Access Rule |
-|----------|--------|---------|-------------|
-| CLI: `python -m backend.setup` | - | First-admin setup | No admin exists (checked) |
+| Method | Purpose | Access Rule |
+|--------|---------|-------------|
+| CLI: `python -m backend.setup` | First-admin setup | No admin exists (checked via database + initialization marker) |
 
-**Note:** No HTTP endpoint for first-admin per approved decision #11.
+**Implementation:**
+- **No HTTP endpoint** per approved decision #11
+- CLI tool checks:
+  1. Query database: `SELECT COUNT(*) FROM users WHERE role='admin'`
+  2. Check file: `.initialized` exists in storage root
+  3. If admin exists OR marker exists → refuse
+  4. After success → create `.initialized` file
+- Initialization marker: `.initialized` file in storage root (empty file)
 
 ---
 
@@ -75,12 +82,16 @@ This document defines the access control rules for all LAN Dashboard endpoints i
 | /api/users/{id} | GET | Get user details | admin |
 | /api/users/{id} | PUT | Update user | admin |
 | /api/users/{id} | DELETE | Deactivate user | admin |
-| /api/users/{id}/activate | PUT | Activate user | admin |
-| /api/users/{id}/deactivate | PUT | Deactivate user | admin |
+| /api/users/{id}/activate | PUT | Activate user (set active=1) | admin |
+| /api/users/{id}/deactivate | PUT | Deactivate user (set active=0) | admin |
 | /api/users/{id}/role | PUT | Assign role | admin |
 | /api/users/{id}/password | PUT | Change user password | admin |
 
-**Implementation:** New guard `require_admin` or extend existing guards.
+**Implementation:**
+- New guard: `require_admin` checks user['role'] == 'admin'
+- {id} is username (primary key in users table)
+- Deactivation sets active=0 (soft delete per decision #8)
+- All endpoints wrap existing Accounts class
 
 ---
 
@@ -89,9 +100,13 @@ This document defines the access control rules for all LAN Dashboard endpoints i
 | Endpoint | Method | Purpose | Access Rule |
 |----------|--------|---------|-------------|
 | /api/admin/sessions | GET | List active sessions | admin |
-| /api/admin/sessions/{id}/revoke | POST | Revoke session | admin |
+| /api/admin/sessions/{token}/revoke | POST | Revoke session by token | admin |
 
-**Implementation:** Admin-only guard.
+**Implementation:**
+- `{token}` is the session token (from lan_session cookie)
+- Admin can list all active sessions with usernames
+- Admin can revoke any session by its token
+- Revocation removes session from app.state.sessions dict
 
 ---
 
@@ -102,7 +117,14 @@ This document defines the access control rules for all LAN Dashboard endpoints i
 | /api/admin/audit | GET | Query audit logs | admin |
 | /api/admin/audit/export | GET | Export audit logs | admin |
 
-**Implementation:** Admin-only guard.
+**Implementation:**
+- Admin-only guard: `require_admin`
+- Query parameters: start_date, end_date, actor, action
+- Export returns CSV or JSON
+- Retention cleanup: Manual only initially
+  - Command: `python -m backend.audit_cleanup`
+  - Run manually or via cron (user configured)
+  - Removes records older than configured retention (365 days default)
 
 ---
 
@@ -259,17 +281,33 @@ require_permission(action: str, resource: str) -> Callable
 
 ## Session Validation Flow
 
+**Session Dict Structure (Phase 3 Extended):**
+```python
+sessions[token] = {
+    'user': {'username': str, 'role': str},
+    'expires': float,  # time.monotonic() + 900
+    'scheme': str,     # 'http' or 'https'
+    'last_renewed': float  # time.monotonic() when last renewed (Phase 3)
+}
+```
+
+**Validation Steps:**
 ```
 Request → Cookie → Session Dict → Validate:
 1. Session exists in app.state.sessions?
 2. Session not expired? (time.monotonic() < expires)
 3. Scheme matches? (http/https)
-4. User account active? (Accounts.verify())
+4. User account active? (Accounts.verify() checks active=1)
 5. User has required role/permission?
 
-Success → Allow
+Success → Allow (optionally renew if throttle period passed)
 Failure → 401 (steps 1-4) or 403 (step 5)
 ```
+
+**Session Renewal (Throttled - Decision #6):**
+- Check: `(now - last_renewed) > 300` seconds (5 minutes)
+- If true: Set `expires = now + 900`, `last_renewed = now`
+- If false: No update (reduce writes)
 
 ---
 

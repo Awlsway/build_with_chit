@@ -76,6 +76,15 @@
 
 **Implementation:**
 - Track last_renewed timestamp in session dict
+- Session dict structure:
+  ```python
+  sessions[token] = {
+      'user': {'username': str, 'role': str},
+      'expires': float,  # time.monotonic() + 900
+      'scheme': str,     # 'http' or 'https'
+      'last_renewed': float  # time.monotonic() when last renewed
+  }
+  ```
 - If (now - last_renewed) > 300 seconds, extend expires
 - Reduces updates while keeping session alive
 
@@ -130,11 +139,14 @@
 
 **Implementation:**
 - Configuration: audit.retention_days = 365
-- Cleanup task removes records older than retention period
-- Manual cleanup command: python -m backend.audit_cleanup
-- Logged: "Removed N audit records older than {date}"
+- Cleanup command: `python -m backend.audit_cleanup`
+- Execution: Manual only initially
+  - Run manually when needed
+  - User can add to cron if desired (not automated by Phase 3)
+- Removes records where `timestamp < (now - retention_days)`
+- Logs: "Removed N audit records older than {date}"
 
-**Rationale:** Flexibility for different deployments. 1 year good default. Can adjust per org needs.
+**Rationale:** Flexibility for different deployments. 1 year good default. Manual control for security-conscious admins.
 
 ---
 
@@ -146,8 +158,12 @@
 **Implementation:**
 - Module: backend/setup.py
 - Command: python -m backend.setup
-- Checks if any admin exists, refuses if found
-- Creates initialization marker after success
+- Checks:
+  1. Database: `SELECT COUNT(*) FROM users WHERE role='admin'` → must be 0
+  2. File: `.initialized` marker in storage root → must not exist
+- If admin exists OR marker exists → refuse with error
+- Creates initialization marker: `.initialized` file (empty) in storage root after success
+- Marker prevents re-initialization even if admin deleted later
 
 **Rationale:** Most secure - requires server access. No unauthenticated endpoint. Clear one-time process.
 
