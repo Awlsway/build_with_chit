@@ -51,7 +51,7 @@ def get_current_user(request: Request) -> dict:
     Dependency for routes requiring authentication.
     Raises 401 if not authenticated.
 
-    Phase 3: Adds session renewal with throttling.
+    Phase 3: Adds session renewal with throttling and BEH-03 (deactivation check).
 
     Usage:
         @app.get("/api/protected")
@@ -75,6 +75,29 @@ def get_current_user(request: Request) -> dict:
     # Check scheme
     if session['scheme'] != request.url.scheme:
         raise authentication_required()
+
+    # Phase 3 BEH-03: Check if user account is deactivated
+    # Verify user is still active on every request
+    # Only if accounts repository is available (not all test setups have it)
+    if hasattr(request.app.state, 'accounts'):
+        accounts = request.app.state.accounts
+        username = session['user']['username']
+        import sqlite3
+
+        conn = accounts.connect()
+        try:
+            # Try to check active column (v2 schema)
+            try:
+                row = conn.execute('SELECT active FROM users WHERE username=?', (username,)).fetchone()
+                if row and row[0] == 0:
+                    # Account deactivated - invalidate session immediately
+                    sessions.pop(cookie, None)
+                    raise authentication_required()
+            except sqlite3.OperationalError:
+                # v1 schema (no active column) - all users considered active
+                pass
+        finally:
+            conn.close()
 
     # Renew session if throttle period passed (Phase 3)
     renew_session_if_needed(session)

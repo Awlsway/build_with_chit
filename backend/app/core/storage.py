@@ -19,6 +19,11 @@ def migrate_accounts_v1_to_v2(conn: sqlite3.Connection) -> None:
 
     Adds active column for soft delete (Phase 3 decision #8).
     """
+    # Validate users table exists before migration
+    cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")
+    if not cursor.fetchone():
+        raise RuntimeError('Cannot migrate: users table is missing from v1 schema')
+
     # Add active column (default 1 = active)
     conn.execute('ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1')
 

@@ -20,12 +20,18 @@ def test_init_fresh_accounts_db(tmp_path):
 
     # Verify schema version table
     version = get_schema_version(db_path)
-    assert version == SchemaVersion.ACCOUNTS_V1
+    assert version == SchemaVersion.ACCOUNTS_V2  # Phase 3: now creates v2 by default
 
     # Verify users table exists (Phase 1 schema name)
     conn = sqlite3.connect(db_path)
     cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")
     assert cursor.fetchone() is not None
+
+    # Phase 3: Verify active column exists in v2 schema
+    cursor = conn.execute("PRAGMA table_info(users)")
+    columns = [row[1] for row in cursor.fetchall()]
+    assert 'active' in columns
+
     conn.close()
 
 
@@ -150,7 +156,7 @@ def test_schema_version_recorded_correctly(tmp_path):
     cursor = conn.execute("SELECT version, applied_at FROM schema_version")
     row = cursor.fetchone()
 
-    assert row[0] == SchemaVersion.ACCOUNTS_V1
+    assert row[0] == SchemaVersion.ACCOUNTS_V2  # Phase 3: now creates v2 by default
     assert row[1] is not None  # Has timestamp
 
     conn.close()

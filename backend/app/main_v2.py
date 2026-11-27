@@ -23,6 +23,7 @@ from .core.logging import get_logger, log_config_loaded
 from .repositories.accounts import Accounts
 from .repositories.access_ado import read_pair
 from .services.reach import calculate_reach
+from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
 
 
 logger = get_logger(__name__)
@@ -162,8 +163,6 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
         Returns all users with their active status.
         """
-        from .api.users import UserResponse, UserListResponse
-
         users_list = []
         with accounts.connect() as db:
             # Try v2 schema first (with active column)
@@ -188,12 +187,11 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         return UserListResponse(users=users_list, count=len(users_list))
 
     @app.post('/api/users')
-    def create_user(user_data: 'UserCreate', user: dict = Depends(require_admin)):
+    def create_user(user_data: UserCreate, user: dict = Depends(require_admin)):
         """Create a new user (Phase 3 - Admin only).
 
         Wraps Accounts.create() with API endpoint.
         """
-        from .api.users import UserCreate, UserResponse
         from .core.errors import ErrorCode
 
         try:
@@ -263,42 +261,12 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
         return {'ok': True, 'username': username, 'active': True}
 
-    @app.put('/api/users/{username}/password')
-    def change_user_password(username: str, password_data: 'PasswordChange', user: dict = Depends(require_admin)):
-        """Change user password (Phase 3 - Admin only).
-
-        Admin can change any user's password without current password.
-        """
-        from .api.users import PasswordChange
-        import bcrypt
-
-        with accounts.connect() as db:
-            # Check user exists
-            row = db.execute('SELECT username FROM users WHERE username=?', (username,)).fetchone()
-            if not row:
-                from fastapi import HTTPException
-                raise HTTPException(status_code=404, detail={
-                    'code': 'resource_not_found',
-                    'message': 'User not found'
-                })
-
-            # Hash new password
-            from .repositories.accounts import password_bytes
-            hashed = bcrypt.hashpw(password_bytes(password_data.new_password), bcrypt.gensalt(rounds=12))
-
-            # Update password
-            db.execute('UPDATE users SET hash=? WHERE username=?', (hashed, username))
-            db.commit()
-
-        return {'ok': True, 'username': username}
-
     @app.put('/api/users/me/password')
-    def change_own_password(password_data: 'PasswordChange', user: dict = Depends(get_current_user)):
+    def change_own_password(password_data: PasswordChange, user: dict = Depends(get_current_user)):
         """Change own password (Phase 3 - Self-service per decision #9).
 
         Requires current password verification.
         """
-        from .api.users import PasswordChange
         from fastapi import HTTPException
         import bcrypt
 
@@ -329,6 +297,34 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             db.commit()
 
         return {'ok': True}
+
+    @app.put('/api/users/{username}/password')
+    def change_user_password(username: str, password_data: PasswordChange, user: dict = Depends(require_admin)):
+        """Change user password (Phase 3 - Admin only).
+
+        Admin can change any user's password without current password.
+        """
+        import bcrypt
+
+        with accounts.connect() as db:
+            # Check user exists
+            row = db.execute('SELECT username FROM users WHERE username=?', (username,)).fetchone()
+            if not row:
+                from fastapi import HTTPException
+                raise HTTPException(status_code=404, detail={
+                    'code': 'resource_not_found',
+                    'message': 'User not found'
+                })
+
+            # Hash new password
+            from .repositories.accounts import password_bytes
+            hashed = bcrypt.hashpw(password_bytes(password_data.new_password), bcrypt.gensalt(rounds=12))
+
+            # Update password
+            db.execute('UPDATE users SET hash=? WHERE username=?', (hashed, username))
+            db.commit()
+
+        return {'ok': True, 'username': username}
 
     def load_configured_pair():
         """Load MIS/LMIS pair using configuration.
