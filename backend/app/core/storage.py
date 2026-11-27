@@ -12,6 +12,7 @@ class SchemaVersion:
     """Schema version constants."""
     ACCOUNTS_V1 = 1  # Initial schema: username, hash, role
     ACCOUNTS_V2 = 2  # Added: active column for soft delete
+    ACCOUNTS_V3 = 3  # Added: permissions and role_permissions tables
 
 
 def migrate_accounts_v1_to_v2(conn: sqlite3.Connection) -> None:
@@ -30,6 +31,91 @@ def migrate_accounts_v1_to_v2(conn: sqlite3.Connection) -> None:
     # Update schema version
     conn.execute('INSERT INTO schema_version (version) VALUES (?)', (SchemaVersion.ACCOUNTS_V2,))
     conn.commit()
+
+
+def migrate_accounts_v2_to_v3(conn: sqlite3.Connection) -> None:
+    """Migrate accounts database from v2 to v3.
+
+    Adds permissions and role_permissions tables (Phase 3 WP-03E).
+    """
+    # Create permissions table
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS permissions (
+            id INTEGER PRIMARY KEY,
+            action TEXT NOT NULL,
+            resource TEXT NOT NULL,
+            description TEXT,
+            UNIQUE(action, resource)
+        )
+    ''')
+
+    # Create role_permissions mapping table
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS role_permissions (
+            role TEXT NOT NULL,
+            permission_id INTEGER NOT NULL,
+            FOREIGN KEY (permission_id) REFERENCES permissions(id),
+            PRIMARY KEY (role, permission_id)
+        )
+    ''')
+
+    # Update schema version
+    conn.execute('INSERT INTO schema_version (version) VALUES (?)', (SchemaVersion.ACCOUNTS_V3,))
+    conn.commit()
+
+    # Seed initial permissions
+    seed_permissions_if_empty(conn)
+
+
+def seed_permissions_if_empty(conn: sqlite3.Connection) -> None:
+    """Seed initial permissions if permissions table is empty."""
+    cursor = conn.execute('SELECT COUNT(*) FROM permissions')
+    count = cursor.fetchone()[0]
+
+    if count == 0:
+        # Insert permissions
+        permissions = [
+            ('*', '*', 'All permissions (admin)'),
+            ('read', 'clinical_data', 'Read clinical data from MIS/LMIS'),
+            ('read', 'own_profile', 'Read own user profile'),
+            ('write', 'own_password', 'Change own password'),
+            ('read', 'users', 'List and view users'),
+            ('write', 'users', 'Create and update users'),
+            ('delete', 'users', 'Deactivate users'),
+            ('read', 'audit_log', 'View audit logs'),
+            ('write', 'sessions', 'Revoke sessions'),
+        ]
+
+        conn.executemany(
+            'INSERT OR IGNORE INTO permissions (action, resource, description) VALUES (?, ?, ?)',
+            permissions
+        )
+
+        # Get permission IDs
+        cursor = conn.execute('SELECT id, action, resource FROM permissions')
+        perm_map = {(row[1], row[2]): row[0] for row in cursor.fetchall()}
+
+        # Role-permission mappings
+        role_perms = [
+            # Admin gets everything
+            ('admin', perm_map[('*', '*')]),
+
+            # Officer permissions
+            ('officer', perm_map[('read', 'clinical_data')]),
+            ('officer', perm_map[('read', 'own_profile')]),
+            ('officer', perm_map[('write', 'own_password')]),
+
+            # Guest permissions
+            ('guest', perm_map[('read', 'own_profile')]),
+            ('guest', perm_map[('write', 'own_password')]),
+        ]
+
+        conn.executemany(
+            'INSERT OR IGNORE INTO role_permissions (role, permission_id) VALUES (?, ?)',
+            role_perms
+        )
+
+        conn.commit()
 
 
 def init_accounts_db(db_path: Path) -> None:
@@ -60,9 +146,9 @@ def init_accounts_db(db_path: Path) -> None:
                         f'Invalid schema version {existing_version}. Minimum supported version is 1.'
                     )
 
-                if existing_version > SchemaVersion.ACCOUNTS_V2:
+                if existing_version > SchemaVersion.ACCOUNTS_V3:
                     raise RuntimeError(
-                        f'Accounts database schema v{existing_version} is newer than supported v{SchemaVersion.ACCOUNTS_V2}. '
+                        f'Accounts database schema v{existing_version} is newer than supported v{SchemaVersion.ACCOUNTS_V3}. '
                         f'Cannot downgrade. Use newer application version or restore from backup.'
                     )
 
@@ -70,12 +156,18 @@ def init_accounts_db(db_path: Path) -> None:
                 if existing_version == SchemaVersion.ACCOUNTS_V1:
                     # Migrate v1 -> v2
                     migrate_accounts_v1_to_v2(conn)
+                    # Continue to v3 migration (don't return yet)
+                    existing_version = SchemaVersion.ACCOUNTS_V2
+
+                if existing_version == SchemaVersion.ACCOUNTS_V2:
+                    # Migrate v2 -> v3
+                    migrate_accounts_v2_to_v3(conn)
                     return
 
-                # Already at v2 - nothing to do
+                # Already at v3 - nothing to do
                 return
 
-        # Initialize fresh schema v2
+        # Initialize fresh schema v3
         conn.execute('''
             CREATE TABLE IF NOT EXISTS schema_version (
                 version INTEGER NOT NULL,
@@ -83,7 +175,7 @@ def init_accounts_db(db_path: Path) -> None:
             )
         ''')
 
-        # Create accounts table with active column (v2 schema)
+        # Create accounts table with active column (v2+ schema)
         conn.execute('''
             CREATE TABLE IF NOT EXISTS users (
                 username TEXT PRIMARY KEY NOT NULL,
@@ -93,9 +185,33 @@ def init_accounts_db(db_path: Path) -> None:
             )
         ''')
 
+        # Create permissions table (v3 schema)
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS permissions (
+                id INTEGER PRIMARY KEY,
+                action TEXT NOT NULL,
+                resource TEXT NOT NULL,
+                description TEXT,
+                UNIQUE(action, resource)
+            )
+        ''')
+
+        # Create role_permissions mapping table (v3 schema)
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS role_permissions (
+                role TEXT NOT NULL,
+                permission_id INTEGER NOT NULL,
+                FOREIGN KEY (permission_id) REFERENCES permissions(id),
+                PRIMARY KEY (role, permission_id)
+            )
+        ''')
+
         # Record schema version
-        conn.execute('INSERT INTO schema_version (version) VALUES (?)', (SchemaVersion.ACCOUNTS_V2,))
+        conn.execute('INSERT INTO schema_version (version) VALUES (?)', (SchemaVersion.ACCOUNTS_V3,))
         conn.commit()
+
+        # Seed initial permissions
+        seed_permissions_if_empty(conn)
     finally:
         conn.close()
 
@@ -118,7 +234,7 @@ def get_schema_version(db_path: Path) -> Optional[int]:
         if not cursor.fetchone():
             return None
 
-        cursor = conn.execute("SELECT version FROM schema_version ORDER BY applied_at DESC LIMIT 1")
+        cursor = conn.execute("SELECT version FROM schema_version ORDER BY version DESC LIMIT 1")
         row = cursor.fetchone()
         return row[0] if row else None
     finally:
