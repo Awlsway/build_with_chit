@@ -1,839 +1,816 @@
 # Phase 4 Execution Plan - Data Access and Loading
 
-**Version:** 1.0 (Draft for Owner Approval)  
+**Version:** 1.2 (Draft for Owner Approval)  
 **Phase:** 4 of 12  
 **Prepared By:** Claude Code  
 **Date:** 26 November 2026  
 **Status:** DRAFT — Awaiting owner approval
+
+**Revision Notes from v1.0 → v1.1 → v1.2:**
+- ✅ Corrected table inventory to Phase 1 proof baseline
+- ✅ Corrected API paths to retained contracts
+- ✅ Corrected roles to Phase 3 decisions (admin/officer/guest)
+- ✅ Reorganized: 5 complete working slices
+- ✅ Included Codex as independent technical reviewer
+- ✅ **v1.2:** Table scope now "all tables required by existing loading behavior" (Phase 1 six tables as regression)
+- ✅ **v1.2:** Created authoritative API contract table with all fields
+- ✅ **v1.2:** Clarified decision ownership: owner approves product behavior, developers choose technical mechanisms
+- ✅ **v1.2:** Expected results: 885/719/166 only for exact reference files
+- ✅ **v1.2:** Year handling: no silent fallback to other year's targets
+- ✅ **v1.2:** Failure preservation: MIS + LMIS + cutoff preserved together
+- ✅ **v1.2:** Testing: verify during development, one consolidated integration + UAT
 
 ---
 
 ## 1. Phase Objective and Scope
 
 ### Goal
-Provide reliable, read-only MIS/LMIS datasets for dashboard modules. Build on Phase 1's Access proof, Phase 2's configuration/state conventions and Phase 3's authentication/authorization. Use the Phase 1 calculation to demonstrate the loading connection without depending on unfinished Phase 5 engines.
+Provide reliable, read-only MIS/LMIS datasets for dashboard modules. Build on Phase 1's Access proof, Phase 2's configuration/state conventions and Phase 3's authentication/authorization. Use the Phase 1 calculation to demonstrate the loading connection.
 
 ### In Scope
-- **Read-only MIS/LMIS adapters** using proved ADO/ACE technology
-- **Source discovery and validation** (configured paths, year matching)
-- **Automatic loading at startup** when configured pair is valid
-- **Manual loading options** (pair loading, individual MIS/LMIS loading)
-- **Cutoff management** (dashboard cumulative cutoff, selected-month reconciliation)
-- **Dataset lifecycle** (preparation, publication, invalidation on reload)
-- **Source status and warnings** (site warnings, missing source diagnostics)
-- **Loading service coordination** (consistent pair/cutoff publication)
-- **APIs and guards** for source discovery, loading, status, cutoff and reset
-- **Connected source-selection controls** in retained UI
-- **Failure recovery** (preserve previous accepted state on failed loads)
-- **Responsiveness verification** during loading operations
 
-### Out of Scope (Later Phases or Never)
-- Full clinical/logistics calculation engines (Phase 5)
-- Complete dashboard views and reports (Phase 6)
-- Clinical record editing or MIS/LMIS source writes (Never - read-only)
-- Importing old demo data (use isolated test data)
-- Creating indexes in source databases (Never)
-- Phone/device data sources (Phase 8)
+**Data Access - All Tables Required by Existing Loading Behavior:**
 
-### Success Criteria
-Phase 4 is complete when:
-1. MIS/LMIS sources can be loaded automatically at startup
-2. Manual loading (pair and individual) works with proper state management
-3. Failed loads preserve previous accepted state
-4. Cutoff management works with documented semantics
-5. Source status/warnings provide clear diagnostics
-6. Phase 1 calculation works with loaded datasets
-7. Responsiveness during loading verified (login/APIs remain available)
-8. Owner UAT confirms ready for Phase 5
-9. All Phase 2/3 behavior preserved
+Phase 4 delivers all tables and metadata required by the existing loading behavior, not limited to Phase 1's proof subset.
 
----
+**Phase 1 Six Tables (Regression Baseline - 2,128 rows):**
+- MIS: 01Client (950 rows)
+- LMIS: Essential (12), 2Description (353), 5Receive (178), 6Issue (230), 7Consumption (405)
 
-## 2. Prerequisites and Dependencies
+**Required Tables:** Tables that existing loading behavior always reads and publishes
+**Optional Tables:** Tables that may be absent without blocking publication
+**Accepted Aliases:** Alternative table/column names that existing code recognizes
 
-### Phase 3 Completion
-✅ **Met:** Phase 3 merged to master on 26 November 2026 (commit 63ac4ec)
+Documentation of required vs optional tables and accepted aliases is a WP-04A deliverable.
 
-**Available from Phase 3:**
-- Complete identity and session management
-- Role-based authorization (admin/officer/assistant)
-- First-admin setup
-- Audit logging
-
-**Available from Phase 2:**
-- Configuration system (TOML + env, reporting year)
-- Storage with schema versioning
-- Authentication guards
-- Error handling (ErrorCode enum)
-- Diagnostic logging with secret redaction
-
-**Available from Phase 1:**
-- ADO/ACE Access reader proof (2,128 rows, parity confirmed)
-- Representative calculation (885/719/166 matches)
-- Performance baseline (0.734s encrypted read)
-
-### Reference Documents
-- ✅ 04_Migration_Roadmap.md Phase 4 section (lines 278-377)
-- ✅ 03_Target_Architecture.md (data layer, section 4)
-- ✅ 02_Existing_Heart.md (baseline loading behavior)
-- ✅ 08_Cross_Cutting_Behaviors.md (source handling, errors)
-- ✅ Phase 1 evidence (ADO reader, source validation)
-
-### Required Decisions Before Implementation
-
-**Must be resolved and documented before WP-04A begins:**
-
-1. **Manual-cutoff persistence:** Does manual cutoff persist across restart?
-2. **Concurrent load behavior:** How are concurrent load/cutoff requests handled?
-3. **Dataset snapshot selection:** How do requests select the current consistent snapshot?
-4. **Stale cache avoidance:** How are stale results/caches prevented after reload?
-5. **Source/year matching policy:** How is reporting year matched to sources?
-6. **Missing year-specific resources:** How are missing targets/resources handled?
-7. **MIS-only operation:** Supported? What limitations/warnings?
-8. **LMIS-only operation:** Supported? What limitations/warnings?
-9. **Site warning policy:** Which warnings are hard stops vs. proceed-with-warning?
-10. **Responsiveness approach:** Worker threads, async, or other mechanism?
-11. **Preparation failure:** What state is preserved? What diagnostics provided?
-12. **Reset behavior:** What does "reset" clear? How is it authorized?
-
----
-
-## 3. Work Packages and Implementation Plan
-
-### Work Package Breakdown
-
-| WP ID | Component | Scope | Estimated Effort |
-|-------|-----------|-------|------------------|
-| WP-04A | Decisions and Contracts | Resolve 12 decisions, document loading contracts and cutoff semantics | 2-3 days |
-| WP-04B | Read-Only Access Adapters | Build ADO/ACE adapters for 6 tables, preserve types/dates/nulls | 3-4 days |
-| WP-04C | Source Discovery and Validation | Configured paths, year matching, schema validation | 2-3 days |
-| WP-04D | Loading Service Core | Dataset preparation, pair/cutoff publication, lifecycle management | 4-5 days |
-| WP-04E | Manual Loading and Reset | Individual MIS/LMIS loading, reset, failure recovery | 3-4 days |
-| WP-04F | APIs and Guards | Source discovery, loading, status, cutoff endpoints with authorization | 3-4 days |
-| WP-04G | UI Integration | Source selection controls, status display, cutoff controls | 3-4 days |
-| WP-04H | Responsiveness and Performance | Verify non-blocking loading, measure timings | 2-3 days |
-| WP-04I | Integration and Testing | Full loading flows, failure cases, restart, Phase 1 calc connection | 3-4 days |
-| WP-04J | UAT Preparation | Documentation, UAT guide, handoff to Phase 5 | 1-2 days |
-
-**Total Estimated Duration:** 26-36 days (single developer, sequential work)
-
-### Implementation Order and Dependencies
-
-```
-WP-04A (Decisions) → Must complete before implementation
-    ↓
-WP-04B (Access Adapters) → Foundation for all data operations
-    ↓
-WP-04C (Discovery/Validation) → Can validate sources
-    ↓
-WP-04D (Loading Service) → Core loading logic
-    ↓
-WP-04E (Manual Loading) → Extends core with manual operations
-    ↓
-WP-04F (APIs) → Expose services through authorized endpoints
-    ↓
-WP-04G (UI Integration) → Connect retained controls
-    ↓
-WP-04H (Responsiveness) → Verify performance characteristics
-    ↓
-WP-04I (Integration) → Full flow verification
-    ↓
-WP-04J (UAT) → Final verification
-```
-
-**Key Dependencies:**
-- Access adapters (WP-04B) needed before any loading can work
-- Loading service (WP-04D) needed before manual operations (WP-04E)
-- APIs (WP-04F) needed before UI integration (WP-04G)
-- All components needed before responsiveness verification (WP-04H)
-
----
-
-## 4. Work Package Details
-
-### WP-04A: Decisions and Contracts (NEW)
-
-**Implementer:** Claude Code (proposes) + Owner (decides)  
-**Reviewer:** Owner  
-**Autonomy:** Level C (requires owner approval for each decision)  
-**Branch:** `phase-04/claude/wp-04a`
-
-**Scope:**
-- Resolve all 12 required decisions with owner
-- Document loading contracts (automatic, pair, individual)
-- Document cutoff semantics (cumulative vs. selected-month vs. semester)
-- Document source/year matching policy
-- Document failure recovery behavior
-- Document responsiveness approach
-- Create decision record document
-
-**Deliverables:**
-- `docs/PHASE_04_DECISIONS.md` - All loading/cutoff/concurrency decisions
-- `docs/PHASE_04_LOADING_CONTRACTS.md` - Detailed loading behavior contracts
-- Decision on manual-cutoff persistence
-- Decision on concurrent request handling
-- Decision on snapshot selection mechanism
-- Decision on source/year matching
-- Decision on MIS-only/LMIS-only support
-- Decision on site warning policy
-- Decision on responsiveness mechanism
-
-**Acceptance Criteria:**
-- All 12 decisions explicitly resolved and documented
-- Loading contracts cover automatic, pair, and individual operations
-- Cutoff semantics documented (3 types: cumulative, selected-month, semester)
-- Failure recovery behavior specified
-- Responsiveness approach selected and justified
-- Owner has approved all decisions
-- Decision documents committed to docs/
-
-**Key Decisions Required:**
-1. Manual-cutoff persistence across restart
-2. Concurrent load/cutoff request handling
-3. Dataset snapshot selection by requests
-4. Stale cache avoidance after reload
-5. Source/year matching policy
-6. Missing year-specific resources handling
-7. MIS-only operation support/limitations
-8. LMIS-only operation support/limitations
-9. Site warning policy (hard-stop vs. warning)
-10. Responsiveness mechanism selection
-11. Preparation failure state preservation
-12. Reset behavior and authorization
-
----
-
-### WP-04B: Read-Only Access Adapters
-
-**Implementer:** Claude Code  
-**Reviewer:** Owner  
-**Autonomy:** Level B (autonomous within approved contracts)  
-**Branch:** `phase-04/claude/wp-04b`
-
-**Scope:**
-- Build ADO/ACE adapters for 6 MIS/LMIS tables
-- Preserve Phase 1 proof code where valid
-- Maintain types, dates, nulls, aliases from 08 schema metadata
+**Adapter Characteristics:**
+- Read-only ADO/ACE (Microsoft.ACE.OLEDB.16.0)
+- Encrypted MIS database support
+- Type preservation (dates, numbers, text, nulls per Phase 1)
 - Never write to or create indexes in source databases
-- Handle encrypted MIS databases
-- Provide consistent table/column access interface
 
-**Tables to Support:**
-- MIS: 01Client, 02IService, 03FService, 04PService
-- LMIS: 01RegLMIS, 02TransLMIS
-
-**Deliverables:**
-- `backend/app/repositories/access_adapter.py` - ADO/ACE connection management
-- `backend/app/repositories/mis_repository.py` - MIS table readers
-- `backend/app/repositories/lmis_repository.py` - LMIS table readers
-- Read-only connection enforcement
-- Type preservation (dates, numbers, text, nulls)
-- Password-protected MIS handling
-- Connection pooling/resource management
-- Unit tests for adapter functionality
-
-**Acceptance Criteria:**
-- All 6 tables readable with correct types
-- Phase 1 parity maintained (2,128 rows total)
-- No writes to source databases
-- No index creation in source databases
-- Encrypted MIS databases supported
-- Missing/null values preserved correctly
-- Connection errors handled with diagnostics
-- Performance comparable to Phase 1 (0.734s baseline)
-- Tests cover read operations, errors, type preservation
-
-**Technical Approach:**
-- Reuse Phase 1 ADO proof code
-- Use Microsoft.ACE.OLEDB.16.0 provider
-- Read-only connection mode enforced
-- Preserve Phase 1 date/type handling
-
----
-
-### WP-04C: Source Discovery and Validation
-
-**Implementer:** Claude Code  
-**Reviewer:** Owner  
-**Autonomy:** Level B  
-**Branch:** `phase-04/claude/wp-04c`
-
-**Scope:**
-- Discover sources from configured paths
-- Validate MIS/LMIS file existence and accessibility
-- Check schema version and required tables
-- Match source to reporting year per WP-04A decisions
-- Generate site warnings per WP-04A policy
-- Validate path case sensitivity (Windows behavior)
-- Handle missing, partial, or invalid configurations
-
-**Deliverables:**
-- `backend/app/services/sources/discovery.py` - Source discovery logic
-- `backend/app/services/sources/validation.py` - Schema validation
-- `backend/app/services/sources/year_matcher.py` - Source/year matching
-- Schema version checking (use 08 metadata)
-- Required table existence checks
-- Site warning generation
-- Configuration validation
-- Unit tests for discovery and validation
-
-**Acceptance Criteria:**
-- Configured source paths discovered correctly
-- File existence and accessibility validated
-- Schema version checked against expected structure
-- Source/year matching works per WP-04A decision
-- Site warnings generated per WP-04A policy
-- Windows path case behavior preserved
-- Missing configuration handled with clear diagnostics
-- Invalid paths rejected with helpful errors
-- Tests cover valid/invalid/missing/partial configurations
-
-**Configuration Integration:**
-- Use Phase 2 configuration system
-- Read MIS/LMIS paths from config.toml
-- Use configured reporting year
-- Validate before attempting load
-
----
-
-### WP-04D: Loading Service Core
-
-**Implementer:** Claude Code  
-**Reviewer:** Owner  
-**Autonomy:** Level B  
-**Branch:** `phase-04/claude/wp-04d`
-
-**Scope:**
-- Coordinate automatic loading at startup
-- Prepare datasets (read, validate, cache/index as needed)
-- Publish pair and cutoff consistently
-- Manage dataset lifecycle (memory vs persistent per Phase 2)
-- Handle preparation failures (preserve previous state)
-- Coordinate concurrent access per WP-04A decisions
-- Support Phase 1 calculation with consistent snapshots
-
-**Deliverables:**
-- `backend/app/services/loading/loader.py` - Core loading orchestration
-- `backend/app/services/loading/dataset.py` - Dataset lifecycle management
-- `backend/app/services/loading/cutoff.py` - Cutoff calculation and management
-- Automatic startup loading
-- Pair publication (atomic/consistent)
-- Dataset snapshot selection
-- Preparation failure recovery
-- State preservation on failed loads
-- Unit and integration tests
-
-**Acceptance Criteria:**
-- Automatic loading works at startup when config valid
-- Pair published consistently (not half a pair)
-- Cutoff calculated and published with pair
-- Failed loads preserve previous accepted state
-- Concurrent requests handled per WP-04A decision
-- Dataset snapshots selected consistently
-- Phase 1 calculation works with loaded data
-- Missing/invalid config leaves app/login available
-- Tests cover successful loads, failures, restart, concurrent access
-
-**Key Behaviors (from 04 Roadmap):**
-- Never publish half a pair
-- Preserve previous state on failure
-- Application/login available on failed startup load
-- Support configured automatic loading
-- Provide consistent snapshots to consumers
-
----
-
-### WP-04E: Manual Loading and Reset
-
-**Implementer:** Claude Code  
-**Reviewer:** Owner  
-**Autonomy:** Level B  
-**Branch:** `phase-04/claude/wp-04e`
-
-**Scope:**
+**Loading Operations:**
+- Automatic pair loading at startup when configured pair valid
 - Manual pair loading (both MIS and LMIS together)
-- Individual MIS loading (preserve other source if present)
-- Individual LMIS loading (preserve other source if present)
-- Manual cutoff changes
-- Reset operation (clear loaded data)
-- Failure recovery for manual operations
-- Authorization per Phase 3 access matrix
+- Manual individual loading (MIS alone or LMIS alone)
+- Retained file upload controls (existing individual file-upload flows)
+- Single-source operation required (MIS-only or LMIS-only with clear warnings)
 
-**Deliverables:**
-- `backend/app/services/loading/manual_loader.py` - Manual loading operations
-- `backend/app/services/loading/reset.py` - Reset operations
-- Pair loading support
-- Individual source loading support
-- Manual cutoff persistence per WP-04A decision
-- Reset with authorization
-- Failure recovery for all operations
-- Unit and integration tests
+**Cutoff Management:**
+- Three distinct cutoff types (per 04 Roadmap):
+  - Dashboard cumulative cutoff (through selected month end)
+  - Selected-month reconciliation (for CCID 51-63)
+  - Semester rules (for targets/EDB)
+- Manual cutoff changes via retained API
+- Cutoff persistence across restart (requires decision)
 
-**Acceptance Criteria:**
-- Manual pair loading works (both sources together)
-- Individual MIS loading works (preserves LMIS if present)
-- Individual LMIS loading works (preserves MIS if present)
-- Manual cutoff changes work per WP-04A decision
-- Reset clears data per WP-04A decision
-- Failed manual loads preserve previous state
-- Authorization enforced (admin/officer only)
-- Clear diagnostics on missing sources
-- Tests cover all load types, failures, partial states
+**Dataset Lifecycle:**
+- Preparation and validation
+- Consistent pair/cutoff publication (never half a pair)
+- **Previous state preservation on failure:** Failed reading, preparation or serialization preserves the previous MIS, LMIS and cutoff together
+- Application/login available on failed startup load
+- Snapshot selection for consistent reads
+- **Concurrent operations:** Must not publish stale results after another operation
 
-**Key Behaviors (from 04 Roadmap):**
-- Preserve all existing loading options
-- Individual load publishes with retained other source
-- Manual cutoff persistence per decision
-- Failed replacement retains previous state
+**Year Handling:**
+- Use configured reporting year from Phase 2
+- Match sources to reporting year per established policy
+- **No silent fallback:** Missing year-specific targets/resources shown as unavailable (not substituted from another year)
 
----
+**API Contracts - Authoritative Table:**
 
-### WP-04F: APIs and Guards
+All paths, permissions, request fields, response fields and failure behavior are retained from active reference routes.
 
-**Implementer:** Claude Code  
-**Reviewer:** Owner  
-**Autonomy:** Level B  
-**Branch:** `phase-04/claude/wp-04f`
+| Endpoint | Method | Path | Permission | Request Fields | Response Fields (Success) | Failure Behavior |
+|----------|--------|------|------------|----------------|---------------------------|------------------|
+| Discover sources | GET | /api/data-sources | admin/officer | None | `folders`, `exists`, `misFolderExists`, `lmisFolderExists`, `mis` (array), `lmis` (array), `invalid` (array); file entries: `fileName`, `kind`, `size`, `modifiedAt`; invalid entries: `fileName`, `reason` | Missing config: empty arrays; inaccessible folder: appropriate diagnostic |
+| Load pair | POST | /api/data-sources/load-pair | admin/officer | `misFileName`, `lmisFileName` | `success`, `clinicalData`, `data` (LMIS), `consistency`, `periodConsistency` | Missing filename/invalid source kind: status 400, `{success: false, error: <diagnostic>}`; processing failure: preserves previous MIS + LMIS + cutoff; status 500 |
+| Load individual | POST | /api/data-sources/load | admin/officer | `kind` ('mis'\|'lmis'), `fileName` | `success`, `message`, `data` (for loaded kind), `consistency`, `periodConsistency`; **LMIS load always returns `clinicalData` (value is `null` when MIS absent)** | Missing filename/invalid source kind: status 400, `{success: false, error: <diagnostic>}`; processing failure: preserves previous MIS + LMIS + cutoff; status 500 |
+| Get cutoff | GET | /api/coverage-cutoff | admin/officer | None | `cutoffMonth`, `cutoffLabel`, `availableMonths`, `misLatestMonth`, `lmisLatestMonth` | No sources loaded: returns nulls/empty per established contract |
+| Change cutoff | POST | /api/coverage-cutoff | admin/officer | `cutoffMonth` ('YYYY-MM') | `success`, `cutoffMonth`, `cutoffLabel`, `availableMonths`, `data` (clinical), `lmisData` | Invalid/unavailable month: status 400, `{success: false, error: <diagnostic>, availableMonths: <array>}`; processing failure: preserves previous state, status 500 |
+| Reset | POST | /api/reset | admin only | None | `success`, `message` | Documents what is cleared (never accounts/audit/source files) |
+| Upload MIS | POST | /api/upload | admin/officer | multipart `file` | `success`, `message`, `data` (clinical MIS results), `consistency`, `periodConsistency` | Missing file/invalid format/wrong source kind: status 400, `{success: false, error: <diagnostic>}`; processing failure: preserves previous MIS + LMIS + cutoff; status 500 |
+| Upload LMIS | POST | /api/upload-lmis | admin/officer | multipart `file` | `success`, `message`, `clinicalData` (null if MIS absent), `data` (LMIS), `consistency`, `periodConsistency` | Missing file/invalid format/wrong source kind: status 400, `{success: false, error: <diagnostic>}`; processing failure: preserves previous MIS + LMIS + cutoff; status 500 |
+| Get data (Phase 2) | GET | /api/data | admin/officer | `period` ('annual'\|'jan-jun'\|'jul-dec') | `kpis`, `reportingYear`, `period`, `source` (with hashes); serves Reach from loaded snapshot | No sources loaded: status 503, appropriate error |
 
-**Scope:**
-- Source discovery endpoint
-- Loading/reload endpoints (automatic, pair, individual)
-- Status endpoint (loaded sources, cutoff, warnings)
-- Cutoff change endpoint
-- Reset endpoint
-- Apply Phase 3 authorization
-- Use Phase 2 error handling
-- Coordinate with loading service
+**Key Principles:**
+- Exact paths preserved (no /api/sources/* aliases)
+- Request/response field names preserved
+- Failure always preserves previous MIS + LMIS + cutoff together
+- Concurrent operations must not publish stale results
 
-**Deliverables:**
-- `backend/app/routes/sources.py` - Source-related endpoints
-- GET /api/sources/discovery - Discover available sources
-- POST /api/sources/load - Load source pair
-- POST /api/sources/load-mis - Load MIS individually
-- POST /api/sources/load-lmis - Load LMIS individually
-- GET /api/sources/status - Current source status
-- POST /api/sources/cutoff - Change manual cutoff
-- POST /api/sources/reset - Reset loaded data
-- Authorization guards applied
-- API documentation
-- Integration tests
+**Source Management:**
+- Discovery from approved safe folders only (no arbitrary filesystem access)
+- Source/year matching per configured reporting year
+- Site warnings per established policy
+- Schema validation (expected tables/structure)
+- Windows path case behavior preserved
 
-**Acceptance Criteria:**
-- All endpoints functional and authorized
-- Discovery returns available source paths
-- Load endpoints trigger correct loading operations
-- Status returns current source/cutoff/warnings
-- Cutoff endpoint changes cutoff per WP-04A decision
-- Reset endpoint clears data per WP-04A decision
-- Phase 3 authorization enforced (admin/officer)
-- Phase 2 error handling used
-- Failed operations return clear diagnostics
-- Tests cover authorized/denied access, all operations
-
-**Authorization (from Phase 3):**
-- Discovery: admin/officer
-- Loading operations: admin/officer
-- Status: admin/officer/assistant (read-only)
-- Cutoff changes: admin/officer
-- Reset: admin only
-
----
-
-### WP-04G: UI Integration
-
-**Implementer:** Claude Code  
-**Reviewer:** Owner  
-**Autonomy:** Level B  
-**Branch:** `phase-04/claude/wp-04g`
-
-**Scope:**
-- Connect retained source-selection controls
-- Display source status and warnings
-- Connect cutoff controls
-- Show loading/error states
-- Preserve responsive behavior
-- Keep unbuilt dashboards explicitly unavailable
-- Use Phase 2 frontend shell
-
-**Deliverables:**
-- Updated source selection UI components
+**UI Integration:**
+- Database Setup controls (source selection)
+- File upload controls (retained)
 - Source status display
 - Cutoff controls
+- Clear single-source warnings
+
+**Responsiveness:**
+- Login available during loading (measured)
+- Status/available APIs responsive during loading (measured)
+- Non-blocking loading mechanism
+
+### Out of Scope
+
+**Phase Boundaries:**
+- Full clinical/logistics calculation engines (Phase 5)
+- Complete dashboard views and reports (Phase 6)
+- Phone/device data sources (Phase 8)
+
+**Never:**
+- Writing to MIS/LMIS source databases
+- Creating indexes in source databases
+- Arbitrary filesystem access
+
+**Note:** All tables and metadata required by existing loading behavior belong to Phase 4. Full calculation engines belong to Phase 5.
+
+### Success Criteria
+
+Phase 4 is complete when:
+1. All tables and metadata required by existing loading behavior are accessible
+2. Phase 1 six-table regression passes (2,128 rows, types preserved)
+3. Required vs optional tables documented, accepted aliases documented
+4. Automatic startup loading works
+5. Manual pair and individual loading work
+6. Retained file upload flows work
+7. Single-source operation works with documented warnings
+8. **Failed operations preserve previous MIS + LMIS + cutoff together**
+9. **Concurrent operations do not publish stale results**
+10. Cutoff management works (three types distinguished)
+11. **Year handling: missing year-specific resources shown as unavailable (no silent fallback)**
+12. All retained API contracts preserved (see authoritative table above)
+13. admin/officer/guest authorization correct (Phase 3)
+14. UI controls connected and working
+15. Responsiveness measured and meets defined criteria
+16. **Phase 1 Reach calculation (885/719/166) verified with exact reference files only**
+17. **Other files: identity recorded, compared against existing dashboard using same files**
+18. All loading flows verified during development
+19. Codex review complete with findings resolved
+20. Owner UAT confirms all scenarios work
+
+---
+
+## 2. Prerequisites
+
+### Phase 3 Complete
+✅ Merged to master (commit 63ac4ec)
+- Roles: admin, officer, guest
+- Guards: require_admin, require_clinical_access
+- Sessions: memory-based, cleared on restart
+- Audit logging, BEH-03/04/05 implemented
+
+### Phase 2 Available
+- Configuration (TOML + env, reporting year)
+- Storage with schema versioning
+- Error handling (ErrorCode enum)
+- Diagnostic logging
+- State ownership map
+
+### Phase 1 Proof
+- Six-table inventory (2,128 rows)
+- ADO/ACE reader: repositories/access_ado.py
+- Reach calculation: services/reach.py (885/719/166)
+- Performance baseline: 0.734s read (reference only)
+- Evidence: ADO_PARITY_RESULT.json, ADO_CANDIDATE_RESULT.json
+
+---
+
+## 3. Required Decisions Before Implementation
+
+**Product Behavior Decisions (Owner Approves):**
+
+These are product/business decisions affecting user experience and system behavior:
+
+1. **Manual-cutoff persistence:** Does manual cutoff persist across restart? (Yes/No)
+2. **MIS-only warnings:** What is unavailable with only MIS loaded? (Specific outputs/checks)
+3. **LMIS-only warnings:** What is unavailable with only LMIS loaded? (Specific outputs/checks)
+4. **Site warning policy:** Which site warnings are hard stops vs. proceed-with-warning?
+5. **Reset scope:** What does reset clear? (Explicitly: never accounts/audit/source files)
+6. **Approved source folders:** Which folders are approved for discovery? (Security boundary)
+7. **Missing year resources:** How are missing year-specific targets/resources shown? (Unavailable, no silent fallback)
+
+**Technical Implementation Decisions (Developer Proposes, Subject to Independent Review):**
+
+These are technical mechanisms chosen by developers within product requirements:
+
+8. **Snapshot mechanism:** How do requests get consistent data? (Versioning, locking, copy-on-write, etc.)
+9. **Concurrent requests:** How are overlapping load/cutoff/reset requests handled? (Queued, rejected, allowed with coordination)
+10. **Stale result prevention:** How ensure concurrent operations don't publish stale results?
+11. **Responsiveness approach:** Non-blocking mechanism (Worker threads, async, other)
+12. **Preparation failure recovery:** What intermediate state files? How cleaned up?
+13. **Validation depth:** File existence check only or full schema validation upfront?
+
+**Decision Record:** 
+- Product decisions: Owner approval required before implementation
+- Technical decisions: Developer proposes, Codex reviews, subject to independent verification
+- All documented in docs/PHASE_04_DECISIONS.md (WP-04A deliverable)
+
+---
+
+## 4. Work Packages - Five Complete Slices
+
+**Organization:** Each WP delivers end-to-end working functionality (not components)
+
+| WP | Deliverable | Checkpoint |
+|----|-------------|------------|
+| **WP-04A** | Contract/schema map, reusable adapters, Phase 1 parity, decisions documented | Six tables load, 2,128 rows verified |
+| **WP-04B** | Configured startup pair loading, discovery/status API/UI, responsiveness tested | Automatic load works, login responsive |
+| **WP-04C** | Manual pair/individual/upload flows, MIS-only/LMIS-only with warnings | Manual flows work |
+| **WP-04D** | Cutoff/reset API/UI, restart persistence, failure recovery across all operations | Cutoff/reset work, state preserved |
+| **WP-04E** | Integrated verification, Phase 1 calc connection, regression, UAT ready | All scenarios pass UAT |
+
+**Ownership:**
+- Implementer: Claude Code
+- Technical Reviewer: Codex (independent, isolated worktree)
+- UAT/Approval: Owner
+
+**Review:** Each WP receives independent technical review before integration
+
+---
+
+## 5. Work Package Details
+
+### WP-04A: Contract Map, Adapters & Decisions
+
+**Autonomy:** Level C (decisions) → Level B (implementation after approval)  
+**Branch:** `phase-04/claude/wp-04a`  
+**Reviewer:** Codex
+
+**Scope:**
+
+**Part 1: Product Decisions (Owner Approves)**
+- Resolve 7 product behavior decisions with owner
+- Document in docs/PHASE_04_DECISIONS.md
+- Get explicit approval before Part 2
+
+**Part 2: Contract/Schema/Table Map**
+- Document all required tables (not just Phase 1 six)
+- Document optional tables and accepted aliases
+- Document retained API contracts (see authoritative table)
+- Document source classification rules
+- Document site warning rules
+- Use Phase 1 six tables as regression baseline
+
+**Part 3: Read-Only Adapters**
+- Extend Phase 1 proof code (repositories/access_ado.py)
+- Build into backend/app/services/data_sources/ structure
+- Support all required tables and accepted aliases
+- MIS reader, LMIS reader, connection management
+- Read-only enforcement, encrypted MIS support
+- Type preservation per Phase 1
+
+**Part 4: Technical Decisions (Developer Proposes, Codex Reviews)**
+- Propose 6 technical implementation approaches
+- Document in docs/PHASE_04_DECISIONS.md
+- Subject to Codex independent review
+
+**Part 5: Verification**
+- Phase 1 six-table regression: 2,128 rows across six tables
+- Type preservation: dates, numbers, text, nulls
+- Unit tests: read operations, errors, type handling
+
+**Deliverables:**
+- docs/PHASE_04_DECISIONS.md (7 product decisions with owner approval + 6 technical decisions with proposals)
+- Table/alias/metadata documentation (required vs optional)
+- Contract documentation (see authoritative API table)
+- Schema documentation (all required tables, columns, types)
+- backend/app/services/data_sources/mis_reader.py
+- backend/app/services/data_sources/lmis_reader.py
+- backend/app/services/data_sources/connection.py
+- Phase 1 six-table regression verification results
+- Unit tests for adapters
+
+**Acceptance:**
+- All 7 product decisions resolved and owner approved
+- All 6 technical decisions proposed and documented
+- **All identified required tables documented and accessible**
+- **All identified optional tables documented**
+- **All accepted aliases documented**
+- **Phase 1 six-table regression passes as additional verification: 950+12+353+178+230+405=2,128**
+- Types preserved per Phase 1
+- Encrypted MIS supported
+- No writes possible
+- Tests pass for all required tables and aliases
+- Codex review complete, findings resolved
+
+---
+
+### WP-04B: Startup Loading & Responsiveness
+
+**Autonomy:** Level B  
+**Branch:** `phase-04/claude/wp-04b`  
+**Reviewer:** Codex
+
+**Scope:**
+
+Build first complete slice: automatic startup pair loading with responsiveness
+
+**Service Layer:**
+- Automatic startup loading orchestration
+- Dataset preparation and publication
+- Source validation (schema, year matching)
+- Snapshot mechanism (per WP-04A decision)
+- State coordinator
+
+**API:**
+- GET /api/data-sources - Discover safe source folders
+  - Response: folders, exists, misFolderExists, lmisFolderExists, mis, lmis, invalid entries
+- Extend status to show loaded sources
+
+**UI:**
+- Source status display
 - Loading indicators
-- Error/warning display
-- Responsive behavior maintained
-- UI tests
 
-**Acceptance Criteria:**
-- Source selection controls connected to APIs
-- Status display shows current sources/cutoff/warnings
-- Cutoff controls allow manual changes
-- Loading states shown during operations
-- Errors/warnings displayed clearly
-- Failed loads show helpful diagnostics
-- Unbuilt features marked unavailable
-- Responsive/mobile behavior preserved
-- UI authorization consistent with backend
-- Tests cover loading flows, errors, responsive behavior
+**Responsiveness:**
+- Implement non-blocking loading (per WP-04A decision)
+- **Test while loading runs:** issue login and status requests during actual load
+- Measure and record response times
+- Propose responsiveness criterion from measurements
 
-**UI Locations:**
-- Database Setup screen (source selection)
-- Status indicators (header/dashboard)
-- Cutoff controls (where applicable)
-- Error/warning notifications
+**Deliverables:**
+- Complete service layer for startup loading
+- GET /api/data-sources endpoint (see authoritative contract table)
+- Source status in API/UI
+- Non-blocking loading implementation
+- Responsiveness measurements and criterion
+- Integration tests (successful/failed startup)
+- **Verify during development:** startup flow with valid/invalid config
+- Codex review resolution
+
+**Acceptance:**
+- Automatic startup loading works when config valid
+- **Failed startup preserves previous MIS + LMIS + cutoff together (or leaves clean state at first startup)**
+- GET /api/data-sources returns correct structure per contract table
+- Status shows loaded sources
+- Login available during loading (measured)
+- Status/APIs responsive during loading (measured)
+- Responsiveness criterion defined and met
+- **No stale results published**
+- Tests pass
+- Codex review complete
 
 ---
 
-### WP-04H: Responsiveness and Performance
+### WP-04C: Manual Operations & Single-Source
 
-**Implementer:** Claude Code  
-**Reviewer:** Owner  
 **Autonomy:** Level B  
-**Branch:** `phase-04/claude/wp-04h`
+**Branch:** `phase-04/claude/wp-04c`  
+**Reviewer:** Codex
 
 **Scope:**
-- Verify login remains available during loading
-- Verify other APIs remain responsive during loading
-- Measure loading timings (cold/warm)
-- Measure memory usage
-- Implement responsiveness mechanism per WP-04A decision
-- Compare to Phase 1 baseline (0.734s, ~54 MiB)
 
-**Deliverables:**
-- Responsiveness implementation (threads/async per decision)
-- Performance measurements
-- Timing comparisons to Phase 1
-- Memory usage measurements
-- Load tests
-- Performance documentation
+Complete manual loading slice: pair, individual, upload, single-source warnings
 
-**Acceptance Criteria:**
-- Login available during loading operations
-- Other APIs responsive during loading
-- Loading doesn't block request handling
-- Timings comparable to Phase 1 baseline
-- Memory usage reasonable (compare to ~54 MiB baseline)
-- Responsiveness mechanism verified with actual loads
-- Performance documented with hardware/input details
-- Tests verify non-blocking behavior
-
-**Measurements Required:**
-- Cold load timing (first load after restart)
-- Warm load timing (subsequent loads)
-- Memory usage during/after load
-- Request response times during loading
-- Hardware specifications documented
-
----
-
-### WP-04I: Integration and Testing
-
-**Implementer:** Claude Code  
-**Reviewer:** Owner  
-**Autonomy:** Level B  
-**Branch:** `phase-04/claude/wp-04i`
-
-**Scope:**
-- Full loading flow verification
-- Restart behavior (auto-load, manual cutoff persistence)
-- Failure cases (all identified scenarios)
-- Phase 1 calculation connection
-- Regression testing (Phase 2/3 preserved)
-- Concurrent access scenarios
-- Edge cases and boundary conditions
-
-**Deliverables:**
-- Integration test suite
-- Full flow tests (startup, manual, individual, reset)
-- Failure scenario tests
-- Phase 1 calculation integration proof
-- Restart tests
-- Concurrent access tests
-- Regression test execution
-- Test results documentation
-
-**Acceptance Criteria:**
-- All loading flows work end-to-end
-- Phase 1 calculation works with loaded data
-- Failed loads preserve previous state in all cases
-- Restart behavior correct per WP-04A decisions
-- Concurrent access handled per WP-04A decisions
-- All Phase 2/3 functionality preserved
-- Site warnings work per WP-04A policy
-- Edge cases handled correctly
-- Test coverage comprehensive
-- All tests passing
-
-**Test Scenarios:**
-- Valid automatic startup load
+**Service Layer:**
 - Manual pair loading
-- Individual MIS loading
-- Individual LMIS loading
-- Failed startup load (missing/invalid config)
-- Failed manual load (missing file, bad schema)
-- Restart with auto-load
-- Restart with manual cutoff (per decision)
-- Concurrent load requests
-- Concurrent load and cutoff requests
-- Phase 1 calculation with loaded data
-- Reset and reload
-- MIS-only operation (per decision)
-- LMIS-only operation (per decision)
-- Source replacement (new files, same names)
+- Individual MIS/LMIS loading
+- File upload flows (retained)
+- Single-source warning generation
+- Failure recovery (preserve previous state)
+
+**API:**
+- POST /api/data-sources/load-pair
+  - Request: {misFileName, lmisFileName}
+  - Response: success, clinicalData, data, consistency, periodConsistency
+- POST /api/data-sources/load
+  - Request: {kind: 'mis'|'lmis', fileName}
+  - Response: success, message, data, consistency, periodConsistency
+- POST /api/upload, POST /api/upload-lmis
+  - Multipart field: file
+  - Use same loading/publication rules
+
+**UI:**
+- Database Setup controls (file selection)
+- Pair loading button
+- Individual MIS/LMIS buttons
+- File upload controls (retained)
+- Single-source warnings display
+- Loading/success/error feedback
+
+**Single-Source:**
+- MIS-only operation with warnings per WP-04A
+- LMIS-only operation with warnings per WP-04A
+- Clear indication of unavailable outputs
+- Loading counterpart restores combined availability
+
+**Deliverables:**
+- Manual loading services
+- Three loading API endpoints
+- File upload endpoints integrated
+- Connected UI for all operations
+- Single-source warning system
+- Failure recovery tests
+- Codex review resolution
+
+**Acceptance:**
+- Manual pair loading works
+- Individual MIS/LMIS loading works
+- File upload flows work
+- Failed loads preserve previous accepted state (MIS+LMIS+cutoff)
+- MIS-only warnings per decision
+- LMIS-only warnings per decision
+- UI shows appropriate warnings
+- Tests verify all operations and failures
+- Codex review complete
 
 ---
 
-### WP-04J: UAT Preparation
+### WP-04D: Cutoff, Reset & State Coordination
 
-**Implementer:** Claude Code  
-**Reviewer:** Owner  
 **Autonomy:** Level B  
-**Branch:** `phase-04/claude/wp-04j`
+**Branch:** `phase-04/claude/wp-04d`  
+**Reviewer:** Codex
 
 **Scope:**
-- Prepare UAT guide for owner
-- Document all loading scenarios
-- Document expected behaviors
-- Prepare test data
-- Document known limitations
-- Prepare handoff to Phase 5
+
+Complete cutoff/reset slice with state coordination
+
+**Service Layer:**
+- Cutoff calculation and management
+- Three cutoff types distinguished (cumulative, selected-month, semester)
+- Cutoff persistence per WP-04A decision
+- Reset operations per WP-04A decision
+- State coordinator for concurrent operations (per WP-04A decision)
+
+**API:**
+- GET /api/coverage-cutoff
+  - Response: cutoffMonth, cutoffLabel, availableMonths, misLatestMonth, lmisLatestMonth
+- POST /api/coverage-cutoff
+  - Request: {cutoffMonth: 'YYYY-MM'}
+  - Response: success, cutoffMonth, cutoffLabel, availableMonths, data, lmisData
+- POST /api/reset (admin only)
+  - Response: success, message
+
+**UI:**
+- Cutoff controls
+- Reset button (admin only)
+- Restart behavior per decision
+
+**Coordination:**
+- Concurrent load/cutoff/reset handling per WP-04A decision
+- Stale result prevention per WP-04A decision
+- Failure recovery across all operations
 
 **Deliverables:**
-- `docs/PHASE_4_UAT_GUIDE.md` - UAT instructions
-- `docs/PHASE_4_SUMMARY.md` - Phase 4 summary
-- Test data preparation instructions
-- Known limitations document
-- Phase 5 handoff notes
+- Cutoff management service
+- Reset service
+- State coordinator
+- Three API endpoints
+- Connected UI
+- Restart persistence per decision
+- Concurrent operation tests
+- Codex review resolution
 
-**Acceptance Criteria:**
-- UAT guide covers all loading scenarios
-- Test data prepared and documented
-- Expected behaviors clearly documented
-- Known limitations explicitly stated
-- Owner can execute UAT independently
-- Phase 5 handoff notes clear
+**Acceptance:**
+- Cutoff changes work
+- Three cutoff types distinguished and documented
+- Reset works per decision (scope, authorization)
+- Restart persistence per decision
+- Concurrent operations handled per decision
+- No stale results after operations
+- Failed operations preserve state
+- Tests verify all scenarios
+- Codex review complete
+
+---
+
+### WP-04E: Integration, Phase 1 Connection & UAT
+
+**Autonomy:** Level B  
+**Branch:** `phase-04/claude/wp-04e`  
+**Reviewer:** Codex + Owner (UAT)
+
+**Scope:**
+
+Final integration, Phase 1 calculation connection, comprehensive verification, UAT
+
+**Phase 1 Integration:**
+- Verify Reach calculation (885/719/166) with loaded data
+- GET /api/data works with period parameter
+- Serve from loaded snapshot (not fresh file read)
+
+**Cutoff Type Documentation:**
+- Document three distinct types
+- Document which features use which type
+- Document how data is filtered for each
+
+**Full Flow Testing:**
+- All loading scenarios end-to-end
+- All failure scenarios with state preservation
+- Restart behavior
+- Concurrent operations per decision
+- Responsiveness verification
+
+**Regression:**
+- Phase 2/3 tests still passing
+- No breaks to existing functionality
+
+**UAT Preparation:**
+- docs/PHASE_4_UAT_GUIDE.md (executable scenarios)
+- docs/PHASE_4_SUMMARY.md (phase overview)
+- Test data and isolated stores
+- Verified launcher
+
+**Deliverables:**
+- Phase 1 Reach verification (885/719/166)
+- Three cutoff types documented
+- Complete integration test suite
+- Regression test execution (Phase 2/3 passing)
+- UAT guide and summary
+- Consolidated evidence record
+- Phase 5 handoff documentation
+- Codex review resolution
+
+**Acceptance:**
+- Reach calculation produces 885/719/166 with loaded data
+- GET /api/data works, serves from snapshot
+- Three cutoff types documented
+- All loading flows work end-to-end
+- All failure scenarios preserve state
+- Restart behavior correct per decision
+- Responsiveness verified
+- Phase 2/3 tests passing
+- UAT guide complete
+- Owner UAT confirms all scenarios
+- Known limitations documented
+- Phase 5 handoff clear
 
 **UAT Scenarios:**
-1. Automatic loading at startup
+1. Automatic startup loading
 2. Manual pair loading
 3. Individual MIS loading
 4. Individual LMIS loading
-5. Manual cutoff changes
-6. Source status display
-7. Failed load recovery
-8. Reset and reload
-9. Restart with auto-load
-10. Phase 1 calculation with loaded data
+5. File upload flows
+6. MIS-only operation with warnings
+7. LMIS-only operation with warnings
+8. Cutoff changes
+9. Reset (admin only)
+10. Failed load recovery
+11. Restart behavior
+12. Reach calculation (885/719/166)
+13. Responsiveness during loading
 
 ---
 
-## 5. Testing Strategy
+## 6. Testing Strategy
 
-### Unit Tests
-- Access adapters (read operations, type preservation)
-- Source discovery and validation
-- Loading service (preparation, publication, failure recovery)
-- Manual operations (pair, individual, reset)
-- Cutoff calculation and management
-- API endpoints (all operations, authorization)
+**During Development (Each WP):**
+- Verify each changed flow as implemented
+- Unit tests for components
+- Integration tests for complete flows within WP scope
+- Fix issues immediately
 
-### Integration Tests
-- Full loading flows (automatic, manual, individual)
-- Phase 1 calculation with loaded data
-- Failure recovery scenarios
+**Consolidated Integration Check (WP-04E):**
+- One comprehensive integration test run across all WPs
+- Full loading scenarios end-to-end
+- Failure recovery across all operations
+- Concurrent operations
+- Phase 1 calculation connection
 - Restart behavior
-- Concurrent access patterns
 
-### Performance Tests
-- Loading timing measurements
-- Memory usage measurements
-- Responsiveness during loading
-- Comparison to Phase 1 baseline
+**Regression (WP-04E):**
+- All Phase 2/3 tests passing
+- Repeat only checks affected by fixes
 
-### UAT Scenarios
-- Owner-executed loading workflows
-- Source selection and status
-- Manual operations
-- Error handling and recovery
-- Phase 1 calculation verification
+**Owner UAT (WP-04E):**
+- Owner-executed scenarios with isolated data
+- Real workflows
+- All manual operations
+- Failure handling
+- **Phase 1 Reach (885/719/166) verified only with exact reference files**
+- **Other files: identity recorded, compared against existing dashboard using same files**
 
 ---
 
-## 6. Acceptance Criteria
+## 7. Performance and Responsiveness
 
-Phase 4 is complete when:
+**Clarification:** Phase 4 handles more data than Phase 1's small proof. Phase 1's 0.734s and ~54 MiB are reference measurements, not universal limits.
 
-1. **Data Access:** All 6 tables readable with types/dates/nulls preserved
-2. **Automatic Loading:** Works at startup when config valid
-3. **Manual Loading:** Pair and individual loading work correctly
-4. **Failure Recovery:** Previous state preserved on failed loads
-5. **Cutoff Management:** Works per documented semantics
-6. **Source Status:** Clear diagnostics and warnings provided
-7. **Reset:** Works per documented behavior and authorization
-8. **APIs:** All endpoints functional and authorized
-9. **UI:** Source controls connected and working
-10. **Responsiveness:** Login/APIs remain available during loading
-11. **Performance:** Comparable to Phase 1 baseline
-12. **Phase 1 Integration:** Representative calculation works with loaded data
-13. **Testing:** All tests passing with comprehensive coverage
-14. **UAT:** Owner confirms all scenarios work correctly
-15. **Documentation:** All decisions and behaviors documented
-16. **Preservation:** Phase 2/3 functionality intact
+**Measured in WP-04B:**
+- Cold load timing
+- Warm load timing
+- Memory usage
+- Request response times during loading
 
----
+**Requirement:**
+- Responsiveness: login and APIs remain available during loading
+- Measured with actual loading operations (not polling after)
+- Criterion proposed by developer from measurements
+- Material UX tradeoffs decided by owner
 
-## 7. Risk Assessment and Mitigation
-
-### Technical Risks
-
-| Risk | Impact | Likelihood | Mitigation |
-|------|--------|------------|------------|
-| Access adapter performance slower than Phase 1 | Medium | Low | Early measurement, optimization if needed |
-| Concurrent access complexity | High | Medium | Clear decisions in WP-04A, careful testing |
-| Failure recovery edge cases | High | Medium | Comprehensive failure scenario testing |
-| Responsiveness implementation complex | Medium | Medium | Select proven approach in WP-04A |
-| Source/year matching ambiguity | Medium | Medium | Clear policy in WP-04A |
-
-### Process Risks
-
-| Risk | Impact | Likelihood | Mitigation |
-|------|--------|------------|------------|
-| Single developer (no peer review) | Medium | Certain | Owner review of PRs, thorough UAT |
-| Decision resolution delays | Medium | Low | Consolidate decisions in WP-04A upfront |
-| Phase 1 proof code reuse issues | Medium | Low | Review and test adapted code carefully |
+**Not Required:**
+- Matching Phase 1's 0.734s timing
+- Meeting arbitrary limits before measuring
 
 ---
 
-## 8. Dependencies on Later Phases
+## 8. Git, Branches and Review
 
-### Phase 5 Will Need:
-- Consistent dataset snapshots from loading service
-- Cutoff information (cumulative, selected-month, semester)
-- Dataset lifecycle notifications (invalidation on reload)
-- Read-only access to loaded MIS/LMIS data
+**Planning:** Level A (this document)
+**Implementation:** Level B after plan approval
 
-### Phase 4 Provides:
-- Read-only source adapters
-- Loading service with consistent snapshots
-- Cutoff management with documented semantics
-- Dataset lifecycle coordination
-- Source status and diagnostics
+**Branches:**
+- phase-04/integration (integration base)
+- phase-04/claude/wp-04a through wp-04e (feature branches)
+- Codex uses isolated checkout/worktree for review
 
----
+**Review:**
+- Independent technical review by Codex for each WP
+- Findings recorded in PRs
+- Claude fixes findings
+- Owner performs UAT on integrated candidate
 
-## 9. Rollout Plan
-
-### Implementation Phases
-
-**Week 1-2:** WP-04A (Decisions), WP-04B (Access Adapters)
-- Resolve all decisions with owner
-- Build and test access adapters
-- Verify Phase 1 parity maintained
-
-**Week 3-4:** WP-04C (Discovery), WP-04D (Loading Service)
-- Implement source discovery and validation
-- Build core loading service
-- Verify automatic loading works
-
-**Week 5-6:** WP-04E (Manual Loading), WP-04F (APIs)
-- Implement manual loading operations
-- Build all API endpoints
-- Verify authorization
-
-**Week 7-8:** WP-04G (UI), WP-04H (Responsiveness)
-- Connect UI controls
-- Verify responsiveness
-- Measure performance
-
-**Week 9:** WP-04I (Integration), WP-04J (UAT Prep)
-- Full integration testing
-- Prepare UAT
-- Owner UAT execution
-
-### Merge Strategy
-- Each WP merges to `phase-04/integration` after completion
-- Final merge to `main` after owner UAT approval
-- Update PROGRESS.md at meaningful checkpoints
+**Merge:**
+- Each WP merges to phase-04/integration after Codex review
+- Final merge to master after owner UAT and acceptance
+- No self-approval, force-push, or direct master push
 
 ---
 
-## 10. Success Metrics
+## 9. Evidence and Verification
 
-### Functional Metrics
-- 6 tables loaded correctly (Phase 1 parity: 2,128 rows)
-- All loading flows working (automatic, pair, individual)
-- Phase 1 calculation working with loaded data
-- 100% UAT scenario pass rate
+**Required Evidence:**
 
-### Performance Metrics
-- Loading time ≤ Phase 1 baseline (0.734s + preparation time)
-- Memory usage reasonable (compare to Phase 1 ~54 MiB)
-- Login remains available during loading
-- Request response time acceptable during loading
+| Category | Observations |
+|----------|--------------|
+| Table/alias coverage | All required tables documented, optional tables documented, accepted aliases documented; Phase 1 six-table regression passes (2,128 rows, types preserved) |
+| Loading flows | Valid startup, manual pair/individual/upload, single-source warnings, file identity recorded |
+| Failure preservation | **Previous MIS + LMIS + cutoff preserved together on all failures** (reading, preparation, serialization) |
+| Concurrency/restart | Snapshot consistency, **no stale results published**, concurrent operations per decision, restart per decision |
+| Cutoff meaning | Three types distinguished and documented (cumulative, selected-month, semester) |
+| Year handling | **Missing year-specific resources shown as unavailable (no silent fallback)** |
+| Authorization | admin/officer/guest access per Phase 3, retained API contracts per authoritative table |
+| Phase 1 connection | **Reach 885/719/166 verified only with exact reference files from Phase 1 proof** |
+| Other files | **Identity recorded, results compared against existing dashboard using same files** |
+| Responsiveness | Login/API latency measured during actual loading operations, criterion met |
+| Regression | Phase 2/3 tests passing, repeat only affected checks after fixes |
 
-### Quality Metrics
-- Test coverage ≥ 80% for new code
-- Zero critical/high severity bugs at UAT
-- All Phase 2/3 regression tests passing
-- Clear documentation for all behaviors
+**Measurement:**
+- Record cold/warm load times, memory, concurrent latencies with hardware/input identity
+- Reference vs load-time latency
+- Responsiveness criterion from measurements
 
----
-
-## 11. Known Limitations
-
-### From Phase 1 (Carry Forward)
-- Clean installation test not performed
-- ACE driver support limitations documented but accepted
-- Wider office compatibility unconfirmed
-
-### Phase 4 Specific
-- Full calculation engines not included (Phase 5)
-- Complete dashboard views not included (Phase 6)
-- Performance optimization deferred unless baseline exceeded
-- MIS-only/LMIS-only operation support per WP-04A decisions
+**Reuse:**
+- Existing valid evidence reused
+- Affected checks rerun after changes
+- One consolidated evidence record
 
 ---
 
-## 12. Owner Review Checklist
+## 10. Owner UAT and Completion
 
-Before approving this plan, confirm:
+**UAT Prerequisites:**
+- Integrated candidate ready
+- Isolated inputs/stores prepared
+- Verified launcher
+- UAT guide with expected results
 
-- [ ] Phase 4 scope is clear and appropriate
-- [ ] Work package breakdown makes sense
-- [ ] Effort estimates are reasonable
-- [ ] Success criteria are achievable and measurable
-- [ ] Required decisions in WP-04A are acceptable
-- [ ] Testing strategy is comprehensive
-- [ ] UAT scenarios cover critical workflows
-- [ ] Risk mitigation is adequate
-- [ ] Timeline is acceptable (26-36 days estimated)
-- [ ] Ready to proceed to WP-04A (decisions)
+**Owner Observes:**
+1. Valid startup, status display for identified pair
+2. Manual pair replacement through Database Setup
+3. Individual MIS/LMIS and file uploads, counterpart preserved
+4. **Failed operations preserve previous MIS + LMIS + cutoff together**
+5. Cutoff/reset per documented behavior
+6. Login/status responsive during loading
+7. **Phase 1 Reach (885/719/166) verified only with exact reference files**
+8. **Other files: compare results against existing dashboard using same files**
+9. **Missing year resources shown as unavailable (no silent fallback)**
+
+**Completion Requires:**
+- All required tables and metadata documented (required vs optional, accepted aliases)
+- Phase 1 six-table regression passes
+- Retained API contracts per authoritative table
+- **Failed operations preserve MIS + LMIS + cutoff together**
+- **Concurrent operations do not publish stale results**
+- Consistent loading/cutoff lifecycle
+- Measured responsiveness meeting criterion
+- **Phase 1 calculation verified with exact reference files only**
+- **Other files: identity recorded, compared against existing dashboard**
+- Codex review resolved
+- Owner UAT passed
+- **Plan approval authorizes bounded Phase 4 development; phase acceptance remains separate decision after review and UAT**
+
+**Not Sufficient Alone:**
+- Fixed row total
+- Passing test count
+- Document title
+- Successful merge
 
 ---
 
-## Appendix A: Phase 4 Roadmap Extract
+## 11. Checkpoints and Delivery
 
-**From 04_Migration_Roadmap.md, Phase 4 section:**
+**No Fixed Schedule:**
+- No "26-36 days" or "nine-week" promises
+- Checkpoint-based delivery
+- Forecast from actual progress
 
-Key requirements:
-- Build on Phase 1 Access proof, Phase 2 config, Phase 3 auth
-- Read-only MIS/LMIS adapters
-- Automatic and manual loading (pair and individual)
-- Cutoff management (cumulative, selected-month, semester distinctions)
-- Never publish half a pair
-- Preserve previous state on failure
-- Application/login available on failed startup load
-- Use Phase 1 calculation to demonstrate connection
-- Responsiveness during loading
-- Full Phase 5 engines deferred
+**First Checkpoint (WP-04A):**
+- Focused block to confirm contract/schema map
+- Identify blocking decisions
+- First runnable increment
+- Forecast remaining work from actual progress
+
+**Progress Updates:**
+- Update PROGRESS.md at meaningful milestones
+- Not every commit
+
+**Handoff to Phase 5:**
+- Table/alias/type ownership
+- Snapshot selection mechanism
+- Dataset lifecycle
+- Cutoff/period inputs
+- Pending office compatibility
+- Known limitations
+
+---
+
+## 12. Appendix: Table Inventory
+
+**Phase 1 Six-Table Regression Baseline:**
+
+```
+MIS:
+- 01Client: 950 rows, 25 columns
+
+LMIS:
+- Essential: 12 rows, 4 columns
+- 2Description: 353 rows, 8 columns
+- 5Receive: 178 rows, 13 columns
+- 6Issue: 230 rows, 10 columns
+- 7Consumption: 405 rows, 11 columns
+
+Total: 2,128 rows across 6 tables
+```
+
+**Source:** ADO_PARITY_RESULT.json
+
+**Phase 4 Scope:**
+- **All tables and metadata required by existing loading behavior**
+- Phase 1 six tables serve as regression baseline
+- Required vs optional tables documented in WP-04A
+- Accepted aliases documented in WP-04A
+- Phase 5 may add more if calculations require
+
+---
+
+## 13. Appendix: API Contract Reference
+
+See **Section 1 - API Contracts - Authoritative Table** for complete contract specification including:
+- Exact paths
+- Permissions (admin/officer/guest per Phase 3)
+- Request field names
+- Response field names (including clinicalData, periodConsistency, availableMonths)
+- Failure behavior (always preserves previous MIS + LMIS + cutoff together)
+
+**Key Principles:**
+- Paths preserved exactly (no /api/sources/* aliases)
+- Field names preserved from active reference routes
+- Concurrent operations must not publish stale results
+- Failed operations always preserve complete previous state
+
+---
+
+## 14. Owner Review Checklist
+
+Before approving, confirm:
+
+- [ ] Table scope correct: "all tables required by existing loading behavior" (Phase 1 six as regression)
+- [ ] API contracts: authoritative table complete with all fields (clinicalData, periodConsistency, availableMonths)
+- [ ] Decision ownership clear: owner approves product behavior, developers choose technical mechanisms
+- [ ] Expected results: 885/719/166 only for exact reference files; other files compared to existing dashboard
+- [ ] Year handling: no silent fallback to other year's targets
+- [ ] Failure preservation: MIS + LMIS + cutoff preserved together on all failures
+- [ ] Concurrent operations: must not publish stale results
+- [ ] Testing: verify during development, one consolidated integration + UAT
+- [ ] Roles correct (admin/officer/guest)
+- [ ] Five work packages structure clear
+- [ ] Codex as independent reviewer
+- [ ] No unsupported time estimates (checkpoint-based)
+- [ ] UAT scenarios cover workflows
+- [ ] **Plan approval authorizes bounded Phase 4 development**
+- [ ] **Phase acceptance remains separate decision after review and UAT**
+- [ ] Ready for WP-04A
 
 ---
 
 **Version History:**
-- 1.0 (26 Nov 2026): Initial draft for owner approval
+- 1.0 (26 Nov 2026): Initial draft - contained errors
+- 1.1 (26 Nov 2026): Revised per owner findings - still had issues
+- 1.2 (26 Nov 2026): Final revision - all findings addressed
 
 **Approval:**
 - [ ] Owner Approval: _________________ Date: _________
+
+**Note:** Approval of this plan authorizes bounded Phase 4 development. Final phase acceptance is a separate decision after Codex review and owner UAT.
 
 ---
 
