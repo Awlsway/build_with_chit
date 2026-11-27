@@ -1,6 +1,7 @@
 """Unit tests for data sources readers.
 
 Tests Phase 1 six-table regression and adapter functionality.
+Updated to support all 18 tables (12 MIS + 6 LMIS).
 """
 import pytest
 from pathlib import Path
@@ -10,11 +11,14 @@ from backend.app.services.data_sources import (
     read_mis,
     read_lmis,
     MIS_REQUIRED_TABLES,
-    LMIS_REQUIRED_TABLES
+    LMIS_REQUIRED_TABLES,
+    MIS_ALL_TABLES,
+    LMIS_ALL_TABLES,
+    normalize_table_name
 )
 
 
-# Phase 1 regression baseline
+# Phase 1 regression baseline (subset of full 18 tables)
 PHASE_1_EXPECTED_COUNTS = {
     '01Client': 950,
     'Essential': 12,
@@ -27,12 +31,42 @@ PHASE_1_EXPECTED_COUNTS = {
 PHASE_1_TOTAL_ROWS = 2128
 
 
+class TestTableNormalization:
+    """Tests for table name normalization."""
+
+    def test_normalize_removes_spaces(self):
+        """Normalization removes spaces."""
+        assert normalize_table_name('2 Description') == '2description'
+        assert normalize_table_name('5 Receive') == '5receive'
+
+    def test_normalize_lowercases(self):
+        """Normalization converts to lowercase."""
+        assert normalize_table_name('Essential') == 'essential'
+        assert normalize_table_name('01Client') == '01client'
+
+    def test_normalize_handles_both(self):
+        """Normalization handles spaces and case together."""
+        assert normalize_table_name('7 Consumption') == '7consumption'
+
+
 class TestMISReader:
     """Tests for MIS reader."""
 
     def test_required_tables_defined(self):
-        """MIS required tables list is correct."""
-        assert MIS_REQUIRED_TABLES == ['01Client']
+        """MIS required tables list is correct (shape validation)."""
+        assert MIS_REQUIRED_TABLES == ['01Client', '02IService', '05HIV']
+
+    def test_all_tables_includes_required_and_optional(self):
+        """MIS all tables includes 12 tables (3 required + 9 optional)."""
+        assert len(MIS_ALL_TABLES) == 12
+        # Required
+        assert '01Client' in MIS_ALL_TABLES
+        assert '02IService' in MIS_ALL_TABLES
+        assert '05HIV' in MIS_ALL_TABLES
+        # Optional
+        assert '03RService' in MIS_ALL_TABLES
+        assert 'PE' in MIS_ALL_TABLES
+        assert 'DimRisk' in MIS_ALL_TABLES
 
     def test_mis_reader_initialization(self, tmp_path):
         """MIS reader initializes with valid path."""
@@ -54,9 +88,21 @@ class TestLMISReader:
     """Tests for LMIS reader."""
 
     def test_required_tables_defined(self):
-        """LMIS required tables list is correct."""
+        """LMIS required tables list is correct (shape validation)."""
         expected = ['Essential', '2Description', '5Receive', '6Issue', '7Consumption']
         assert LMIS_REQUIRED_TABLES == expected
+
+    def test_all_tables_includes_required_and_optional(self):
+        """LMIS all tables includes 6 tables (5 required + 1 optional)."""
+        assert len(LMIS_ALL_TABLES) == 6
+        # Required
+        assert 'Essential' in LMIS_ALL_TABLES
+        assert '2Description' in LMIS_ALL_TABLES
+        assert '5Receive' in LMIS_ALL_TABLES
+        assert '6Issue' in LMIS_ALL_TABLES
+        assert '7Consumption' in LMIS_ALL_TABLES
+        # Optional
+        assert '11PSite' in LMIS_ALL_TABLES
 
     def test_lmis_reader_initialization(self, tmp_path):
         """LMIS reader initializes with valid path."""
