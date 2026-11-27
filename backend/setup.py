@@ -19,6 +19,7 @@ from pathlib import Path
 
 from app.core.config import get_config
 from app.repositories.accounts import Accounts
+from app.core.audit import init_audit_db, log_audit_event, AuditAction, AuditResult
 
 
 def check_already_initialized(accounts_path: Path, storage_root: Path) -> tuple[bool, str]:
@@ -122,6 +123,20 @@ def main():
     except Exception as e:
         print(f"ERROR: Failed to create admin account: {e}", file=sys.stderr)
         return 1
+
+    # Initialize audit database and log first-admin setup
+    try:
+        audit_db = storage_root / 'audit.db'
+        init_audit_db(audit_db)
+        log_audit_event(
+            audit_db,
+            username,
+            AuditAction.FIRST_ADMIN_SETUP,
+            AuditResult.SUCCESS,
+            details={'setup_complete': True}
+        )
+    except Exception as e:
+        print(f"WARNING: Failed to log audit event: {e}", file=sys.stderr)
 
     # Create initialization marker
     try:

@@ -20,6 +20,7 @@ from .core.config import get_config, Config
 from .core.errors import invalid_credentials, source_unavailable
 from .core.guards import get_current_user, require_clinical_access, require_admin
 from .core.logging import get_logger, log_config_loaded
+from .core.audit import init_audit_db, log_audit_event, AuditAction, AuditResult
 from .repositories.accounts import Accounts
 from .repositories.access_ado import read_pair
 from .services.reach import calculate_reach
@@ -62,6 +63,11 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     app.state.accounts = accounts
     app.state.config = config
 
+    # Initialize audit database (Phase 3 WP-03F)
+    audit_db_path = config.storage.root / 'audit.db'
+    init_audit_db(audit_db_path)
+    app.state.audit_db = audit_db_path
+
     # Sessions in memory (cleared on restart)
     sessions = {}
     app.state.sessions = sessions
@@ -78,6 +84,13 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     def login(body: Login, request: Request, response: Response):
         authenticated = accounts.verify(body.username, body.password)
         if not authenticated:
+            # Audit failed login
+            log_audit_event(
+                app.state.audit_db,
+                body.username,
+                AuditAction.LOGIN,
+                AuditResult.FAILURE
+            )
             raise invalid_credentials()
 
         # Clear previous session
@@ -100,6 +113,15 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             samesite='strict',
             max_age=900
         )
+
+        # Audit successful login
+        log_audit_event(
+            app.state.audit_db,
+            body.username,
+            AuditAction.LOGIN,
+            AuditResult.SUCCESS
+        )
+
         return authenticated
 
     @app.get('/api/me')
@@ -107,7 +129,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         return user
 
     @app.post('/api/logout')
-    def logout(request: Request, response: Response):
+    def logout(request: Request, response: Response, user: dict = Depends(get_current_user)):
         """Logout current user (Phase 2/3).
 
         Destroys session and clears cookie.
@@ -119,6 +141,15 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             httponly=True,
             samesite='strict'
         )
+
+        # Audit logout
+        log_audit_event(
+            app.state.audit_db,
+            user['username'],
+            AuditAction.LOGOUT,
+            AuditResult.SUCCESS
+        )
+
         return {'ok': True}
 
     @app.get('/api/admin/sessions')
@@ -196,6 +227,17 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
         try:
             accounts.create(user_data.username, user_data.password, user_data.role)
+
+            # Audit user creation
+            log_audit_event(
+                app.state.audit_db,
+                user['username'],
+                AuditAction.USER_CREATED,
+                AuditResult.SUCCESS,
+                target=user_data.username,
+                details={'role': user_data.role}
+            )
+
             return UserResponse(
                 username=user_data.username,
                 role=user_data.role,
@@ -237,6 +279,15 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             db.execute('UPDATE users SET active=0 WHERE username=?', (username,))
             db.commit()
 
+        # Audit deactivation
+        log_audit_event(
+            app.state.audit_db,
+            user['username'],
+            AuditAction.USER_DEACTIVATED,
+            AuditResult.SUCCESS,
+            target=username
+        )
+
         return {'ok': True, 'username': username, 'active': False}
 
     @app.put('/api/users/{username}/activate')
@@ -258,6 +309,15 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             # Activate
             db.execute('UPDATE users SET active=1 WHERE username=?', (username,))
             db.commit()
+
+        # Audit activation
+        log_audit_event(
+            app.state.audit_db,
+            user['username'],
+            AuditAction.USER_ACTIVATED,
+            AuditResult.SUCCESS,
+            target=username
+        )
 
         return {'ok': True, 'username': username, 'active': True}
 
@@ -296,6 +356,16 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             db.execute('UPDATE users SET hash=? WHERE username=?', (hashed, user['username']))
             db.commit()
 
+        # Audit password change
+        log_audit_event(
+            app.state.audit_db,
+            user['username'],
+            AuditAction.PASSWORD_CHANGED,
+            AuditResult.SUCCESS,
+            target=user['username'],
+            details={'self_service': True}
+        )
+
         return {'ok': True}
 
     @app.put('/api/users/{username}/password')
@@ -324,7 +394,110 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             db.execute('UPDATE users SET hash=? WHERE username=?', (hashed, username))
             db.commit()
 
+        # Audit admin password change
+        log_audit_event(
+            app.state.audit_db,
+            user['username'],
+            AuditAction.PASSWORD_CHANGED,
+            AuditResult.SUCCESS,
+            target=username,
+            details={'admin_reset': True}
+        )
+
         return {'ok': True, 'username': username}
+
+    @app.get('/api/admin/audit')
+    def query_audit_logs(
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+        actor: Optional[str] = None,
+        action: Optional[str] = None,
+        limit: int = 100,
+        offset: int = 0,
+        user: dict = Depends(require_admin)
+    ):
+        """Query audit logs (Phase 3 WP-03F - Admin only).
+
+        Query parameters:
+        - start_date: ISO date (YYYY-MM-DD)
+        - end_date: ISO date (YYYY-MM-DD)
+        - actor: Filter by username
+        - action: Filter by action type
+        - limit: Max records (default 100)
+        - offset: Pagination offset (default 0)
+        """
+        from .core.audit import query_audit_logs as query_logs
+
+        logs = query_logs(
+            app.state.audit_db,
+            start_date=start_date,
+            end_date=end_date,
+            actor=actor,
+            action=action,
+            limit=limit,
+            offset=offset
+        )
+
+        return {'logs': logs, 'count': len(logs)}
+
+    @app.get('/api/admin/audit/export')
+    def export_audit_logs(
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+        actor: Optional[str] = None,
+        action: Optional[str] = None,
+        format: Literal['json', 'csv'] = 'json',
+        user: dict = Depends(require_admin)
+    ):
+        """Export audit logs (Phase 3 WP-03F - Admin only).
+
+        Returns audit logs in JSON or CSV format.
+        """
+        from .core.audit import query_audit_logs as query_logs, export_audit_logs_csv
+        from fastapi.responses import Response
+        import json
+        import tempfile
+
+        if format == 'csv':
+            # Export to temp file
+            with tempfile.NamedTemporaryFile(mode='w', delete=False, suffix='.csv') as f:
+                temp_path = Path(f.name)
+
+            from .core.audit import export_audit_logs_csv
+            count = export_audit_logs_csv(
+                app.state.audit_db,
+                temp_path,
+                start_date=start_date,
+                end_date=end_date,
+                actor=actor,
+                action=action
+            )
+
+            # Read and return
+            content = temp_path.read_text(encoding='utf-8')
+            temp_path.unlink()
+
+            return Response(
+                content=content,
+                media_type='text/csv',
+                headers={'Content-Disposition': 'attachment; filename=audit_logs.csv'}
+            )
+        else:
+            # JSON format
+            logs = query_logs(
+                app.state.audit_db,
+                start_date=start_date,
+                end_date=end_date,
+                actor=actor,
+                action=action,
+                limit=1000000  # All records for export
+            )
+
+            return Response(
+                content=json.dumps({'logs': logs, 'count': len(logs)}, indent=2),
+                media_type='application/json',
+                headers={'Content-Disposition': 'attachment; filename=audit_logs.json'}
+            )
 
     def load_configured_pair():
         """Load MIS/LMIS pair using configuration.
