@@ -16,7 +16,31 @@
 
 ---
 
-## Current Phase: Phase 2 - COMPLETE
+## Current Phase: Phase 3 - Identity and Access Management
+
+**Goal:** Establish complete identity, session and authorization module building on Phase 2 foundations.
+
+**Status:** 🔄 **IN PROGRESS** - WP-03A Complete
+
+**Started:** 26 November 2026
+
+### Work Package Status
+
+| WP | Component | Status | Completion |
+|----|-----------|--------|------------|
+| WP-03A | Decisions & Access Matrix | ✅ Complete | 26 Nov 2026 |
+| WP-03B | First-Admin Setup | ⏳ Not Started | - |
+| WP-03C | Session Extensions | ⏳ Not Started | - |
+| WP-03D | User Administration API | ⏳ Not Started | - |
+| WP-03E | Permissions + BEH | ⏳ Not Started | - |
+| WP-03F | Audit Logging | ⏳ Not Started | - |
+| WP-03G | Integration Testing | ⏳ Not Started | - |
+| WP-03H | UAT Preparation | ⏳ Not Started | - |
+
+**Decisions:** All 13 required decisions approved and documented  
+**Branch:** `phase-03/claude/wp-03a`
+
+---
 
 **Goal:** Turn the successful Phase 1 approach into an organized, reusable base for later modules. Establish shared configuration, storage conventions, API/error handling, logs and build checks.
 
