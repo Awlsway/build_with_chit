@@ -181,6 +181,58 @@ Examples:
 - ("read", "audit_log")
 ```
 
+### Permission Storage (WP-03E Implementation)
+
+**Database Schema:**
+```sql
+-- Permissions table
+CREATE TABLE permissions (
+    id INTEGER PRIMARY KEY,
+    action TEXT NOT NULL,
+    resource TEXT NOT NULL,
+    description TEXT,
+    UNIQUE(action, resource)
+);
+
+-- Role-Permission mapping
+CREATE TABLE role_permissions (
+    role TEXT NOT NULL,
+    permission_id INTEGER NOT NULL,
+    FOREIGN KEY (permission_id) REFERENCES permissions(id),
+    PRIMARY KEY (role, permission_id)
+);
+```
+
+**Permission Cache:**
+- In-memory cache: `app.state.permission_cache[role] = set of (action, resource)`
+- Loaded on first access per role
+- Invalidated on role_permissions changes
+- TTL: session lifetime (cleared on restart)
+
+### require_permission() Guard Implementation
+
+```python
+def require_permission(action: str, resource: str):
+    def permission_check(user: dict = Depends(get_current_user)) -> dict:
+        # Check cache first
+        role = user['role']
+        if role not in app.state.permission_cache:
+            # Load from database
+            load_role_permissions(role)
+        
+        # Check permission
+        if (action, resource) in app.state.permission_cache[role]:
+            return user
+        
+        # Wildcard check (admin has (*, *))
+        if ("*", "*") in app.state.permission_cache[role]:
+            return user
+        
+        raise insufficient_permissions()
+    
+    return permission_check
+```
+
 ### Role-Permission Mapping (Initial)
 
 **Admin:**
