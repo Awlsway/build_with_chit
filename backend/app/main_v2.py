@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict
 
 from .core.config import get_config, Config
 from .core.errors import invalid_credentials, source_unavailable
-from .core.guards import get_current_user, require_clinical_access
+from .core.guards import get_current_user, require_clinical_access, require_admin
 from .core.logging import get_logger, log_config_loaded
 from .repositories.accounts import Accounts
 from .repositories.access_ado import read_pair
@@ -126,8 +126,6 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
         Returns active sessions with usernames.
         """
-        from .core.guards import require_admin
-
         active_sessions = []
         now = time.monotonic()
 
@@ -151,8 +149,6 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
         Admin can terminate any user's session.
         """
-        from .core.guards import require_admin
-
         if token in sessions:
             username = sessions[token]['user']['username']
             sessions.pop(token, None)
