@@ -18,11 +18,13 @@ from pydantic import BaseModel, ConfigDict
 
 from .core.config import get_config, Config
 from .core.errors import invalid_credentials, source_unavailable
-from .core.guards import get_current_user, require_clinical_access
+from .core.guards import get_current_user, require_clinical_access, require_admin
 from .core.logging import get_logger, log_config_loaded
+from .core.audit import init_audit_db, log_audit_event, AuditAction, AuditResult
 from .repositories.accounts import Accounts
 from .repositories.access_ado import read_pair
 from .services.reach import calculate_reach
+from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
 
 
 logger = get_logger(__name__)
@@ -61,6 +63,11 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     app.state.accounts = accounts
     app.state.config = config
 
+    # Initialize audit database (Phase 3 WP-03F)
+    audit_db_path = config.storage.root / 'audit.db'
+    init_audit_db(audit_db_path)
+    app.state.audit_db = audit_db_path
+
     # Sessions in memory (cleared on restart)
     sessions = {}
     app.state.sessions = sessions
@@ -77,19 +84,37 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     def login(body: Login, request: Request, response: Response):
         authenticated = accounts.verify(body.username, body.password)
         if not authenticated:
+            # Audit failed login
+            log_audit_event(
+                app.state.audit_db,
+                body.username,
+                AuditAction.LOGIN,
+                AuditResult.FAILURE
+            )
             raise invalid_credentials()
 
-        # Clear previous session
+        # Clear previous session from this client
         previous = request.cookies.get(COOKIE)
         if previous:
             sessions.pop(previous, None)
 
-        # Create new session
+        # Phase 3 Decision 5: One session per user
+        # Invalidate all existing sessions for this username
+        username = authenticated['username']
+        tokens_to_remove = [
+            token for token, sess in sessions.items()
+            if sess['user']['username'] == username
+        ]
+        for token in tokens_to_remove:
+            sessions.pop(token, None)
+
+        # Create new session (Phase 3: added last_renewed)
         token = secrets.token_urlsafe(32)
         sessions[token] = {
             'user': authenticated,
             'expires': time.monotonic() + 900,  # 15 minutes
-            'scheme': request.url.scheme
+            'scheme': request.url.scheme,
+            'last_renewed': time.monotonic()  # Phase 3: for throttled renewal
         }
         response.set_cookie(
             COOKIE, token,
@@ -98,6 +123,15 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             samesite='strict',
             max_age=900
         )
+
+        # Audit successful login
+        log_audit_event(
+            app.state.audit_db,
+            body.username,
+            AuditAction.LOGIN,
+            AuditResult.SUCCESS
+        )
+
         return authenticated
 
     @app.get('/api/me')
@@ -105,7 +139,11 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         return user
 
     @app.post('/api/logout')
-    def logout(request: Request, response: Response):
+    def logout(request: Request, response: Response, user: dict = Depends(get_current_user)):
+        """Logout current user (Phase 2/3).
+
+        Destroys session and clears cookie.
+        """
         sessions.pop(request.cookies.get(COOKIE, ''), None)
         response.delete_cookie(
             COOKIE,
@@ -113,7 +151,363 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             httponly=True,
             samesite='strict'
         )
+
+        # Audit logout
+        log_audit_event(
+            app.state.audit_db,
+            user['username'],
+            AuditAction.LOGOUT,
+            AuditResult.SUCCESS
+        )
+
         return {'ok': True}
+
+    @app.get('/api/admin/sessions')
+    def list_sessions(user: dict = Depends(require_admin)):
+        """List all active sessions (Phase 3 - Admin only).
+
+        Returns active sessions with usernames.
+        """
+        active_sessions = []
+        now = time.monotonic()
+
+        for token, session in list(sessions.items()):
+            # Skip expired sessions
+            if session['expires'] <= now:
+                continue
+
+            active_sessions.append({
+                'token': token[:8] + '...',  # Partial token for display
+                'username': session['user']['username'],
+                'role': session['user']['role'],
+                'expires_in': int(session['expires'] - now)
+            })
+
+        return {'sessions': active_sessions, 'count': len(active_sessions)}
+
+    @app.post('/api/admin/sessions/{token}/revoke')
+    def revoke_session(token: str, user: dict = Depends(require_admin)):
+        """Revoke a session by token (Phase 3 - Admin only).
+
+        Admin can terminate any user's session.
+        """
+        if token in sessions:
+            username = sessions[token]['user']['username']
+            sessions.pop(token, None)
+            return {'ok': True, 'revoked': username}
+
+        return {'ok': False, 'error': 'Session not found'}
+
+    @app.get('/api/users')
+    def list_users(user: dict = Depends(require_admin)):
+        """List all users (Phase 3 - Admin only).
+
+        Returns all users with their active status.
+        """
+        users_list = []
+        with accounts.connect() as db:
+            # Try v2 schema first (with active column)
+            try:
+                rows = db.execute('SELECT username, role, active FROM users ORDER BY username').fetchall()
+                for row in rows:
+                    users_list.append(UserResponse(
+                        username=row[0],
+                        role=row[1],
+                        active=bool(row[2])
+                    ))
+            except:
+                # Fallback to v1 schema (no active column)
+                rows = db.execute('SELECT username, role FROM users ORDER BY username').fetchall()
+                for row in rows:
+                    users_list.append(UserResponse(
+                        username=row[0],
+                        role=row[1],
+                        active=True  # v1 schema assumes all active
+                    ))
+
+        return UserListResponse(users=users_list, count=len(users_list))
+
+    @app.post('/api/users')
+    def create_user(user_data: UserCreate, user: dict = Depends(require_admin)):
+        """Create a new user (Phase 3 - Admin only).
+
+        Wraps Accounts.create() with API endpoint.
+        """
+        from .core.errors import ErrorCode
+
+        try:
+            accounts.create(user_data.username, user_data.password, user_data.role)
+
+            # Audit user creation
+            log_audit_event(
+                app.state.audit_db,
+                user['username'],
+                AuditAction.USER_CREATED,
+                AuditResult.SUCCESS,
+                target=user_data.username,
+                details={'role': user_data.role}
+            )
+
+            return UserResponse(
+                username=user_data.username,
+                role=user_data.role,
+                active=True
+            )
+        except ValueError as e:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=400, detail={
+                'code': 'invalid_request',
+                'message': str(e)
+            })
+        except Exception as e:
+            if 'UNIQUE constraint' in str(e):
+                from fastapi import HTTPException
+                raise HTTPException(status_code=400, detail={
+                    'code': 'invalid_request',
+                    'message': 'Username already exists',
+                    'field': 'username'
+                })
+            raise
+
+    @app.put('/api/users/{username}/deactivate')
+    def deactivate_user(username: str, user: dict = Depends(require_admin)):
+        """Deactivate a user account (Phase 3 - Admin only).
+
+        Sets active=0 (soft delete per decision #8).
+        """
+        with accounts.connect() as db:
+            # Check user exists
+            row = db.execute('SELECT username FROM users WHERE username=?', (username,)).fetchone()
+            if not row:
+                from fastapi import HTTPException
+                raise HTTPException(status_code=404, detail={
+                    'code': 'resource_not_found',
+                    'message': 'User not found'
+                })
+
+            # Deactivate
+            db.execute('UPDATE users SET active=0 WHERE username=?', (username,))
+            db.commit()
+
+        # Audit deactivation
+        log_audit_event(
+            app.state.audit_db,
+            user['username'],
+            AuditAction.USER_DEACTIVATED,
+            AuditResult.SUCCESS,
+            target=username
+        )
+
+        return {'ok': True, 'username': username, 'active': False}
+
+    @app.put('/api/users/{username}/activate')
+    def activate_user(username: str, user: dict = Depends(require_admin)):
+        """Activate a user account (Phase 3 - Admin only).
+
+        Sets active=1.
+        """
+        with accounts.connect() as db:
+            # Check user exists
+            row = db.execute('SELECT username FROM users WHERE username=?', (username,)).fetchone()
+            if not row:
+                from fastapi import HTTPException
+                raise HTTPException(status_code=404, detail={
+                    'code': 'resource_not_found',
+                    'message': 'User not found'
+                })
+
+            # Activate
+            db.execute('UPDATE users SET active=1 WHERE username=?', (username,))
+            db.commit()
+
+        # Audit activation
+        log_audit_event(
+            app.state.audit_db,
+            user['username'],
+            AuditAction.USER_ACTIVATED,
+            AuditResult.SUCCESS,
+            target=username
+        )
+
+        return {'ok': True, 'username': username, 'active': True}
+
+    @app.put('/api/users/me/password')
+    def change_own_password(password_data: PasswordChange, user: dict = Depends(get_current_user)):
+        """Change own password (Phase 3 - Self-service per decision #9).
+
+        Requires current password verification.
+        """
+        from fastapi import HTTPException
+        import bcrypt
+
+        # Require current password
+        if not password_data.current_password:
+            raise HTTPException(status_code=400, detail={
+                'code': 'invalid_request',
+                'message': 'current_password is required',
+                'field': 'current_password'
+            })
+
+        # Verify current password
+        verified = accounts.verify(user['username'], password_data.current_password)
+        if not verified:
+            raise HTTPException(status_code=400, detail={
+                'code': 'invalid_request',
+                'message': 'Current password is incorrect',
+                'field': 'current_password'
+            })
+
+        # Hash new password
+        from .repositories.accounts import password_bytes
+        hashed = bcrypt.hashpw(password_bytes(password_data.new_password), bcrypt.gensalt(rounds=12))
+
+        # Update password
+        with accounts.connect() as db:
+            db.execute('UPDATE users SET hash=? WHERE username=?', (hashed, user['username']))
+            db.commit()
+
+        # Audit password change
+        log_audit_event(
+            app.state.audit_db,
+            user['username'],
+            AuditAction.PASSWORD_CHANGED,
+            AuditResult.SUCCESS,
+            target=user['username'],
+            details={'self_service': True}
+        )
+
+        return {'ok': True}
+
+    @app.put('/api/users/{username}/password')
+    def change_user_password(username: str, password_data: PasswordChange, user: dict = Depends(require_admin)):
+        """Change user password (Phase 3 - Admin only).
+
+        Admin can change any user's password without current password.
+        """
+        import bcrypt
+
+        with accounts.connect() as db:
+            # Check user exists
+            row = db.execute('SELECT username FROM users WHERE username=?', (username,)).fetchone()
+            if not row:
+                from fastapi import HTTPException
+                raise HTTPException(status_code=404, detail={
+                    'code': 'resource_not_found',
+                    'message': 'User not found'
+                })
+
+            # Hash new password
+            from .repositories.accounts import password_bytes
+            hashed = bcrypt.hashpw(password_bytes(password_data.new_password), bcrypt.gensalt(rounds=12))
+
+            # Update password
+            db.execute('UPDATE users SET hash=? WHERE username=?', (hashed, username))
+            db.commit()
+
+        # Audit admin password change
+        log_audit_event(
+            app.state.audit_db,
+            user['username'],
+            AuditAction.PASSWORD_CHANGED,
+            AuditResult.SUCCESS,
+            target=username,
+            details={'admin_reset': True}
+        )
+
+        return {'ok': True, 'username': username}
+
+    @app.get('/api/admin/audit')
+    def query_audit_logs(
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+        actor: Optional[str] = None,
+        action: Optional[str] = None,
+        limit: int = 100,
+        offset: int = 0,
+        user: dict = Depends(require_admin)
+    ):
+        """Query audit logs (Phase 3 WP-03F - Admin only).
+
+        Query parameters:
+        - start_date: ISO date (YYYY-MM-DD)
+        - end_date: ISO date (YYYY-MM-DD)
+        - actor: Filter by username
+        - action: Filter by action type
+        - limit: Max records (default 100)
+        - offset: Pagination offset (default 0)
+        """
+        from .core.audit import query_audit_logs as query_logs
+
+        logs = query_logs(
+            app.state.audit_db,
+            start_date=start_date,
+            end_date=end_date,
+            actor=actor,
+            action=action,
+            limit=limit,
+            offset=offset
+        )
+
+        return {'logs': logs, 'count': len(logs)}
+
+    @app.get('/api/admin/audit/export')
+    def export_audit_logs(
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+        actor: Optional[str] = None,
+        action: Optional[str] = None,
+        format: Literal['json', 'csv'] = 'json',
+        user: dict = Depends(require_admin)
+    ):
+        """Export audit logs (Phase 3 WP-03F - Admin only).
+
+        Returns audit logs in JSON or CSV format.
+        """
+        from .core.audit import query_audit_logs as query_logs, export_audit_logs_csv
+        from fastapi.responses import Response
+        import json
+        import tempfile
+
+        if format == 'csv':
+            # Export to temp file
+            with tempfile.NamedTemporaryFile(mode='w', delete=False, suffix='.csv') as f:
+                temp_path = Path(f.name)
+
+            from .core.audit import export_audit_logs_csv
+            count = export_audit_logs_csv(
+                app.state.audit_db,
+                temp_path,
+                start_date=start_date,
+                end_date=end_date,
+                actor=actor,
+                action=action
+            )
+
+            # Read and return
+            content = temp_path.read_text(encoding='utf-8')
+            temp_path.unlink()
+
+            return Response(
+                content=content,
+                media_type='text/csv',
+                headers={'Content-Disposition': 'attachment; filename=audit_logs.csv'}
+            )
+        else:
+            # JSON format
+            logs = query_logs(
+                app.state.audit_db,
+                start_date=start_date,
+                end_date=end_date,
+                actor=actor,
+                action=action,
+                limit=1000000  # All records for export
+            )
+
+            return Response(
+                content=json.dumps({'logs': logs, 'count': len(logs)}, indent=2),
+                media_type='application/json',
+                headers={'Content-Disposition': 'attachment; filename=audit_logs.json'}
+            )
 
     def load_configured_pair():
         """Load MIS/LMIS pair using configuration.

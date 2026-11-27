@@ -1,0 +1,8 @@
+# LAN Dashboard Configuration - UAT Test
+
+[app]
+reporting_year = 2026
+adapter = "ado-ace16"
+
+[storage]
+root = ".private"
