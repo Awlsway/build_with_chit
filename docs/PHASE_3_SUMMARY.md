@@ -233,7 +233,7 @@ Phase 3 provides the authentication/authorization foundation for Phase 4 feature
 ### First-Admin Setup
 ```powershell
 # Run from repository root (D:\LAN2)
-.venv\Scripts\python -m backend.setup
+.venv\Scripts\python backend\setup.py
 ```
 
 ### Start Server
@@ -254,7 +254,7 @@ Phase 3 provides the authentication/authorization foundation for Phase 4 feature
 ### Cleanup Audit Logs
 ```powershell
 # Run from repository root (D:\LAN2)
-.venv\Scripts\python -m backend.audit_cleanup --retention-days 365
+.venv\Scripts\python backend\audit_cleanup.py --retention-days 365
 ```
 
 ---

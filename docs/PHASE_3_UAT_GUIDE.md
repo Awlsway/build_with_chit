@@ -18,7 +18,7 @@ Simple guide to test Phase 3 authentication and user management features.
 
 **Steps:**
 1. Open command prompt in repository root (D:\LAN2)
-2. Run: `.venv\Scripts\python -m backend.setup`
+2. Run: `.venv\Scripts\python backend\setup.py`
 3. Enter admin username (e.g., `admin`)
 4. Enter password (at least 8 characters, e.g., `admin123`)
 5. Confirm password
@@ -227,8 +227,8 @@ Simple guide to test Phase 3 authentication and user management features.
 
 **Steps:**
 1. Open command prompt in repository root (D:\LAN2)
-2. Run: `.venv\Scripts\python -m backend.audit_cleanup`
-3. Or specify retention: `.venv\Scripts\python -m backend.audit_cleanup --retention-days 30`
+2. Run: `.venv\Scripts\python backend\audit_cleanup.py`
+3. Or specify retention: `.venv\Scripts\python backend\audit_cleanup.py --retention-days 30`
 
 **Expected Result:**
 - ✅ Old audit logs removed
