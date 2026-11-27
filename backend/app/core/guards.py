@@ -2,12 +2,47 @@
 
 Provides reusable authentication/authorization checks.
 Phase 2: Basic guards for browser sessions.
-Phase 3: Complete identity/permission policy.
+Phase 3: Complete identity/permission policy with session renewal.
 """
+import time
 from typing import Optional
 from fastapi import Request, Depends
 
 from .errors import authentication_required, clinical_access_denied
+
+
+# Session renewal throttle period (5 minutes = 300 seconds)
+# Per PHASE_03_DECISIONS.md decision #6
+SESSION_RENEWAL_THROTTLE = 300
+
+
+def renew_session_if_needed(session: dict) -> None:
+    """Renew session if throttle period has passed.
+
+    Session structure (Phase 3):
+        {
+            'user': {'username': str, 'role': str},
+            'expires': float,  # time.monotonic() + 900
+            'scheme': str,
+            'last_renewed': float  # time.monotonic() when last renewed
+        }
+
+    Renewal logic:
+    - Check if (now - last_renewed) > 300 seconds (5 minutes)
+    - If yes: extend expires and update last_renewed
+    - If no: no update (reduces writes)
+    """
+    now = time.monotonic()
+
+    # Initialize last_renewed if not present (Phase 2 sessions)
+    if 'last_renewed' not in session:
+        session['last_renewed'] = now
+
+    # Check if throttle period passed
+    if (now - session['last_renewed']) > SESSION_RENEWAL_THROTTLE:
+        # Renew session
+        session['expires'] = now + 900  # 15 minutes from now
+        session['last_renewed'] = now
 
 
 def get_current_user(request: Request) -> dict:
@@ -15,6 +50,8 @@ def get_current_user(request: Request) -> dict:
 
     Dependency for routes requiring authentication.
     Raises 401 if not authenticated.
+
+    Phase 3: Adds session renewal with throttling.
 
     Usage:
         @app.get("/api/protected")
@@ -29,13 +66,18 @@ def get_current_user(request: Request) -> dict:
     if not session:
         raise authentication_required()
 
-    # Check expiration and scheme
-    import time
+    # Check expiration
     if session['expires'] <= time.monotonic():
+        # Clean up expired session
+        sessions.pop(cookie, None)
         raise authentication_required()
 
+    # Check scheme
     if session['scheme'] != request.url.scheme:
         raise authentication_required()
+
+    # Renew session if throttle period passed (Phase 3)
+    renew_session_if_needed(session)
 
     return session['user']
 
@@ -54,6 +96,26 @@ def require_clinical_access(user: dict = Depends(get_current_user)) -> dict:
     """
     if user['role'] not in ('admin', 'officer'):
         raise clinical_access_denied()
+
+    return user
+
+
+def require_admin(user: dict = Depends(get_current_user)) -> dict:
+    """Require admin role.
+
+    Phase 3: New guard for admin-only endpoints.
+
+    Dependency for routes requiring admin access.
+    Raises 403 if user is not admin.
+
+    Usage:
+        @app.get("/api/admin/users")
+        def list_users(user: dict = Depends(require_admin)):
+            # User guaranteed to be admin
+            return get_all_users()
+    """
+    if user['role'] != 'admin':
+        raise clinical_access_denied()  # Reuse Phase 2 error for now
 
     return user
 

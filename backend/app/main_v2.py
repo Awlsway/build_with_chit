@@ -84,12 +84,13 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         if previous:
             sessions.pop(previous, None)
 
-        # Create new session
+        # Create new session (Phase 3: added last_renewed)
         token = secrets.token_urlsafe(32)
         sessions[token] = {
             'user': authenticated,
             'expires': time.monotonic() + 900,  # 15 minutes
-            'scheme': request.url.scheme
+            'scheme': request.url.scheme,
+            'last_renewed': time.monotonic()  # Phase 3: for throttled renewal
         }
         response.set_cookie(
             COOKIE, token,
@@ -106,6 +107,10 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
     @app.post('/api/logout')
     def logout(request: Request, response: Response):
+        """Logout current user (Phase 2/3).
+
+        Destroys session and clears cookie.
+        """
         sessions.pop(request.cookies.get(COOKIE, ''), None)
         response.delete_cookie(
             COOKIE,
@@ -114,6 +119,46 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             samesite='strict'
         )
         return {'ok': True}
+
+    @app.get('/api/admin/sessions')
+    def list_sessions(user: dict = Depends(require_admin)):
+        """List all active sessions (Phase 3 - Admin only).
+
+        Returns active sessions with usernames.
+        """
+        from .core.guards import require_admin
+
+        active_sessions = []
+        now = time.monotonic()
+
+        for token, session in list(sessions.items()):
+            # Skip expired sessions
+            if session['expires'] <= now:
+                continue
+
+            active_sessions.append({
+                'token': token[:8] + '...',  # Partial token for display
+                'username': session['user']['username'],
+                'role': session['user']['role'],
+                'expires_in': int(session['expires'] - now)
+            })
+
+        return {'sessions': active_sessions, 'count': len(active_sessions)}
+
+    @app.post('/api/admin/sessions/{token}/revoke')
+    def revoke_session(token: str, user: dict = Depends(require_admin)):
+        """Revoke a session by token (Phase 3 - Admin only).
+
+        Admin can terminate any user's session.
+        """
+        from .core.guards import require_admin
+
+        if token in sessions:
+            username = sessions[token]['user']['username']
+            sessions.pop(token, None)
+            return {'ok': True, 'revoked': username}
+
+        return {'ok': False, 'error': 'Session not found'}
 
     def load_configured_pair():
         """Load MIS/LMIS pair using configuration.
