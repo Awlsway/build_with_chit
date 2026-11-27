@@ -1,0 +1,459 @@
+{
+  "scope": "Developer execution of guide, not owner acceptance",
+  "runId": "907dcd74448b4fc7a8fb95aa557a7155",
+  "startedUtc": "2026-11-27T22:09:38.412094+00:00",
+  "commit": "713e3119c5831eff29c25510a61c9f9b8e1b4d5f",
+  "guideSha256": "3dc69665b11f233646b61c0a8c066a1593b720a672dc03ea6e00022d9369a329",
+  "sourceMode": "No Access inputs; empty source configuration",
+  "isolatedStores": true,
+  "ownerUatAccepted": false,
+  "phase3Complete": false,
+  "cases": [
+    {
+      "id": "GUIDE-CLI",
+      "journey": "Guide prerequisite",
+      "mode": "revised guide repository-root command; empty stdin; import resolution only",
+      "expected": false,
+      "actual": true,
+      "passed": false
+    },
+    {
+      "id": "J1-setup-1",
+      "journey": "1 First admin",
+      "mode": "actual setup.main; automated input/getpass; isolated config",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "id": "J1-setup-2",
+      "journey": "1 First admin",
+      "mode": "actual setup.main; automated input/getpass; isolated config",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "id": "J1-marker",
+      "journey": "1 First admin",
+      "mode": "isolated filesystem",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "J2-login",
+      "journey": "2 Admin login",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J2-list",
+      "journey": "2 Admin login",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J3-create-officer",
+      "journey": "3 Create users",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J3-create-guest",
+      "journey": "3 Create users",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J3-list-count",
+      "journey": "3 Create users",
+      "mode": "real localhost HTTP",
+      "expected": 3,
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "id": "J3-active",
+      "journey": "3 Create users",
+      "mode": "real localhost HTTP",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "J4-login-officer1",
+      "journey": "4 Permissions",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J4-users-officer1",
+      "journey": "4 Permissions",
+      "mode": "real localhost HTTP",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "id": "J4-me-officer1",
+      "journey": "4 Permissions",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J4-login-guest1",
+      "journey": "4 Permissions",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J4-users-guest1",
+      "journey": "4 Permissions",
+      "mode": "real localhost HTTP",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "id": "J4-me-guest1",
+      "journey": "4 Permissions",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J4-guest-data",
+      "journey": "4 Permissions",
+      "mode": "real localhost HTTP",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "id": "J4-admin-users",
+      "journey": "4 Permissions",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J4-admin-source-unavailable",
+      "journey": "4 Permissions",
+      "mode": "real localhost HTTP",
+      "expected": 503,
+      "actual": 503,
+      "passed": true
+    },
+    {
+      "id": "J4-officer-source-unavailable",
+      "journey": "4 Permissions",
+      "mode": "real localhost HTTP",
+      "expected": 503,
+      "actual": 503,
+      "passed": true
+    },
+    {
+      "id": "J5-active-me",
+      "journey": "5 Deactivation",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J5-deactivate",
+      "journey": "5 Deactivation",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J5-old-cookie",
+      "journey": "5 Deactivation",
+      "mode": "real localhost HTTP",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "id": "J5-deny-login",
+      "journey": "5 Deactivation",
+      "mode": "real localhost HTTP",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "id": "J5-reactivate",
+      "journey": "5 Deactivation",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J5-new-login",
+      "journey": "5 Deactivation",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J6-self-change",
+      "journey": "6 Passwords",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J6-logout",
+      "journey": "6 Passwords",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J6-old-password",
+      "journey": "6 Passwords",
+      "mode": "real localhost HTTP",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "id": "J6-new-password",
+      "journey": "6 Passwords",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J6-admin-reset",
+      "journey": "6 Passwords",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J6-guest-old-password",
+      "journey": "6 Passwords",
+      "mode": "real localhost HTTP",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "id": "J6-guest-new-password",
+      "journey": "6 Passwords",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J7-audit-access",
+      "journey": "7 Audit",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J7-audit-actions",
+      "journey": "7 Audit",
+      "mode": "real localhost HTTP",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "J7-audit-fields",
+      "journey": "7 Audit",
+      "mode": "real localhost HTTP",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "J7-login-results",
+      "journey": "7 Audit",
+      "mode": "real localhost HTTP",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "J7-filter-actor",
+      "journey": "7 Audit",
+      "mode": "real localhost HTTP",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "J7-filter-action",
+      "journey": "7 Audit",
+      "mode": "real localhost HTTP",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "J7-export-http",
+      "journey": "7 Audit",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J7-export-content",
+      "journey": "7 Audit",
+      "mode": "real localhost HTTP",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "J7-guest-denied",
+      "journey": "7 Audit",
+      "mode": "real localhost HTTP",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "id": "POLICY-second-login",
+      "journey": "Supplemental one-session policy",
+      "mode": "real localhost HTTP",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "POLICY-old-session-denied",
+      "journey": "Supplemental one-session policy",
+      "mode": "real localhost HTTP",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "id": "J8-immediate",
+      "journey": "8 Timeout",
+      "mode": "ASGI controlled-clock check",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "J8-expired",
+      "journey": "8 Timeout",
+      "mode": "ASGI clock advanced; no 16-minute real wait",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "id": "J8-new-login",
+      "journey": "8 Timeout",
+      "mode": "ASGI controlled-clock check",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "id": "POLICY-expiry-audit",
+      "journey": "Supplemental audit lifecycle",
+      "mode": "ASGI controlled-clock check",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    }
+  ],
+  "guideCommandResolution": {
+    "command": ".venv/Scripts/python -m backend.setup",
+    "workingDirectory": "repository root",
+    "missingModuleApp": true,
+    "exitCode": 1
+  },
+  "loopbackPort": 54460,
+  "wallClock16MinuteObservation": "Not performed; controlled-clock expiry is separate evidence",
+  "optionalAuditCleanup": "Not requested; no existing audit records removed",
+  "ownedServerStopped": true,
+  "completedUtc": "2026-11-27T22:09:48.503790+00:00",
+  "counts": {
+    "passed": 47,
+    "failed": 1
+  },
+  "technicalChecksPassed": false,
+  "journeys": {
+    "1": "passed",
+    "2": "passed",
+    "3": "passed",
+    "4": "passed",
+    "5": "passed",
+    "6": "passed",
+    "7": "passed",
+    "8": "passed"
+  },
+  "commandResolutionFollowup": {
+    "setupScriptCommand": ".venv/Scripts/python backend/setup.py",
+    "workingDirectory": "repository root",
+    "reachedUsernamePrompt": true,
+    "missingModuleError": false,
+    "note": "Empty stdin intentionally stops at prompt; complete setup behavior tested separately",
+    "cleanupScriptCommand": ".venv/Scripts/python backend/audit_cleanup.py",
+    "cleanupCommandExitCode": 0,
+    "cleanupTarget": "Unique empty temporary store; no audit records existed or were deleted"
+  },
+  "regression": {
+    "exitCode": 0,
+    "passed": 89,
+    "warnings": 2,
+    "elapsedSeconds": 68.53,
+    "scope": "Previous six focused Phase 3 modules plus new one-session regression; native Access excluded",
+    "command": ".venv/Scripts/python.exe -m pytest -c backend/pytest.ini backend/tests/test_first_admin_setup.py backend/tests/test_session_extensions.py backend/tests/test_user_administration.py backend/tests/test_permissions.py backend/tests/test_audit.py backend/tests/test_integration.py backend/tests/test_one_session_per_user.py -q -p no:cacheprovider --tb=short"
+  },
+  "candidateStableDuringRetest": true,
+  "finalGuideCommandCheck": {
+    "scope": "Documentation-only command verification; no full regression or account creation",
+    "checkedUtc": "2026-11-27T22:16:50.861372+00:00",
+    "commit": "93455c5cd4a6b1df0596118160af997f030c8f98",
+    "guideSha256": "06955e8c5c0fb12c342305216646af240b7c70994a3ac3443c21cc2682f1a8c0",
+    "workingDirectory": "D:/LAN2",
+    "setupReachedUsernamePrompt": true,
+    "setupImportError": false,
+    "emptyStdinStopsAtPrompt": true,
+    "cleanupCommandExitCode": 0,
+    "testAccountCreated": false,
+    "existingStoresTouched": false,
+    "fullSuiteRerun": false,
+    "ownerUatAccepted": false,
+    "phase3Complete": false,
+    "passed": true
+  }
+}

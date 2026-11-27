@@ -43,14 +43,14 @@ def child_mode():
                 proxy_headers=False, access_log=False, log_level='warning')
 
 
-def run():
+def run(output_name='PHASE_3_UAT_RESULT.json'):
     import httpx
     run_id = uuid.uuid4().hex
     private = ROOT / '.private' / ('phase3-uat-' + run_id)
     private.mkdir(parents=True)
     evidence = ROOT / 'docs' / 'phase_3_evidence'
     evidence.mkdir(exist_ok=True)
-    output = evidence / 'PHASE_3_UAT_RESULT.json'
+    output = evidence / output_name
     report = {'scope': 'Developer execution of guide, not owner acceptance',
               'runId': run_id, 'startedUtc': now(),
               'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
@@ -76,10 +76,21 @@ def run():
     clients = []
     try:
         # Verify documented command resolution without deleting any existing store.
-        command_check = subprocess.run([sys.executable, '-m', 'backend.setup'], cwd=ROOT / 'backend',
-                                       env=environment, input='', text=True, capture_output=True, timeout=15)
+        # Revised guide now specifies repository-root execution. Empty stdin
+        # avoids interactive prompting; this check only verifies module resolution.
+        command_environment = dict(environment, LAN_STORAGE_ROOT=str(private / 'guide-cli'),
+                                   LAN_ACCOUNTS_DB=str(private / 'guide-cli' / 'accounts.db'))
+        command_environment.pop('PYTHONPATH', None)
+        command_check = subprocess.run([sys.executable, '-m', 'backend.setup'], cwd=ROOT,
+                                       env=command_environment, input='', text=True, capture_output=True, timeout=15)
         check('GUIDE-CLI', 'Guide prerequisite', False,
-              'No module named' in command_check.stderr, 'documented working-directory command')
+              'No module named' in command_check.stderr,
+              'revised guide repository-root command; empty stdin; import resolution only')
+        report['guideCommandResolution'] = {
+            'command': '.venv/Scripts/python -m backend.setup',
+            'workingDirectory': 'repository root',
+            'missingModuleApp': "No module named 'app'" in command_check.stderr,
+            'exitCode': command_check.returncode}
         credentials = json.dumps({'username': 'admin', 'password': passwords['admin']})
         for attempt in (1, 2):
             completed = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--setup', str(private)],
@@ -237,4 +248,4 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] in ('--serve', '--setup'):
         child_mode()
     else:
-        run()
+        run('PHASE_3_UAT_RETEST_RESULT.json' if '--retest' in sys.argv else 'PHASE_3_UAT_RESULT.json')
