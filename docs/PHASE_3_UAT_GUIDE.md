@@ -4,9 +4,11 @@ Simple guide to test Phase 3 authentication and user management features.
 
 ## Prerequisites
 
-1. Backend server running: `cd backend && .venv/Scripts/python -m uvicorn app.main_v2:create_app --factory --port 8454`
+1. Backend server running (see commands below)
 2. Fresh install (delete `storage/` folder if starting clean)
 3. Use Postman, curl, or any HTTP client
+
+**Important:** All commands run from the repository root (D:\LAN2), not from the `backend` folder.
 
 ---
 
@@ -15,8 +17,8 @@ Simple guide to test Phase 3 authentication and user management features.
 **Goal:** Create the first admin account
 
 **Steps:**
-1. Open command prompt in `backend` folder
-2. Run: `../.venv/Scripts/python -m backend.setup`
+1. Open command prompt in repository root (D:\LAN2)
+2. Run: `.venv\Scripts\python -m backend.setup`
 3. Enter admin username (e.g., `admin`)
 4. Enter password (at least 8 characters, e.g., `admin123`)
 5. Confirm password
@@ -31,6 +33,11 @@ Simple guide to test Phase 3 authentication and user management features.
 ## Test Journey 2: Admin Login
 
 **Goal:** Admin can log in and access protected endpoints
+
+**Start the server first:**
+```powershell
+.venv\Scripts\python -m uvicorn backend.app.main_v2:create_app --factory --port 8454
+```
 
 **Steps:**
 1. Login:
@@ -219,9 +226,9 @@ Simple guide to test Phase 3 authentication and user management features.
 **When:** After testing or periodically
 
 **Steps:**
-1. Open command prompt in `backend` folder
-2. Run: `../.venv/Scripts/python -m backend.audit_cleanup`
-3. Or specify retention: `../.venv/Scripts/python -m backend.audit_cleanup --retention-days 30`
+1. Open command prompt in repository root (D:\LAN2)
+2. Run: `.venv\Scripts\python -m backend.audit_cleanup`
+3. Or specify retention: `.venv\Scripts\python -m backend.audit_cleanup --retention-days 30`
 
 **Expected Result:**
 - ✅ Old audit logs removed
@@ -232,8 +239,8 @@ Simple guide to test Phase 3 authentication and user management features.
 ## Troubleshooting
 
 **Problem: First-admin setup says "already initialized"**
-- Delete `storage/.initialized` file and `storage/accounts.db`
-- Run setup again
+- Solution: To start fresh, delete the `storage/` folder entirely, then run setup again
+- Warning: This deletes all users and audit logs
 
 **Problem: 401 Unauthorized on all requests**
 - Check cookie is being sent with requests
@@ -247,6 +254,10 @@ Simple guide to test Phase 3 authentication and user management features.
 **Problem: Audit logs not showing**
 - Login as admin (only admins can view audit logs)
 - Check `storage/audit.db` file exists
+
+**Problem: Commands fail with "module not found"**
+- Ensure you're running commands from repository root (D:\LAN2), not from `backend/` folder
+- Verify virtual environment is activated or use `.venv\Scripts\python` as shown
 
 ---
 

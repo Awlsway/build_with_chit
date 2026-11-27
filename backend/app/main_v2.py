@@ -93,10 +93,20 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             )
             raise invalid_credentials()
 
-        # Clear previous session
+        # Clear previous session from this client
         previous = request.cookies.get(COOKIE)
         if previous:
             sessions.pop(previous, None)
+
+        # Phase 3 Decision 5: One session per user
+        # Invalidate all existing sessions for this username
+        username = authenticated['username']
+        tokens_to_remove = [
+            token for token, sess in sessions.items()
+            if sess['user']['username'] == username
+        ]
+        for token in tokens_to_remove:
+            sessions.pop(token, None)
 
         # Create new session (Phase 3: added last_renewed)
         token = secrets.token_urlsafe(32)

@@ -68,6 +68,17 @@ def get_current_user(request: Request) -> dict:
 
     # Check expiration
     if session['expires'] <= time.monotonic():
+        # Audit session expiration (UAT finding #2)
+        username = session['user']['username']
+        if hasattr(request.app.state, 'audit_db'):
+            from .audit import log_audit_event, AuditAction, AuditResult
+            log_audit_event(
+                request.app.state.audit_db,
+                username,
+                AuditAction.SESSION_EXPIRED,
+                AuditResult.DENIED
+            )
+
         # Clean up expired session
         sessions.pop(cookie, None)
         raise authentication_required()

@@ -231,30 +231,30 @@ Phase 3 provides the authentication/authorization foundation for Phase 4 feature
 ## Commands Reference
 
 ### First-Admin Setup
-```bash
-cd backend
-../.venv/Scripts/python -m backend.setup
+```powershell
+# Run from repository root (D:\LAN2)
+.venv\Scripts\python -m backend.setup
 ```
 
 ### Start Server
-```bash
-cd backend
-../.venv/Scripts/python -m uvicorn app.main_v2:create_app --factory --port 8454
+```powershell
+# Run from repository root (D:\LAN2)
+.venv\Scripts\python -m uvicorn backend.app.main_v2:create_app --factory --port 8454
 ```
 
 ### Run Tests
-```bash
-# All Phase 3 tests
-.venv/Scripts/python -m pytest backend/tests/test_permissions.py backend/tests/test_audit.py backend/tests/test_user_administration.py backend/tests/test_session_extensions.py backend/tests/test_first_admin_setup.py backend/tests/test_integration.py -v
+```powershell
+# All Phase 3 tests (run from repository root)
+.venv\Scripts\python -m pytest backend/tests/test_permissions.py backend/tests/test_audit.py backend/tests/test_user_administration.py backend/tests/test_session_extensions.py backend/tests/test_first_admin_setup.py backend/tests/test_integration.py -v
 
 # All tests
-.venv/Scripts/python -m pytest backend/tests/ -v
+.venv\Scripts\python -m pytest backend/tests/ -v
 ```
 
 ### Cleanup Audit Logs
-```bash
-cd backend
-../.venv/Scripts/python -m backend.audit_cleanup --retention-days 365
+```powershell
+# Run from repository root (D:\LAN2)
+.venv\Scripts\python -m backend.audit_cleanup --retention-days 365
 ```
 
 ---
