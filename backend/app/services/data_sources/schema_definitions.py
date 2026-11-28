@@ -1,160 +1,124 @@
-"""Schema definitions for MIS and LMIS database validation.
+"""Required source schema for the recorded representative Access profile.
 
-Based on actual schema evidence from D:\LAN\scratch\access-schema-current.json
-Maps Access database type names to ADO type constants for validation.
-
-ADO Type Constants Reference:
-- datetime: 7, 133, 134 (Date, DBDate, DBTimeStamp)
-- byte: 17 (TinyInt/Byte)
-- integer: 2, 3 (SmallInt, Integer)
-- long: 20 (BigInt), 3 (Integer)
-- text: 8, 129, 130, 131, 200, 201, 202, 203 (BSTR, Char, WChar, Numeric, VarChar, LongVarChar, VarWChar, LongVarWChar)
-- boolean: 11 (Boolean)
+Six-table field names/types: docs/phase_1_evidence/ADO_CANDIDATE_RESULT.json.
+Service date/code names: D:/LAN/scratch/access-schema-798ae765-bde0-4063-8638-de256c3c59b1/results.json.
+These checks establish structural compatibility, not clinical eligibility or universal
+compatibility across offices. Additional columns are allowed; nulls are preserved.
+ADO 131 is numeric, not text; 135 is DBTimeStamp (134 is time only).
 """
 
-# ADO type constants for validation
-ADO_TYPES = {
-    'datetime': [7, 133, 134],
-    'byte': [17],
-    'integer': [2, 3],
-    'long': [3, 20],
-    'text': [8, 129, 130, 131, 200, 201, 202, 203],
-    'boolean': [11],
-}
+ADO_TYPES = {'datetime': [7, 133, 135],
+ 'byte': [17],
+ 'integer': [2, 3],
+ 'long': [3, 20],
+ 'text': [8, 129, 130, 200, 201, 202, 203],
+ 'boolean': [11]}
 
+MIS_SCHEMA = {'01Client': {'required_columns': [{'name': 'RDate', 'types': [7, 133, 135], 'nullable': True},
+                                   {'name': 'SPoint', 'types': [17], 'nullable': True},
+                                   {'name': 'PYear', 'types': [2, 3], 'nullable': True},
+                                   {'name': 'PSite',
+                                    'types': [8, 129, 130, 200, 201, 202, 203],
+                                    'nullable': True},
+                                   {'name': 'CCode',
+                                    'types': [8, 129, 130, 200, 201, 202, 203],
+                                    'nullable': True},
+                                   {'name': 'CName',
+                                    'types': [8, 129, 130, 200, 201, 202, 203],
+                                    'nullable': True},
+                                   {'name': 'Address',
+                                    'types': [8, 129, 130, 200, 201, 202, 203],
+                                    'nullable': True},
+                                   {'name': 'WardVil', 'types': [17], 'nullable': True},
+                                   {'name': 'Genders', 'types': [17], 'nullable': True},
+                                   {'name': 'Age', 'types': [17], 'nullable': True},
+                                   {'name': 'Marrital', 'types': [17], 'nullable': True},
+                                   {'name': 'Race', 'types': [17], 'nullable': True},
+                                   {'name': 'Religion', 'types': [17], 'nullable': True},
+                                   {'name': 'Education', 'types': [17], 'nullable': True},
+                                   {'name': 'Occupation', 'types': [17], 'nullable': True},
+                                   {'name': 'Risk1', 'types': [17], 'nullable': True},
+                                   {'name': 'Risk2', 'types': [17], 'nullable': True},
+                                   {'name': 'Remark',
+                                    'types': [8, 129, 130, 200, 201, 202, 203],
+                                    'nullable': True},
+                                   {'name': 'Previous HTC Status', 'types': [17], 'nullable': True},
+                                   {'name': 'Previous HCV Status', 'types': [17], 'nullable': True},
+                                   {'name': 'Previous HBV Status', 'types': [17], 'nullable': True},
+                                   {'name': 'ART Status', 'types': [17], 'nullable': True},
+                                   {'name': 'MMT Status', 'types': [17], 'nullable': True},
+                                   {'name': 'Township', 'types': [3, 20], 'nullable': True},
+                                   {'name': 'Status', 'types': [3, 20], 'nullable': True}]},
+ '02IService': {'required_columns': [{'name': 'ISDate', 'types': [7, 133, 135], 'nullable': True},
+                                     {'name': 'CCode',
+                                      'types': [8, 129, 130, 200, 201, 202, 203],
+                                      'nullable': True}]},
+ '05HIV': {'required_columns': [{'name': 'Testing Date', 'types': [7, 133, 135], 'nullable': True},
+                                {'name': 'CCode',
+                                 'types': [8, 129, 130, 200, 201, 202, 203],
+                                 'nullable': True}]}}
 
-# MIS Schema: 01Client (25 columns)
-MIS_01CLIENT_SCHEMA = {
-    'required_columns': [
-        {'name': 'RDate', 'types': ADO_TYPES['datetime'], 'nullable': True},
-        {'name': 'SPoint', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Outreach', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'CCode', 'types': ADO_TYPES['text'], 'nullable': True},
-        {'name': 'Sex', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Age', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'AgeG', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Occupation', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Marital', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Education', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Referral', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Risk', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'HIV Status', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Prev Supp', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'HBV Status', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'HCV Status', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Previous HIV Status', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Previous HCV Status', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Previous HBV Status', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'ART Status', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'MMT Status', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Township', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'Status', 'types': ADO_TYPES['long'], 'nullable': True},
-    ]
-}
-
-# MIS Schema: 02IService
-MIS_02ISERVICE_SCHEMA = {
-    'required_columns': [
-        {'name': 'ISDate', 'types': ADO_TYPES['datetime'], 'nullable': True},
-        {'name': 'CCode', 'types': ADO_TYPES['text'], 'nullable': True},
-    ]
-}
-
-# MIS Schema: 05HIV
-MIS_05HIV_SCHEMA = {
-    'required_columns': [
-        {'name': 'HIV_SDate', 'types': ADO_TYPES['datetime'], 'nullable': True},
-        {'name': 'CCode', 'types': ADO_TYPES['text'], 'nullable': True},
-    ]
-}
-
-# LMIS Schema: Essential (4 columns)
-LMIS_ESSENTIAL_SCHEMA = {
-    'required_columns': [
-        {'name': 'EID', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'Essential Name', 'types': ADO_TYPES['text'], 'nullable': True},
-        {'name': 'ESort', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'Value Type', 'types': ADO_TYPES['long'], 'nullable': True},
-    ]
-}
-
-# LMIS Schema: 2Description (8 columns)
-LMIS_2DESCRIPTION_SCHEMA = {
-    'required_columns': [
-        {'name': 'DesID', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'Description', 'types': ADO_TYPES['text'], 'nullable': True},
-        {'name': 'ExcelNo', 'types': ADO_TYPES['integer'], 'nullable': True},
-        {'name': 'CatID', 'types': ADO_TYPES['integer'], 'nullable': True},
-        {'name': 'Unit', 'types': ADO_TYPES['integer'], 'nullable': True},
-        {'name': 'Filter', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'DFilter', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'CFilter', 'types': ADO_TYPES['long'], 'nullable': True},
-    ]
-}
-
-# LMIS Schema: 5Receive (13 columns)
-LMIS_5RECEIVE_SCHEMA = {
-    'required_columns': [
-        {'name': 'ItemID', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'RDate', 'types': ADO_TYPES['datetime'], 'nullable': True},
-        {'name': 'From', 'types': ADO_TYPES['integer'], 'nullable': True},
-        {'name': 'FormNo', 'types': ADO_TYPES['text'], 'nullable': True},
-        {'name': 'DesID', 'types': ADO_TYPES['integer'], 'nullable': True},
-        {'name': 'Quantity', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'Expiry Date', 'types': ADO_TYPES['datetime'], 'nullable': True},
-        {'name': 'UPrice', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'Total Price', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'Remark', 'types': ADO_TYPES['text'], 'nullable': True},
-        {'name': 'PSite', 'types': ADO_TYPES['integer'], 'nullable': True},
-        {'name': 'SOB', 'types': ADO_TYPES['boolean'], 'nullable': True},
-        {'name': 'RecType', 'types': ADO_TYPES['byte'], 'nullable': True},
-    ]
-}
-
-# LMIS Schema: 6Issue (10 columns)
-LMIS_6ISSUE_SCHEMA = {
-    'required_columns': [
-        {'name': 'IssID', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'IssDate', 'types': ADO_TYPES['datetime'], 'nullable': True},
-        {'name': 'IssFormNo', 'types': ADO_TYPES['text'], 'nullable': True},
-        {'name': 'IssTo', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'ItemID', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'Quantity', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'Remark', 'types': ADO_TYPES['text'], 'nullable': True},
-        {'name': 'PSite', 'types': ADO_TYPES['integer'], 'nullable': True},
-        {'name': 'DesID', 'types': ADO_TYPES['integer'], 'nullable': True},
-        {'name': 'SOB', 'types': ADO_TYPES['boolean'], 'nullable': True},
-    ]
-}
-
-# LMIS Schema: 7Consumption (11 columns)
-LMIS_7CONSUMPTION_SCHEMA = {
-    'required_columns': [
-        {'name': 'CID', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'ConDate', 'types': ADO_TYPES['datetime'], 'nullable': True},
-        {'name': 'ItemID', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'ConQty', 'types': ADO_TYPES['long'], 'nullable': True},
-        {'name': 'Remark', 'types': ADO_TYPES['text'], 'nullable': True},
-        {'name': 'Otype', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'Location', 'types': ADO_TYPES['byte'], 'nullable': True},
-        {'name': 'PSite', 'types': ADO_TYPES['integer'], 'nullable': True},
-        {'name': 'DesID', 'types': ADO_TYPES['integer'], 'nullable': True},
-        {'name': 'FormNo', 'types': ADO_TYPES['text'], 'nullable': True},
-        {'name': 'IsstblID', 'types': ADO_TYPES['long'], 'nullable': True},
-    ]
-}
-
-# Combined schema definitions
-MIS_SCHEMA = {
-    '01Client': MIS_01CLIENT_SCHEMA,
-    '02IService': MIS_02ISERVICE_SCHEMA,
-    '05HIV': MIS_05HIV_SCHEMA,
-}
-
-LMIS_SCHEMA = {
-    'Essential': LMIS_ESSENTIAL_SCHEMA,
-    '2Description': LMIS_2DESCRIPTION_SCHEMA,
-    '5Receive': LMIS_5RECEIVE_SCHEMA,
-    '6Issue': LMIS_6ISSUE_SCHEMA,
-    '7Consumption': LMIS_7CONSUMPTION_SCHEMA,
-}
+LMIS_SCHEMA = {'Essential': {'required_columns': [{'name': 'EID', 'types': [3, 20], 'nullable': True},
+                                    {'name': 'Essential Name',
+                                     'types': [8, 129, 130, 200, 201, 202, 203],
+                                     'nullable': True},
+                                    {'name': 'ESort', 'types': [3, 20], 'nullable': True},
+                                    {'name': 'Value Type', 'types': [3, 20], 'nullable': True}]},
+ '2Description': {'required_columns': [{'name': 'DesID', 'types': [3, 20], 'nullable': True},
+                                       {'name': 'Description',
+                                        'types': [8, 129, 130, 200, 201, 202, 203],
+                                        'nullable': True},
+                                       {'name': 'ExcelNo', 'types': [2, 3], 'nullable': True},
+                                       {'name': 'CatID', 'types': [2, 3], 'nullable': True},
+                                       {'name': 'Unit', 'types': [2, 3], 'nullable': True},
+                                       {'name': 'Filter', 'types': [3, 20], 'nullable': True},
+                                       {'name': 'EID', 'types': [3, 20], 'nullable': True},
+                                       {'name': 'NAPID', 'types': [3, 20], 'nullable': True}]},
+ '5Receive': {'required_columns': [{'name': 'ItemID', 'types': [3, 20], 'nullable': True},
+                                   {'name': 'RDate', 'types': [7, 133, 135], 'nullable': True},
+                                   {'name': 'From', 'types': [2, 3], 'nullable': True},
+                                   {'name': 'FormNo',
+                                    'types': [8, 129, 130, 200, 201, 202, 203],
+                                    'nullable': True},
+                                   {'name': 'DesID', 'types': [2, 3], 'nullable': True},
+                                   {'name': 'Quantity', 'types': [3, 20], 'nullable': True},
+                                   {'name': 'ExDate', 'types': [7, 133, 135], 'nullable': True},
+                                   {'name': 'LotNo',
+                                    'types': [8, 129, 130, 200, 201, 202, 203],
+                                    'nullable': True},
+                                   {'name': 'Remark',
+                                    'types': [8, 129, 130, 200, 201, 202, 203],
+                                    'nullable': True},
+                                   {'name': 'Rtype', 'types': [2, 3], 'nullable': True},
+                                   {'name': 'PSite', 'types': [2, 3], 'nullable': True},
+                                   {'name': 'OB', 'types': [11], 'nullable': True},
+                                   {'name': 'SupplyOrg', 'types': [3, 20], 'nullable': True}]},
+ '6Issue': {'required_columns': [{'name': 'IssID', 'types': [3, 20], 'nullable': True},
+                                 {'name': 'IssDate', 'types': [7, 133, 135], 'nullable': True},
+                                 {'name': 'IssFormNo',
+                                  'types': [8, 129, 130, 200, 201, 202, 203],
+                                  'nullable': True},
+                                 {'name': 'IssTo', 'types': [3, 20], 'nullable': True},
+                                 {'name': 'ItemID', 'types': [3, 20], 'nullable': True},
+                                 {'name': 'Quantity', 'types': [3, 20], 'nullable': True},
+                                 {'name': 'Remark',
+                                  'types': [8, 129, 130, 200, 201, 202, 203],
+                                  'nullable': True},
+                                 {'name': 'PSite', 'types': [2, 3], 'nullable': True},
+                                 {'name': 'DesID', 'types': [2, 3], 'nullable': True},
+                                 {'name': 'SOB', 'types': [11], 'nullable': True}]},
+ '7Consumption': {'required_columns': [{'name': 'CID', 'types': [3, 20], 'nullable': True},
+                                       {'name': 'ConDate', 'types': [7, 133, 135], 'nullable': True},
+                                       {'name': 'ItemID', 'types': [3, 20], 'nullable': True},
+                                       {'name': 'ConQty', 'types': [3, 20], 'nullable': True},
+                                       {'name': 'Remark',
+                                        'types': [8, 129, 130, 200, 201, 202, 203],
+                                        'nullable': True},
+                                       {'name': 'Otype', 'types': [17], 'nullable': True},
+                                       {'name': 'Location', 'types': [17], 'nullable': True},
+                                       {'name': 'PSite', 'types': [2, 3], 'nullable': True},
+                                       {'name': 'DesID', 'types': [2, 3], 'nullable': True},
+                                       {'name': 'FormNo',
+                                        'types': [8, 129, 130, 200, 201, 202, 203],
+                                        'nullable': True},
+                                       {'name': 'IsstblID', 'types': [3, 20], 'nullable': True}]}}

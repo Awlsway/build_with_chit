@@ -17,7 +17,7 @@ def normalize_table_name(name: str) -> str:
     Returns:
         Normalized name (lowercase, no spaces)
     """
-    return name.lower().replace(' ', '')
+    return ''.join(name.lower().split())
 
 
 def find_table_match(available_tables: List[str], candidates: List[str]) -> Optional[str]:

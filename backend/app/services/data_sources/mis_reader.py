@@ -143,7 +143,7 @@ class MISReader:
 
                 try:
                     # Query table structure without loading records
-                    recordset = connection.invoke('Execute', f'SELECT TOP 0 * FROM [{actual}]')
+                    recordset = connection.invoke('Execute', f'SELECT * FROM [{actual}] WHERE 1=0')
                     try:
                         fields = recordset.get('Fields')
                         try:
@@ -223,7 +223,7 @@ class MISReader:
             canonical_to_actual, present_canonical, warnings = self.validate_schema(connection)
 
             # Read tables using actual database names
-            actual_names = [canonical_to_actual[c] for c in present_canonical]
+            actual_names = list(dict.fromkeys(canonical_to_actual[c] for c in present_canonical))
             data_by_actual, schema_by_actual = read_tables(connection, actual_names)
 
             # Remap data/schema back to canonical names
@@ -257,9 +257,9 @@ class MISReader:
             # Explicit cleanup
             if connection is not None:
                 try:
+                    connection.invoke('Close')
+                finally:
                     connection.release()
-                except Exception:
-                    pass  # Best effort cleanup
 
 
 def read_mis(path: str, password: str = '') -> Tuple[Dict[str, List[Dict]], Dict[str, Any]]:

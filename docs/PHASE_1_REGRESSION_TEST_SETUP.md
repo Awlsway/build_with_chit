@@ -1,103 +1,35 @@
-# Phase 1 Regression Test Setup
+# Phase 1 reference regression setup for WP-04A
 
-**Work Package:** WP-04A  
-**Date:** 26 November 2026  
-**Status:** Ready for Execution
+Updated 29 November 2026.
 
----
+## Controlled checks
 
-## Test Files Located
-
-Phase 1 reference files found in project:
-- **MIS:** `/d/LAN2/.private/guided-smoke/27d752fe-de69-4517-aed0-1924d20892d7/.private/b11c1d67-56ce-48ad-aec6-7fed0192f2d8/inputs/MY6.accdb` (5.9M)
-- **LMIS:** `/d/LAN2/.private/guided-smoke/27d752fe-de69-4517-aed0-1924d20892d7/.private/b11c1d67-56ce-48ad-aec6-7fed0192f2d8/inputs/LMY6.accdb` (6.0M)
-
----
-
-## Expected Results (Phase 1 Baseline)
-
-| Source | Table | Expected Rows |
-|--------|-------|---------------|
-| MIS | 01Client | 950 |
-| LMIS | Essential | 12 |
-| LMIS | 2Description | 353 |
-| LMIS | 5Receive | 178 |
-| LMIS | 6Issue | 230 |
-| LMIS | 7Consumption | 405 |
-| **Total** | **6 tables** | **2,128** |
-
----
-
-## Test Execution Instructions
-
-### Environment Setup
-
-Set environment variables pointing to Phase 1 reference files:
+From D:/LAN2:
 
 ```powershell
-$env:MIS_TEST_PATH = "D:\LAN2\.private\guided-smoke\27d752fe-de69-4517-aed0-1924d20892d7\.private\b11c1d67-56ce-48ad-aec6-7fed0192f2d8\inputs\MY6.accdb"
-$env:LMIS_TEST_PATH = "D:\LAN2\.private\guided-smoke\27d752fe-de69-4517-aed0-1924d20892d7\.private\b11c1d67-56ce-48ad-aec6-7fed0192f2d8\inputs\LMY6.accdb"
-$env:MIS_TEST_PASSWORD = ""  # Empty for unencrypted test file
+.\.venv\Scripts\python.exe -m pytest backend/tests/test_data_sources.py -q
 ```
 
-### Run Tests
+Controlled schema/type/mapping checks run without Access credentials. Six native
+regression cases skip when MIS_TEST_PATH and LMIS_TEST_PATH are not supplied;
+those skips must never be described as a native pass.
 
-```powershell
-# From project root
-cd D:\LAN2
+## Native reference checks
 
-# Run all data source tests
-pytest backend/tests/test_data_sources.py -v
+Use the exact protected Phase 1 copies under .private/inputs, not an unidentified
+copy under an old smoke-test directory. The MIS file is encrypted: an empty
+password is not an adequate setup. Use an existing authorized proof credential
+source or hidden interactive entry; never put a password in command arguments,
+Git, reports or chat. Initialize COM on the thread running the readers and always
+balance initialization with CoUninitialize. Set MIS_TEST_PATH, LMIS_TEST_PATH and
+MIS_TEST_PASSWORD in process memory for pytest, then clear the credential.
 
-# Run only Phase 1 regression tests
-pytest backend/tests/test_data_sources.py::TestPhase1Regression -v
+The correction run reused the existing `backend/tests/test_access_ado.py` proof
+fixture in memory and initialized COM around `pytest.main`. No new credential
+source or native environment changes were introduced.
 
-# Run specific regression test
-pytest backend/tests/test_data_sources.py::TestPhase1Regression::test_phase1_total_row_count -v
-```
-
----
-
-## Test Coverage
-
-### Unit Tests (No Reference Files Needed)
-- ✅ Table normalization (lowercase, space removal)
-- ✅ MIS required tables definition (3 required)
-- ✅ LMIS required tables definition (5 required)
-- ✅ All tables inventory (12 MIS + 6 LMIS)
-- ✅ File validation (extension checking)
-- ✅ Error handling (missing files, invalid extensions)
-
-### Phase 1 Regression Tests (Require Reference Files)
-- ⏳ MIS table count verification (950 rows)
-- ⏳ LMIS table counts verification (12+353+178+230+405)
-- ⏳ Total row count (2,128 rows)
-- ⏳ File hash unchanged verification
-- ⏳ Schema capture verification
-
----
-
-## Verification Checklist
-
-After running tests, verify:
-
-- [ ] All unit tests pass
-- [ ] Phase 1 MIS count: 950 rows in 01Client
-- [ ] Phase 1 LMIS counts: 12+353+178+230+405 = 1,178 rows
-- [ ] Phase 1 total: 2,128 rows across 6 tables
-- [ ] File hashes unchanged during read
-- [ ] Schema metadata captured for all tables
-- [ ] Type preservation verified (dates, numbers, text, nulls)
-
----
-
-## Notes
-
-- Python environment must have pyodbc installed
-- Microsoft Access Database Engine (ACE) required
-- Tests skip if environment variables not set
-- Reference files are read-only, never modified
-
----
-
-Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+Expected six-table counts: 01Client 950; Essential 12; 2Description 353;
+5Receive 178; 6Issue 230; 7Consumption 405. Total 2,128 excludes other tables.
+Verify recorded schema/input identity and unchanged hashes. Do not modify the
+reference databases to obtain a passing result. See WP_04A_SUMMARY.md for actual
+results and remaining acceptance boundaries.
