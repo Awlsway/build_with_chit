@@ -1,8 +1,8 @@
 # LAN Dashboard Rebuild — Progress
 
-**Last Updated:** 26 November 2026  
-**Current Phase:** Phase 3 Complete, Phase 4 Planning  
-**Status:** Phase 3 merged to master, awaiting Phase 4 execution plan approval
+**Last Updated:** 29 November 2026  
+**Current Phase:** Phase 4 - Data Access and Loading  
+**Status:** WP-04A complete and integrated, WP-04B ready to start
 
 ---
 
@@ -13,7 +13,8 @@
 | 1 | ✅ Closed with exceptions | (Pre-workflow) | 26 Nov 2026 | Technical feasibility proven, proceed decision obtained |
 | 2 | ✅ **COMPLETE - MERGED TO MASTER** | 26 Nov 2026 | 26 Nov 2026 | Shared foundations and reusable base |
 | 3 | ✅ **COMPLETE - MERGED TO MASTER** | 26 Nov 2026 | 26 Nov 2026 | Identity, session and authorization module |
-| 4-12 | ⏳ Not started | TBD | TBD | Per 04 Roadmap |
+| 4 | 🔄 **IN PROGRESS** | 26 Nov 2026 | TBD | Data access and loading with Phase 1 proof integration |
+| 5-12 | ⏳ Not started | TBD | TBD | Per 04 Roadmap |
 
 ---
 
@@ -21,14 +22,58 @@
 
 **Goal:** Provide reliable, read-only MIS/LMIS datasets for dashboard modules using Phase 1's Access proof and Phase 2/3 foundations.
 
-**Status:** ⏳ **PLANNING** - Awaiting execution plan approval
+**Status:** 🔄 **IN PROGRESS** - WP-04A complete, WP-04B next
+
+**Phase Execution Plan:** docs/execution/PHASE_04.md (v1.2, approved 26 November 2026)
+
+**Started:** 26 November 2026  
+**Integration Branch:** phase-04/integration (created 29 November 2026)
 
 **Prerequisites:** ✅ Phase 3 complete and accepted
 
+### Work Package Status
+
+| WP | Component | Status | Branch | Completion |
+|----|-----------|--------|--------|------------|
+| WP-04A | Contract/Schema/Adapters | ✅ **INTEGRATED** | phase-04/claude/wp-04a | 29 Nov 2026 |
+| WP-04B | Startup Loading & Responsiveness | ⏳ Ready to start | TBD | TBD |
+| WP-04C | Manual Operations & Single-Source | ⏳ Not started | TBD | TBD |
+| WP-04D | Cutoff, Reset & State Coordination | ⏳ Not started | TBD | TBD |
+| WP-04E | Integration, Phase 1 Connection & UAT | ⏳ Not started | TBD | TBD |
+
+### WP-04A: Contract/Schema/Adapters - INTEGRATED ✅
+
+**Goal:** Read-only MIS/LMIS adapters with schema validation
+
+**Status:** ✅ **INTEGRATED** to phase-04/integration (29 November 2026)
+
+**Key Deliverables:**
+- ✅ All 13 product decisions resolved and owner approved
+- ✅ All 6 technical decisions proposed and documented
+- ✅ MIS reader: 13 canonical tables (3 required + 10 optional/metadata)
+- ✅ LMIS reader: 7 canonical tables (5 required + 2 optional)
+- ✅ Schema validation using actual ADO field names from Phase 1 evidence
+- ✅ Dimtowns/25towns as separate dataset entries with proper fallback
+- ✅ Table aliasing with priority-ordered search
+- ✅ Phase 1 regression verified (2,128 rows across 6 tables)
+- ✅ Type preservation: datetime, None, empty string, zero, Decimal
+- ✅ 47 focused tests passing
+- ✅ Independent technical review complete (APPROVED)
+
+**Integration:**
+- Merge commit: 357fc4c on phase-04/integration
+- Review: Claude Code (independent technical review)
+- Evidence: docs/WP_04A_REVIEW.md
+
+**Known Issues:**
+- ⚠️ 9 pre-existing test failures in foundation layers (documented in docs/KNOWN_ISSUES.md)
+- Not blocking WP-04A integration
+- Requires separate investigation before Phase 4 gate
+
 **Next Actions:**
-1. ⏳ Prepare Phase 4 execution plan (docs/execution/PHASE_04.md)
-2. ⏳ Owner reviews and approves plan
-3. ⏳ Begin Phase 4 implementation
+1. ⏳ Begin WP-04B (Startup Loading & Responsiveness)
+2. ⏳ Investigate 9 pre-existing test failures
+3. ⏳ Continue Phase 4 implementation per execution plan
 
 ---
 
@@ -114,27 +159,39 @@
 
 | Role | Assigned To | Current Task |
 |------|-------------|--------------|
-| Project Owner & PM | Human | Review and approve Phase 4 execution plan |
-| Software Developer | Claude Code | Preparing Phase 4 execution plan |
-| Integration Lead | Claude Code | (Will coordinate when Phase 4 starts) |
+| Project Owner & PM | Human | Review WP-04A integration, approve WP-04B start |
+| Software Developer | Claude Code | WP-04A integrated; ready for WP-04B |
+| Integration Lead | Claude Code | Coordinating Phase 4 integration |
 
-**Note:** Codex (Developer A) is not currently available. Claude Code is sole developer.
+**Note:** Codex (Developer A) is not currently available. Claude Code is sole developer and reviewer.
 
 ---
 
 ## Branch Status
 
-**Protected branch:** `main`  
-**Current HEAD:** Commit 63ac4ec - Merge Phase 3: Authentication & Authorization  
-**Active branches:** None (Phase 4 not started)
+**Protected branch:** `master`  
+**Master HEAD:** Commit 4090793 - Phase 4 execution plan v1.2 (approved) + Phase 3 completion in PROGRESS.md  
+**Phase Integration:** `phase-04/integration` (commit 357fc4c - WP-04A merged)
 
-**Planned Phase 4 branches:**
-- `phase-04/integration` — Phase integration branch
-- `phase-04/claude/wp-04x` — Feature branches per work package
+**Active branches:**
+- `phase-04/integration` — Phase integration branch (WP-04A merged)
+- `phase-04/claude/wp-04a` — ✅ Integrated (commit a559a4c)
+
+**Planned branches:**
+- `phase-04/claude/wp-04b` — Startup Loading & Responsiveness (ready to create)
 
 ---
 
 ## Recent Milestones
+
+### Phase 4 WP-04A Integration (29 November 2026)
+- ✅ Read-only MIS/LMIS adapters with schema validation complete
+- ✅ Independent technical review complete (APPROVED)
+- ✅ Phase 1 regression verified (2,128 rows across 6 tables)
+- ✅ All integration conditions met
+- ✅ Merged to phase-04/integration (commit 357fc4c)
+- 📁 Evidence: docs/WP_04A_REVIEW.md, docs/WP_04A_INTEGRATION_READY.md
+- ⚠️ 9 pre-existing test failures documented (requires separate investigation)
 
 ### Phase 3 Completion (26 November 2026)
 - ✅ All 8 work packages completed and merged to master
