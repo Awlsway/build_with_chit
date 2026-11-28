@@ -1,10 +1,208 @@
 # Phase 4 Table and Alias Documentation
 
-**Version:** 1.1 (Investigation Complete)  
+**Version:** 1.2 (Codex Review - Corrected)  
 **Phase:** 4 of 12  
 **Work Package:** WP-04A  
 **Date:** 26 November 2026  
-**Status:** Ready for Codex Review
+**Status:** Based on Active Reference (D:\LAN)
+
+---
+
+## 1. Required Tables
+
+Required tables are those that existing loading behavior always reads and publishes. Missing required tables block loading with 400 validation error.
+
+### MIS Required Tables (3 tables - Shape Validation)
+
+| Table Name | Purpose | Classification |
+|------------|---------|----------------|
+| 01Client | Clinical client records | **Required** (MIS shape validation) |
+| 02IService | Immunization services | **Required** (MIS shape validation) |
+| 05HIV | HIV services | **Required** (MIS shape validation) |
+
+**Shape Validation:** MIS databases must have all 3 tables to classify as valid MIS.
+
+### LMIS Required Tables (5 tables - Shape Validation)
+
+| Table Name | Purpose | Classification |
+|------------|---------|----------------|
+| Essential | Essential medicines list | **Required** (LMIS shape validation) |
+| 2Description | Item descriptions and categories | **Required** (LMIS shape validation) |
+| 5Receive | Stock receipts | **Required** (LMIS shape validation) |
+| 6Issue | Stock issues | **Required** (LMIS shape validation) |
+| 7Consumption | Consumption records | **Required** (LMIS shape validation) |
+
+**Shape Validation:** LMIS databases must have all 5 tables to classify as valid LMIS.
+
+---
+
+## 2. Optional Tables
+
+Optional tables may be absent without blocking publication. Missing optional tables generate warnings identifying affected outputs.
+
+### MIS Optional Tables
+
+| Table Name | Aliases | Purpose | Notes |
+|------------|---------|---------|-------|
+| 03RService | - | Reproductive health services | Optional |
+| 04HEService | - | Health education services | Optional |
+| PE | - | Peer education records | Optional |
+| ICG | - | Interest group records | Optional |
+| PSEA | - | PSEA records | Optional |
+| 34CBS_testing | - | Community-based testing | Optional |
+| 35CBS_tester | - | CBS tester records | Optional |
+| 33Testing | - | Testing records | Optional |
+| DimRisk | - | Risk dimension table | Optional |
+| **Dimtowns** | **25towns** | **Site/town metadata** | **Metadata - missing generates site consistency warning** |
+
+### LMIS Optional Tables
+
+| Table Name | Aliases | Purpose | Notes |
+|------------|---------|---------|-------|
+| 11PSite | - | Site metadata (names, regions) | Metadata - missing generates site consistency warning |
+| **4Location** | **4 location** | **Location metadata** | **Metadata - missing generates warning** |
+
+---
+
+## 3. Accepted Aliases
+
+Accepted aliases are alternative table names that existing code recognizes.
+
+### LMIS Table Name Aliases
+
+| Canonical Name | Accepted Aliases | Notes |
+|----------------|------------------|-------|
+| 2Description | "2description", "2 description" | Case-insensitive, space optional |
+| 5Receive | "5receive", "5 receive" | Case-insensitive, space optional |
+| 6Issue | "6issue", "6 issue" | Case-insensitive, space optional |
+| 7Consumption | "7consumption", "7 consumption" | Case-insensitive, space optional |
+| 4Location | "4location", "4 location" | Case-insensitive, space optional |
+| Essential | "essential" | Case-insensitive only |
+
+### MIS Table Name Aliases
+
+| Canonical Name | Accepted Aliases | Notes |
+|----------------|------------------|-------|
+| Dimtowns | "dimtowns", "25towns" | Alternative name for site metadata |
+
+**Case Handling:** All table lookups case-insensitive with whitespace normalization.
+
+**Implementation:** Normalize to lowercase and remove spaces: `table.toLowerCase().replace(/\s/g, "")`
+
+---
+
+## 4. Schema Validation Rules
+
+Based on Decision 13 (Validation Depth) and Decision 4 (Site Warning Policy):
+
+### Discovery Time (GET /api/data-sources)
+- File exists and is readable
+- File is Access database (.accdb or .mdb)
+- **Classification:** Normalize table names (lowercase, remove spaces), check shape:
+  - MIS: Must have 01client, 02iservice, 05hiv
+  - LMIS: Must have essential, 2description, 5receive, 6issue, 7consumption
+- Report: fileName, kind (mis/lmis), size, modifiedAt
+
+### Load Time Validation
+- Required tables exist (shape validation)
+- **Required columns exist in each required table**
+- **Column types compatible** (dates, numbers, text, nulls)
+- Extra columns allowed (do not block)
+- Missing optional tables: warning only
+- Missing required tables/columns or incompatible types: block with 400
+
+### Type Compatibility
+- Dates: Access Date/Time → Python datetime
+- Numbers: Access Number → Python int/float/Decimal
+- Text: Access Text/Memo → Python str
+- Nulls: Access Null → Python None
+
+---
+
+## 5. Phase 1 Six-Table Regression Baseline
+
+The Phase 1 proof verified these exact counts as a regression check:
+
+| Source | Table | Rows | Columns | Classification |
+|--------|-------|------|---------|----------------|
+| MIS | 01Client | 950 | 25 | Required (shape) |
+| LMIS | Essential | 12 | 4 | Required (shape) |
+| LMIS | 2Description | 353 | 8 | Required (shape) |
+| LMIS | 5Receive | 178 | 13 | Required (shape) |
+| LMIS | 6Issue | 230 | 10 | Required (shape) |
+| LMIS | 7Consumption | 405 | 11 | Required (shape) |
+| **Total** | **6 tables** | **2,128** | - | **Phase 1 subset** |
+
+**Source:** ADO_PARITY_RESULT.json
+
+**Note:** Phase 1 proof used only 1 of 3 required MIS tables and all 5 required LMIS tables.
+
+**Regression Test:** WP-04A acceptance requires this exact count verification with Phase 1 reference files.
+
+---
+
+## 6. Complete Table Inventory
+
+### MIS Tables (13 total)
+
+**Required (3):** 01Client, 02IService, 05HIV  
+**Optional Service (9):** 03RService, 04HEService, PE, ICG, PSEA, 34CBS_testing, 35CBS_tester, 33Testing, DimRisk  
+**Metadata (1):** Dimtowns (alias: 25towns)
+
+### LMIS Tables (7 total)
+
+**Required (5):** Essential, 2Description, 5Receive, 6Issue, 7Consumption  
+**Metadata (2):** 11PSite, 4Location
+
+**Total:** 20 tables (13 MIS + 7 LMIS)
+
+---
+
+## 7. Implementation Notes
+
+### Alias Resolution
+1. Get actual table names from database
+2. For each canonical name, check aliases (case-insensitive, space-normalized)
+3. Map canonical name → actual database table name
+4. Query using actual table names
+5. Return data keyed by canonical names
+
+### Shape Validation
+- MIS: Requires 01Client, 02IService, 05HIV (normalized matching)
+- LMIS: Requires Essential, 2Description, 5Receive, 6Issue, 7Consumption (normalized matching)
+- Missing required: 400 validation error
+- Missing optional: warning only
+
+### Column/Type Validation
+- For each required table, validate required columns exist
+- Validate column types compatible with expected types
+- Extra columns allowed
+- Missing required columns: 400 validation error
+- Incompatible types: 400 validation error
+
+---
+
+## 8. Source Reference
+
+**Active Reference:** D:\LAN (current implementation)
+**Historical Sources:** Cross-checked against old demo, Phase 1 proof
+
+**Key Corrections from Codex Review:**
+- Added Dimtowns/25towns (MIS metadata)
+- Added 4Location (LMIS metadata)
+- Fixed alias mapping (canonical → actual before querying)
+- Clarified column/type validation requirements
+
+---
+
+**Version History:**
+- 1.0 (26 Nov 2026): Initial draft based on Phase 1 proof code
+- 1.1 (26 Nov 2026): Complete investigation from old demo source
+- 1.2 (26 Nov 2026): Corrected per Codex review - active reference reconciliation
+
+---
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
 
 ---
 
