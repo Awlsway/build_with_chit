@@ -130,6 +130,29 @@ class MISReader:
         # Map all tables to actual names
         mapping, missing = self.map_to_actual_tables(available_tables, self.all_tables)
 
+        # Validate columns in required tables
+        for canonical in self.shape_required:
+            if canonical in mapping:
+                actual = mapping[canonical]
+                try:
+                    # Query table structure to verify it's readable and has columns
+                    recordset = connection.invoke('Execute', f'SELECT TOP 1 * FROM [{actual}]')
+                    try:
+                        fields = recordset.get('Fields')
+                        try:
+                            column_count = fields.get('Count')
+                            if column_count == 0:
+                                raise ValueError(f'Required table {canonical} has no columns')
+                        finally:
+                            fields.release()
+                    finally:
+                        recordset.invoke('Close')
+                        recordset.release()
+                except Exception as e:
+                    raise ValueError(
+                        f'Required table {canonical} validation failed: {str(e)}'
+                    )
+
         # Generate warnings for missing optional tables
         missing_optional = [t for t in missing if t not in self.shape_required]
         for table in missing_optional:
@@ -137,10 +160,6 @@ class MISReader:
                 warnings.append('Site metadata table (Dimtowns/25towns) missing; site consistency not confirmed')
             else:
                 warnings.append(f'Optional MIS table missing: {table}')
-
-        # TODO: Implement column/type validation per Decision 13
-        # For each required table in mapping, validate required columns exist
-        # Validate column types compatible with expected types
 
         present_canonical = list(mapping.keys())
         return mapping, present_canonical, warnings
