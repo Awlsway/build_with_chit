@@ -24,6 +24,9 @@ from .core.audit import init_audit_db, log_audit_event, AuditAction, AuditResult
 from .repositories.accounts import Accounts
 from .repositories.access_ado import read_pair
 from .services.reach import calculate_reach
+from .api.data_sources import router as data_sources_router
+from .api.data_sources_status import router as data_sources_status_router
+from .services.data_sources import get_data_loader, get_state_manager
 from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
 
 
@@ -71,6 +74,49 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     # Sessions in memory (cleared on restart)
     sessions = {}
     app.state.sessions = sessions
+
+    # Startup: Automatic data loading (Phase 4 WP-04B)
+    @app.on_event('startup')
+    async def startup_loading():
+        """Load configured MIS/LMIS sources on startup if available.
+
+        Implements Decision 11: Worker thread with COM initialization.
+        Non-blocking - main thread remains responsive.
+        """
+        logger.info('Startup: Checking for configured data sources')
+
+        if config.source.mis_path and config.source.lmis_path:
+            logger.info(
+                f'Startup: Loading configured pair - '
+                f'MIS: {config.source.mis_path}, LMIS: {config.source.lmis_path}'
+            )
+
+            loader = get_data_loader()
+
+            def on_success(snapshot):
+                logger.info(
+                    f'Startup load complete: version {snapshot.version}, '
+                    f'{snapshot.get_total_row_count()} total rows'
+                )
+
+            def on_failure(error):
+                logger.error(f'Startup load failed: {error}', exc_info=True)
+
+            try:
+                loader.load_pair_async(
+                    mis_path=config.source.mis_path,
+                    lmis_path=config.source.lmis_path,
+                    mis_password=config.source.mis_password,
+                    lmis_password=config.source.lmis_password,
+                    on_success=on_success,
+                    on_failure=on_failure
+                )
+                logger.info('Startup: Background load started')
+            except RuntimeError as e:
+                # Another load already in progress (shouldn't happen on startup)
+                logger.warning(f'Startup: Load not started - {e}')
+        else:
+            logger.info('Startup: No data sources configured - skipping load')
 
     @app.get('/api/health')
     def health():
@@ -561,6 +607,10 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
                 'adapter': evidence.get('adapter', config.app.adapter)
             }
         }
+
+    # Include API routers (Phase 4)
+    app.include_router(data_sources_router, prefix='/api', tags=['data-sources'])
+    app.include_router(data_sources_status_router, prefix='/api', tags=['data-sources'])
 
     if service_control is not None:
         app.include_router(service_control)

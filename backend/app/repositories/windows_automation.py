@@ -66,6 +66,19 @@ auto.VariantTimeToSystemTime.restype=c.c_int
 class DECIMAL(c.Structure):
     _fields_=[('reserved',c.c_uint16),('scale',c.c_ubyte),('sign',c.c_ubyte),('high',c.c_uint32),('low',c.c_uint64)]
 
+def initialize_com():
+    """Initialize COM on the current thread for ADO operations.
+
+    Required for worker threads that use COM objects (Decision 11).
+    Uses COINIT_MULTITHREADED (0x0) for background worker threads.
+
+    Raises:
+        ComFailure: If COM initialization fails
+    """
+    hr = ole32.CoInitializeEx(None, 0x0)  # COINIT_MULTITHREADED
+    if hr < 0 and hr != -2147417850:  # Ignore RPC_E_CHANGED_MODE (already initialized)
+        raise ComFailure(hr, 'COM initialization failed')
+
 def bounds(pointer,dimension):
     low=c.c_int32();high=c.c_int32()
     if auto.SafeArrayGetLBound(pointer,dimension,c.byref(low))<0 or auto.SafeArrayGetUBound(pointer,dimension,c.byref(high))<0:

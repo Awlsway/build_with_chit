@@ -1,0 +1,2360 @@
+{
+  "scope": "Technical WP-04B HTTP/native UAT; owner acceptance separate",
+  "date": "2026-11-30",
+  "checks": [
+    {
+      "name": "Recorded Phase 1 input identities",
+      "result": "PASS"
+    },
+    {
+      "name": "No configured sources: health/login/discovery available",
+      "result": "PASS"
+    },
+    {
+      "name": "Native automatic startup pair publication",
+      "result": "PASS"
+    },
+    {
+      "name": "Admin/officer allowed; guest/anonymous denied",
+      "result": "PASS",
+      "detail": {
+        "admin": {
+          "login": 200,
+          "discovery": 200,
+          "status": 200
+        },
+        "officer": {
+          "login": 200,
+          "discovery": 200,
+          "status": 200
+        },
+        "guest": {
+          "login": 200,
+          "discovery": 403,
+          "status": 403
+        },
+        "anonymous": {
+          "discovery": 401,
+          "status": 401
+        }
+      }
+    },
+    {
+      "name": "Discovery response contract",
+      "result": "PASS"
+    },
+    {
+      "name": "Published six-table Phase 1 counts",
+      "result": "PASS",
+      "detail": {
+        "01Client": 950,
+        "Essential": 12,
+        "2Description": 353,
+        "5Receive": 178,
+        "6Issue": 230,
+        "7Consumption": 405
+      }
+    },
+    {
+      "name": "Reach annual/semesters",
+      "result": "PASS",
+      "detail": {
+        "annual": {
+          "status": 200,
+          "value": 885
+        },
+        "jan-jun": {
+          "status": 200,
+          "value": 719
+        },
+        "jul-dec": {
+          "status": 200,
+          "value": 166
+        }
+      }
+    },
+    {
+      "name": "Snapshot-backed calculation consumer",
+      "result": "PENDING",
+      "detail": "GET /api/data rereads files; deferred snapshot-consumer handoff to WP-04E."
+    },
+    {
+      "name": "Status API reports successful pair",
+      "result": "PASS",
+      "detail": {
+        "loading": false,
+        "lastLoad": {
+          "state": "succeeded",
+          "error": null
+        },
+        "snapshot": {
+          "version": 1,
+          "mis": {
+            "loaded": true,
+            "fileName": "MY6.accdb"
+          },
+          "lmis": {
+            "loaded": true,
+            "fileName": "LMY6.accdb"
+          }
+        }
+      }
+    },
+    {
+      "name": "Status API identifies accepted filenames",
+      "result": "PASS",
+      "detail": {
+        "version": 1,
+        "mis": {
+          "loaded": true,
+          "fileName": "MY6.accdb"
+        },
+        "lmis": {
+          "loaded": true,
+          "fileName": "LMY6.accdb"
+        }
+      }
+    },
+    {
+      "name": "Updated frontend build contains status API integration",
+      "result": "PASS"
+    },
+    {
+      "name": "Browser verification of status UI",
+      "result": "PENDING",
+      "detail": "Blocked by automatic approval review: external browser telemetry to an unapproved destination; browser was not retried. Owner visual verification remains pending."
+    },
+    {
+      "name": "valid-cold native overlap and successful responses",
+      "result": "PASS",
+      "detail": {
+        "overlappingRequests": 15,
+        "endpoints": [
+          "discovery",
+          "health",
+          "login",
+          "status"
+        ],
+        "maxMs": 301.68,
+        "loadMs": 1680.63
+      }
+    },
+    {
+      "name": "valid-cold proposed latency criterion",
+      "result": "PASS"
+    },
+    {
+      "name": "valid-warm native overlap and successful responses",
+      "result": "PASS",
+      "detail": {
+        "overlappingRequests": 15,
+        "endpoints": [
+          "discovery",
+          "health",
+          "login",
+          "status"
+        ],
+        "maxMs": 416.87,
+        "loadMs": 2152.299
+      }
+    },
+    {
+      "name": "valid-warm proposed latency criterion",
+      "result": "PASS"
+    },
+    {
+      "name": "Responsiveness criterion owner acceptance",
+      "result": "PENDING",
+      "detail": {
+        "status": "Proposed technical criterion; owner acceptance pending",
+        "healthAndDiscoveryMs": 1000,
+        "loginMs": 2107.05,
+        "definedBeforeNativeRuns": true
+      }
+    },
+    {
+      "name": "Discovery rejects invalid nonempty Access file",
+      "result": "PASS",
+      "detail": {
+        "listedAsValid": false
+      }
+    },
+    {
+      "name": "Discovery rejects forged Access header",
+      "result": "PASS",
+      "detail": {
+        "listedAsValid": false
+      }
+    },
+    {
+      "name": "Discovery rejects database in wrong source folder",
+      "result": "PASS",
+      "detail": {
+        "listedAsMIS": false
+      }
+    },
+    {
+      "name": "Discovery rejects empty Access file",
+      "result": "PASS"
+    },
+    {
+      "name": "Discovery prevents outside-root link",
+      "result": "PASS",
+      "detail": {
+        "linkCreated": true,
+        "listedAsValid": false
+      }
+    },
+    {
+      "name": "partial-config safe startup failure/skip",
+      "result": "PASS",
+      "detail": {
+        "version": 0,
+        "workerErrorType": null,
+        "folderFlags": {
+          "misFolderExists": true,
+          "lmisFolderExists": false
+        }
+      }
+    },
+    {
+      "name": "missing-file safe startup failure/skip",
+      "result": "PASS",
+      "detail": {
+        "version": 0,
+        "workerErrorType": "FileNotFoundError",
+        "folderFlags": {
+          "misFolderExists": true,
+          "lmisFolderExists": true
+        }
+      }
+    },
+    {
+      "name": "missing-folder safe startup failure/skip",
+      "result": "PASS",
+      "detail": {
+        "version": 0,
+        "workerErrorType": "FileNotFoundError",
+        "folderFlags": {
+          "misFolderExists": false,
+          "lmisFolderExists": true
+        }
+      }
+    },
+    {
+      "name": "wrong-password safe startup failure/skip",
+      "result": "PASS",
+      "detail": {
+        "version": 0,
+        "workerErrorType": "ComFailure",
+        "folderFlags": {
+          "misFolderExists": true,
+          "lmisFolderExists": true
+        }
+      }
+    },
+    {
+      "name": "Corrupt private source leaves app/login available",
+      "result": "PASS"
+    },
+    {
+      "name": "Failure status is sanitized and records no published snapshot",
+      "result": "PASS",
+      "detail": {
+        "loading": false,
+        "lastLoad": {
+          "state": "failed",
+          "error": "COM operation failed (0x80004005)"
+        },
+        "snapshot": null
+      }
+    },
+    {
+      "name": "Restored valid configuration recovers pair",
+      "result": "PASS"
+    },
+    {
+      "name": "Original sources unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "Protected copies unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "Existing port-8000 server preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "Only owned test processes stopped",
+      "result": "PASS"
+    },
+    {
+      "name": "Complete MIS classification signature required",
+      "result": "FAIL",
+      "detail": {
+        "method": "Controlled schema-table enumeration; actual classification function, mocked COM/connection only",
+        "tablesProvided": [
+          "01Client"
+        ],
+        "actualKind": "mis",
+        "actualError": null,
+        "expectedKind": "unknown",
+        "expectedError": "Missing required signature tables"
+      }
+    },
+    {
+      "name": "Complete LMIS classification signature required",
+      "result": "FAIL",
+      "detail": {
+        "method": "Controlled schema-table enumeration; actual classification function, mocked COM/connection only",
+        "tablesProvided": [
+          "Essential"
+        ],
+        "actualKind": "lmis",
+        "actualError": null,
+        "expectedKind": "unknown",
+        "expectedError": "Missing required signature tables"
+      }
+    },
+    {
+      "name": "Complete MIS signature positive control",
+      "result": "PASS",
+      "detail": "Controlled table enumeration passed actual classifier; native reference-file positive controls also passed in the HTTP run."
+    },
+    {
+      "name": "Complete LMIS signature positive control",
+      "result": "PASS",
+      "detail": "Controlled table enumeration passed actual classifier; native reference-file positive controls also passed in the HTTP run."
+    }
+  ],
+  "runs": [
+    {
+      "name": "idle-baseline",
+      "pid": 21896,
+      "stopped": true,
+      "shutdown": "graceful"
+    },
+    {
+      "name": "valid-cold",
+      "pid": 18172,
+      "stopped": true,
+      "shutdown": "graceful"
+    },
+    {
+      "name": "valid-warm",
+      "pid": 22976,
+      "stopped": true,
+      "shutdown": "graceful"
+    },
+    {
+      "name": "discovery-fixtures",
+      "pid": 22228,
+      "stopped": true,
+      "shutdown": "graceful"
+    },
+    {
+      "name": "partial-config",
+      "pid": 19804,
+      "stopped": true,
+      "shutdown": "graceful"
+    },
+    {
+      "name": "missing-file",
+      "pid": 26960,
+      "stopped": true,
+      "shutdown": "graceful"
+    },
+    {
+      "name": "missing-folder",
+      "pid": 3628,
+      "stopped": true,
+      "shutdown": "graceful"
+    },
+    {
+      "name": "wrong-password",
+      "pid": 25848,
+      "stopped": true,
+      "shutdown": "graceful"
+    },
+    {
+      "name": "corrupt-source",
+      "pid": 24528,
+      "stopped": true,
+      "shutdown": "graceful"
+    },
+    {
+      "name": "recovery-valid",
+      "pid": 8664,
+      "stopped": true,
+      "shutdown": "graceful"
+    }
+  ],
+  "runId": "99720b3b28144856b92e2f8e05ad338c",
+  "privateHarness": ".private\\wp04b-uat\\api_only_retest_03.py",
+  "harnessSha256": "ff1e7da93db57d592d679580e4df717496e13ad4cf5e5d5f3ac1ad90f359c80a",
+  "candidate": "1a634d1d23609e19b0e3f0ddf9ad61eaa63ff77c",
+  "workingChanges": [
+    " M PROGRESS.md",
+    " M config.toml",
+    "?? docs/WP_04B_UAT_INSTRUCTIONS.md",
+    "?? docs/WP_04B_UAT_RESULTS.json",
+    "?? docs/WP_04B_UAT_RESULTS.md",
+    "?? docs/WP_04B_UAT_RETEST_02.json",
+    "?? frontend/package-lock.json",
+    "?? start-uat.ps1"
+  ],
+  "changedFileHashes": {
+    "backend\\app\\api\\data_sources.py": "44d5dc09309fc57e594654214865a8fdc5746c5e02850bc44c4e96eb830e64c0",
+    "backend\\app\\api\\data_sources_status.py": "8eaa9c489e42847f5f4de338200c7448984b18643094b20f082131dd8b7b9eae",
+    "backend\\app\\services\\data_sources\\loader.py": "84506a867f20c28e764878ea37a49dfba6fe7f1feed09d2834ae570bd9f08527",
+    "frontend\\src\\main.tsx": "ff4aeffcfc408ea6cf39bc581ceff6216e7ffa15013bdff3a9a219bc71190281",
+    "backend\\app\\repositories\\windows_automation.py": "3342442267752e1a5ef62a1a169e4d75f714c2b5bebe476e23370dc0f5ae6416",
+    "config.toml": "280b70d04f5bf3a55347522f7d2a968848a0563488c0c1af2b8e9000607ddede",
+    "docs\\WP_04B_UAT_INSTRUCTIONS.md": "b9566f8c3ca0a3c583c3c4bbb8ef804a1d7039a01932a88c40c5a3701e12c305"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "logicalCpuCount": 12
+  },
+  "port8000Before": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "scope": "phase-2-foundations",
+      "reportingYear": 2026
+    }
+  },
+  "inputHashes": {
+    "mis": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+    "lmis": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36"
+  },
+  "scenarios": {
+    "idle-baseline": {
+      "name": "idle-baseline",
+      "health": 200,
+      "discovery": {
+        "folders": {
+          "mis": null,
+          "lmis": null
+        },
+        "exists": false,
+        "misFolderExists": false,
+        "lmisFolderExists": false,
+        "mis": [],
+        "lmis": [],
+        "invalid": []
+      },
+      "snapshot": {
+        "memoryRssBytes": 58306560,
+        "version": 0,
+        "pair": false,
+        "empty": true,
+        "loading": false,
+        "timeline": {},
+        "counts": {
+          "mis": {},
+          "lmis": {}
+        },
+        "identities": {
+          "mis": null,
+          "lmis": null
+        },
+        "routes": [
+          "/openapi.json",
+          "/api/health",
+          "/api/login",
+          "/api/me",
+          "/api/logout",
+          "/api/admin/sessions",
+          "/api/admin/sessions/{token}/revoke",
+          "/api/users",
+          "/api/users",
+          "/api/users/{username}/deactivate",
+          "/api/users/{username}/activate",
+          "/api/users/me/password",
+          "/api/users/{username}/password",
+          "/api/admin/audit",
+          "/api/admin/audit/export",
+          "/api/data",
+          "/api/data-sources",
+          "/api/data-sources/status",
+          ""
+        ],
+        "productStatus": {
+          "loading": false,
+          "lastLoad": {
+            "state": "idle",
+            "error": null
+          },
+          "snapshot": null
+        }
+      },
+      "measurements": [
+        {
+          "endpoint": "health",
+          "start": 274323.2286479,
+          "end": 274323.2310183,
+          "status": 200,
+          "ms": 2.37,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "login",
+          "start": 274323.2310305,
+          "end": 274323.4417351,
+          "status": 200,
+          "ms": 210.705,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274323.4417412,
+          "end": 274323.4461601,
+          "status": 200,
+          "ms": 4.419,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "status",
+          "start": 274323.446165,
+          "end": 274323.4491458,
+          "status": 200,
+          "ms": 2.981,
+          "overlapNativeLoad": false
+        }
+      ],
+      "nativeLoadMs": null,
+      "statusHistory": [
+        {
+          "loading": false,
+          "lastLoad": {
+            "state": "idle",
+            "error": null
+          },
+          "snapshot": null
+        }
+      ],
+      "halfPairObserved": false,
+      "port": 51533
+    },
+    "valid-cold": {
+      "name": "valid-cold",
+      "health": 200,
+      "discovery": {
+        "folders": {
+          "mis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\MIS",
+          "lmis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\LMIS"
+        },
+        "exists": true,
+        "misFolderExists": true,
+        "lmisFolderExists": true,
+        "mis": [
+          {
+            "fileName": "MY6.accdb",
+            "kind": "mis",
+            "size": 6164480,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "lmis": [
+          {
+            "fileName": "LMY6.accdb",
+            "kind": "lmis",
+            "size": 6266880,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "invalid": []
+      },
+      "snapshot": {
+        "memoryRssBytes": 143028224,
+        "version": 1,
+        "pair": true,
+        "empty": false,
+        "loading": false,
+        "timeline": {
+          "start": 274325.2487658,
+          "end": 274326.9293953
+        },
+        "counts": {
+          "mis": {
+            "01Client": 950,
+            "02IService": 3566,
+            "05HIV": 820,
+            "03RService": 86,
+            "04HEService": 54,
+            "PE": 140,
+            "ICG": 105,
+            "PSEA": 52,
+            "34CBS_testing": 0,
+            "35CBS_tester": 0,
+            "33Testing": 17,
+            "DimRisk": 7,
+            "Dimtowns": 47,
+            "25towns": 1
+          },
+          "lmis": {
+            "Essential": 12,
+            "2Description": 353,
+            "5Receive": 178,
+            "6Issue": 230,
+            "7Consumption": 405,
+            "11PSite": 1,
+            "4Location": 55
+          }
+        },
+        "identities": {
+          "mis": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+          "lmis": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36"
+        },
+        "routes": [
+          "/openapi.json",
+          "/api/health",
+          "/api/login",
+          "/api/me",
+          "/api/logout",
+          "/api/admin/sessions",
+          "/api/admin/sessions/{token}/revoke",
+          "/api/users",
+          "/api/users",
+          "/api/users/{username}/deactivate",
+          "/api/users/{username}/activate",
+          "/api/users/me/password",
+          "/api/users/{username}/password",
+          "/api/admin/audit",
+          "/api/admin/audit/export",
+          "/api/data",
+          "/api/data-sources",
+          "/api/data-sources/status",
+          ""
+        ],
+        "productStatus": {
+          "loading": false,
+          "lastLoad": {
+            "state": "succeeded",
+            "error": null
+          },
+          "snapshot": {
+            "version": 1,
+            "mis": {
+              "loaded": true,
+              "fileName": "MY6.accdb"
+            },
+            "lmis": {
+              "loaded": true,
+              "fileName": "LMY6.accdb"
+            }
+          }
+        }
+      },
+      "measurements": [
+        {
+          "endpoint": "health",
+          "start": 274325.3968433,
+          "end": 274325.3978739,
+          "status": 200,
+          "ms": 1.031,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "login",
+          "start": 274325.3978801,
+          "end": 274325.6842075,
+          "status": 200,
+          "ms": 286.327,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274325.6842155,
+          "end": 274325.9673665,
+          "status": 200,
+          "ms": 283.151,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274325.9673733,
+          "end": 274325.9761684,
+          "status": 200,
+          "ms": 8.795,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274326.0059871,
+          "end": 274326.0085951,
+          "status": 200,
+          "ms": 2.608,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274326.0086008,
+          "end": 274326.3102805,
+          "status": 200,
+          "ms": 301.68,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274326.3102881,
+          "end": 274326.3153228,
+          "status": 200,
+          "ms": 5.035,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274326.3428096,
+          "end": 274326.344203,
+          "status": 200,
+          "ms": 1.393,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274326.3442094,
+          "end": 274326.5655702,
+          "status": 200,
+          "ms": 221.361,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274326.5655776,
+          "end": 274326.5684231,
+          "status": 200,
+          "ms": 2.846,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274326.5951084,
+          "end": 274326.5964825,
+          "status": 200,
+          "ms": 1.374,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274326.5964882,
+          "end": 274326.891634,
+          "status": 200,
+          "ms": 295.146,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274326.89164,
+          "end": 274326.8945494,
+          "status": 200,
+          "ms": 2.909,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274326.9213611,
+          "end": 274326.9230222,
+          "status": 200,
+          "ms": 1.661,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274326.9230273,
+          "end": 274327.0931215,
+          "status": 200,
+          "ms": 170.094,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274327.0931269,
+          "end": 274327.0953061,
+          "status": 200,
+          "ms": 2.179,
+          "overlapNativeLoad": false
+        }
+      ],
+      "nativeLoadMs": 1680.63,
+      "statusHistory": [
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": false,
+          "lastLoad": {
+            "state": "succeeded",
+            "error": null
+          },
+          "snapshot": {
+            "version": 1,
+            "mis": {
+              "loaded": true,
+              "fileName": "MY6.accdb"
+            },
+            "lmis": {
+              "loaded": true,
+              "fileName": "LMY6.accdb"
+            }
+          }
+        }
+      ],
+      "halfPairObserved": false,
+      "port": 51537,
+      "access": {
+        "admin": {
+          "login": 200,
+          "discovery": 200,
+          "status": 200
+        },
+        "officer": {
+          "login": 200,
+          "discovery": 200,
+          "status": 200
+        },
+        "guest": {
+          "login": 200,
+          "discovery": 403,
+          "status": 403
+        },
+        "anonymous": {
+          "discovery": 401,
+          "status": 401
+        }
+      },
+      "reach": {
+        "annual": {
+          "status": 200,
+          "value": 885
+        },
+        "jan-jun": {
+          "status": 200,
+          "value": 719
+        },
+        "jul-dec": {
+          "status": 200,
+          "value": 166
+        }
+      },
+      "frontPageStatus": 200
+    },
+    "valid-warm": {
+      "name": "valid-warm",
+      "health": 200,
+      "discovery": {
+        "folders": {
+          "mis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\MIS",
+          "lmis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\LMIS"
+        },
+        "exists": true,
+        "misFolderExists": true,
+        "lmisFolderExists": true,
+        "mis": [
+          {
+            "fileName": "MY6.accdb",
+            "kind": "mis",
+            "size": 6164480,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "lmis": [
+          {
+            "fileName": "LMY6.accdb",
+            "kind": "lmis",
+            "size": 6266880,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "invalid": []
+      },
+      "snapshot": {
+        "memoryRssBytes": 142688256,
+        "version": 1,
+        "pair": true,
+        "empty": false,
+        "loading": false,
+        "timeline": {
+          "start": 274333.0436324,
+          "end": 274335.1959313
+        },
+        "counts": {
+          "mis": {
+            "01Client": 950,
+            "02IService": 3566,
+            "05HIV": 820,
+            "03RService": 86,
+            "04HEService": 54,
+            "PE": 140,
+            "ICG": 105,
+            "PSEA": 52,
+            "34CBS_testing": 0,
+            "35CBS_tester": 0,
+            "33Testing": 17,
+            "DimRisk": 7,
+            "Dimtowns": 47,
+            "25towns": 1
+          },
+          "lmis": {
+            "Essential": 12,
+            "2Description": 353,
+            "5Receive": 178,
+            "6Issue": 230,
+            "7Consumption": 405,
+            "11PSite": 1,
+            "4Location": 55
+          }
+        },
+        "identities": {
+          "mis": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+          "lmis": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36"
+        },
+        "routes": [
+          "/openapi.json",
+          "/api/health",
+          "/api/login",
+          "/api/me",
+          "/api/logout",
+          "/api/admin/sessions",
+          "/api/admin/sessions/{token}/revoke",
+          "/api/users",
+          "/api/users",
+          "/api/users/{username}/deactivate",
+          "/api/users/{username}/activate",
+          "/api/users/me/password",
+          "/api/users/{username}/password",
+          "/api/admin/audit",
+          "/api/admin/audit/export",
+          "/api/data",
+          "/api/data-sources",
+          "/api/data-sources/status",
+          ""
+        ],
+        "productStatus": {
+          "loading": false,
+          "lastLoad": {
+            "state": "succeeded",
+            "error": null
+          },
+          "snapshot": {
+            "version": 1,
+            "mis": {
+              "loaded": true,
+              "fileName": "MY6.accdb"
+            },
+            "lmis": {
+              "loaded": true,
+              "fileName": "LMY6.accdb"
+            }
+          }
+        }
+      },
+      "measurements": [
+        {
+          "endpoint": "health",
+          "start": 274333.219702,
+          "end": 274333.2209996,
+          "status": 200,
+          "ms": 1.298,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "login",
+          "start": 274333.2210062,
+          "end": 274333.5633599,
+          "status": 200,
+          "ms": 342.354,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274333.5633684,
+          "end": 274333.8418342,
+          "status": 200,
+          "ms": 278.466,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274333.841841,
+          "end": 274333.8478268,
+          "status": 200,
+          "ms": 5.986,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274333.8766434,
+          "end": 274333.8787972,
+          "status": 200,
+          "ms": 2.154,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274333.8788036,
+          "end": 274334.295674,
+          "status": 200,
+          "ms": 416.87,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274334.2956818,
+          "end": 274334.3001231,
+          "status": 200,
+          "ms": 4.441,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274334.3277001,
+          "end": 274334.3298374,
+          "status": 200,
+          "ms": 2.137,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274334.3298443,
+          "end": 274334.7421749,
+          "status": 200,
+          "ms": 412.331,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274334.7421818,
+          "end": 274334.7475265,
+          "status": 200,
+          "ms": 5.345,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274334.7751218,
+          "end": 274334.7773897,
+          "status": 200,
+          "ms": 2.268,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274334.7773967,
+          "end": 274335.1478696,
+          "status": 200,
+          "ms": 370.473,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274335.1478759,
+          "end": 274335.1517266,
+          "status": 200,
+          "ms": 3.851,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274335.1786207,
+          "end": 274335.1807881,
+          "status": 200,
+          "ms": 2.167,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274335.180794,
+          "end": 274335.3648108,
+          "status": 200,
+          "ms": 184.017,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274335.3648164,
+          "end": 274335.367022,
+          "status": 200,
+          "ms": 2.206,
+          "overlapNativeLoad": false
+        }
+      ],
+      "nativeLoadMs": 2152.299,
+      "statusHistory": [
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": false,
+          "lastLoad": {
+            "state": "succeeded",
+            "error": null
+          },
+          "snapshot": {
+            "version": 1,
+            "mis": {
+              "loaded": true,
+              "fileName": "MY6.accdb"
+            },
+            "lmis": {
+              "loaded": true,
+              "fileName": "LMY6.accdb"
+            }
+          }
+        }
+      ],
+      "halfPairObserved": false,
+      "port": 51561
+    },
+    "discovery-fixtures": {
+      "name": "discovery-fixtures",
+      "health": 200,
+      "discovery": {
+        "folders": {
+          "mis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\MIS",
+          "lmis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\LMIS"
+        },
+        "exists": true,
+        "misFolderExists": true,
+        "lmisFolderExists": true,
+        "mis": [
+          {
+            "fileName": "MY6.accdb",
+            "kind": "mis",
+            "size": 6164480,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "lmis": [
+          {
+            "fileName": "LMY6.accdb",
+            "kind": "lmis",
+            "size": 6266880,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "invalid": [
+          {
+            "fileName": "empty.accdb",
+            "reason": "File is empty (0 bytes)"
+          },
+          {
+            "fileName": "fake-header.accdb",
+            "reason": "Cannot open database for classification: COM operation failed (0x80004005)"
+          },
+          {
+            "fileName": "invalid.accdb",
+            "reason": "File does not have Access database signature"
+          },
+          {
+            "fileName": "LMY6.accdb",
+            "reason": "Database is LMIS but found in MIS folder"
+          },
+          {
+            "fileName": "outside.accdb",
+            "reason": "File target is outside configured folder"
+          }
+        ]
+      },
+      "snapshot": {
+        "memoryRssBytes": 142655488,
+        "version": 1,
+        "pair": true,
+        "empty": false,
+        "loading": false,
+        "timeline": {
+          "start": 274337.1895136,
+          "end": 274338.9104166
+        },
+        "counts": {
+          "mis": {
+            "01Client": 950,
+            "02IService": 3566,
+            "05HIV": 820,
+            "03RService": 86,
+            "04HEService": 54,
+            "PE": 140,
+            "ICG": 105,
+            "PSEA": 52,
+            "34CBS_testing": 0,
+            "35CBS_tester": 0,
+            "33Testing": 17,
+            "DimRisk": 7,
+            "Dimtowns": 47,
+            "25towns": 1
+          },
+          "lmis": {
+            "Essential": 12,
+            "2Description": 353,
+            "5Receive": 178,
+            "6Issue": 230,
+            "7Consumption": 405,
+            "11PSite": 1,
+            "4Location": 55
+          }
+        },
+        "identities": {
+          "mis": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+          "lmis": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36"
+        },
+        "routes": [
+          "/openapi.json",
+          "/api/health",
+          "/api/login",
+          "/api/me",
+          "/api/logout",
+          "/api/admin/sessions",
+          "/api/admin/sessions/{token}/revoke",
+          "/api/users",
+          "/api/users",
+          "/api/users/{username}/deactivate",
+          "/api/users/{username}/activate",
+          "/api/users/me/password",
+          "/api/users/{username}/password",
+          "/api/admin/audit",
+          "/api/admin/audit/export",
+          "/api/data",
+          "/api/data-sources",
+          "/api/data-sources/status",
+          ""
+        ],
+        "productStatus": {
+          "loading": false,
+          "lastLoad": {
+            "state": "succeeded",
+            "error": null
+          },
+          "snapshot": {
+            "version": 1,
+            "mis": {
+              "loaded": true,
+              "fileName": "MY6.accdb"
+            },
+            "lmis": {
+              "loaded": true,
+              "fileName": "LMY6.accdb"
+            }
+          }
+        }
+      },
+      "measurements": [
+        {
+          "endpoint": "health",
+          "start": 274337.3601924,
+          "end": 274337.3613924,
+          "status": 200,
+          "ms": 1.2,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "login",
+          "start": 274337.3613981,
+          "end": 274337.6559096,
+          "status": 200,
+          "ms": 294.512,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274337.6559177,
+          "end": 274338.2329155,
+          "status": 200,
+          "ms": 576.998,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274338.2329222,
+          "end": 274338.2380794,
+          "status": 200,
+          "ms": 5.157,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274338.2655762,
+          "end": 274338.2673044,
+          "status": 200,
+          "ms": 1.728,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274338.2673103,
+          "end": 274338.7316834,
+          "status": 200,
+          "ms": 464.373,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274338.7316902,
+          "end": 274338.7357039,
+          "status": 200,
+          "ms": 4.014,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274338.7625013,
+          "end": 274338.7639524,
+          "status": 200,
+          "ms": 1.451,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274338.763958,
+          "end": 274339.070316,
+          "status": 200,
+          "ms": 306.358,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274339.0703222,
+          "end": 274339.0725044,
+          "status": 200,
+          "ms": 2.182,
+          "overlapNativeLoad": false
+        }
+      ],
+      "nativeLoadMs": 1720.903,
+      "statusHistory": [
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": false,
+          "lastLoad": {
+            "state": "succeeded",
+            "error": null
+          },
+          "snapshot": {
+            "version": 1,
+            "mis": {
+              "loaded": true,
+              "fileName": "MY6.accdb"
+            },
+            "lmis": {
+              "loaded": true,
+              "fileName": "LMY6.accdb"
+            }
+          }
+        }
+      ],
+      "halfPairObserved": false,
+      "port": 51571
+    },
+    "partial-config": {
+      "name": "partial-config",
+      "health": 200,
+      "discovery": {
+        "folders": {
+          "mis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\MIS",
+          "lmis": null
+        },
+        "exists": true,
+        "misFolderExists": true,
+        "lmisFolderExists": false,
+        "mis": [
+          {
+            "fileName": "MY6.accdb",
+            "kind": "mis",
+            "size": 6164480,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "lmis": [],
+        "invalid": []
+      },
+      "snapshot": {
+        "memoryRssBytes": 126230528,
+        "version": 0,
+        "pair": false,
+        "empty": true,
+        "loading": false,
+        "timeline": {},
+        "counts": {
+          "mis": {},
+          "lmis": {}
+        },
+        "identities": {
+          "mis": null,
+          "lmis": null
+        },
+        "routes": [
+          "/openapi.json",
+          "/api/health",
+          "/api/login",
+          "/api/me",
+          "/api/logout",
+          "/api/admin/sessions",
+          "/api/admin/sessions/{token}/revoke",
+          "/api/users",
+          "/api/users",
+          "/api/users/{username}/deactivate",
+          "/api/users/{username}/activate",
+          "/api/users/me/password",
+          "/api/users/{username}/password",
+          "/api/admin/audit",
+          "/api/admin/audit/export",
+          "/api/data",
+          "/api/data-sources",
+          "/api/data-sources/status",
+          ""
+        ],
+        "productStatus": {
+          "loading": false,
+          "lastLoad": {
+            "state": "idle",
+            "error": null
+          },
+          "snapshot": null
+        }
+      },
+      "measurements": [
+        {
+          "endpoint": "health",
+          "start": 274341.0687605,
+          "end": 274341.0709089,
+          "status": 200,
+          "ms": 2.148,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "login",
+          "start": 274341.0709185,
+          "end": 274341.300316,
+          "status": 200,
+          "ms": 229.397,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274341.3003217,
+          "end": 274341.5899208,
+          "status": 200,
+          "ms": 289.599,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "status",
+          "start": 274341.5899266,
+          "end": 274341.5940852,
+          "status": 200,
+          "ms": 4.159,
+          "overlapNativeLoad": false
+        }
+      ],
+      "nativeLoadMs": null,
+      "statusHistory": [
+        {
+          "loading": false,
+          "lastLoad": {
+            "state": "idle",
+            "error": null
+          },
+          "snapshot": null
+        }
+      ],
+      "halfPairObserved": false,
+      "port": 51579
+    },
+    "missing-file": {
+      "name": "missing-file",
+      "health": 200,
+      "discovery": {
+        "folders": {
+          "mis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\MIS",
+          "lmis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\LMIS"
+        },
+        "exists": true,
+        "misFolderExists": true,
+        "lmisFolderExists": true,
+        "mis": [
+          {
+            "fileName": "MY6.accdb",
+            "kind": "mis",
+            "size": 6164480,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "lmis": [
+          {
+            "fileName": "LMY6.accdb",
+            "kind": "lmis",
+            "size": 6266880,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "invalid": []
+      },
+      "snapshot": {
+        "memoryRssBytes": 128393216,
+        "version": 0,
+        "pair": false,
+        "empty": true,
+        "loading": false,
+        "timeline": {
+          "start": 274343.5838198,
+          "errorType": "FileNotFoundError",
+          "end": 274343.583969
+        },
+        "counts": {
+          "mis": {},
+          "lmis": {}
+        },
+        "identities": {
+          "mis": null,
+          "lmis": null
+        },
+        "routes": [
+          "/openapi.json",
+          "/api/health",
+          "/api/login",
+          "/api/me",
+          "/api/logout",
+          "/api/admin/sessions",
+          "/api/admin/sessions/{token}/revoke",
+          "/api/users",
+          "/api/users",
+          "/api/users/{username}/deactivate",
+          "/api/users/{username}/activate",
+          "/api/users/me/password",
+          "/api/users/{username}/password",
+          "/api/admin/audit",
+          "/api/admin/audit/export",
+          "/api/data",
+          "/api/data-sources",
+          "/api/data-sources/status",
+          ""
+        ],
+        "productStatus": {
+          "loading": false,
+          "lastLoad": {
+            "state": "failed",
+            "error": "[WinError 2] The system cannot find the file specified: 'missing.accdb'"
+          },
+          "snapshot": null
+        }
+      },
+      "measurements": [
+        {
+          "endpoint": "health",
+          "start": 274343.6691417,
+          "end": 274343.6712263,
+          "status": 200,
+          "ms": 2.085,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "login",
+          "start": 274343.6712359,
+          "end": 274343.889066,
+          "status": 200,
+          "ms": 217.83,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274343.8890719,
+          "end": 274344.2995559,
+          "status": 200,
+          "ms": 410.484,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "status",
+          "start": 274344.2995618,
+          "end": 274344.3033538,
+          "status": 200,
+          "ms": 3.792,
+          "overlapNativeLoad": false
+        }
+      ],
+      "nativeLoadMs": 0.149,
+      "statusHistory": [
+        {
+          "loading": false,
+          "lastLoad": {
+            "state": "failed",
+            "error": "[WinError 2] The system cannot find the file specified: 'missing.accdb'"
+          },
+          "snapshot": null
+        }
+      ],
+      "halfPairObserved": false,
+      "port": 51587
+    },
+    "missing-folder": {
+      "name": "missing-folder",
+      "health": 200,
+      "discovery": {
+        "folders": {
+          "mis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\absent",
+          "lmis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\LMIS"
+        },
+        "exists": true,
+        "misFolderExists": false,
+        "lmisFolderExists": true,
+        "mis": [],
+        "lmis": [
+          {
+            "fileName": "LMY6.accdb",
+            "kind": "lmis",
+            "size": 6266880,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "invalid": []
+      },
+      "snapshot": {
+        "memoryRssBytes": 127623168,
+        "version": 0,
+        "pair": false,
+        "empty": true,
+        "loading": false,
+        "timeline": {
+          "start": 274346.2474608,
+          "errorType": "FileNotFoundError",
+          "end": 274346.247551
+        },
+        "counts": {
+          "mis": {},
+          "lmis": {}
+        },
+        "identities": {
+          "mis": null,
+          "lmis": null
+        },
+        "routes": [
+          "/openapi.json",
+          "/api/health",
+          "/api/login",
+          "/api/me",
+          "/api/logout",
+          "/api/admin/sessions",
+          "/api/admin/sessions/{token}/revoke",
+          "/api/users",
+          "/api/users",
+          "/api/users/{username}/deactivate",
+          "/api/users/{username}/activate",
+          "/api/users/me/password",
+          "/api/users/{username}/password",
+          "/api/admin/audit",
+          "/api/admin/audit/export",
+          "/api/data",
+          "/api/data-sources",
+          "/api/data-sources/status",
+          ""
+        ],
+        "productStatus": {
+          "loading": false,
+          "lastLoad": {
+            "state": "failed",
+            "error": "[WinError 3] The system cannot find the path specified: 'missing.accdb'"
+          },
+          "snapshot": null
+        }
+      },
+      "measurements": [
+        {
+          "endpoint": "health",
+          "start": 274346.3861204,
+          "end": 274346.3881997,
+          "status": 200,
+          "ms": 2.079,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "login",
+          "start": 274346.3882091,
+          "end": 274346.6072258,
+          "status": 200,
+          "ms": 219.017,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274346.6072317,
+          "end": 274346.9685875,
+          "status": 200,
+          "ms": 361.356,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "status",
+          "start": 274346.9685938,
+          "end": 274346.9723521,
+          "status": 200,
+          "ms": 3.758,
+          "overlapNativeLoad": false
+        }
+      ],
+      "nativeLoadMs": 0.09,
+      "statusHistory": [
+        {
+          "loading": false,
+          "lastLoad": {
+            "state": "failed",
+            "error": "[WinError 3] The system cannot find the path specified: 'missing.accdb'"
+          },
+          "snapshot": null
+        }
+      ],
+      "halfPairObserved": false,
+      "port": 62940
+    },
+    "wrong-password": {
+      "name": "wrong-password",
+      "health": 200,
+      "discovery": {
+        "folders": {
+          "mis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\MIS",
+          "lmis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\LMIS"
+        },
+        "exists": true,
+        "misFolderExists": true,
+        "lmisFolderExists": true,
+        "mis": [],
+        "lmis": [
+          {
+            "fileName": "LMY6.accdb",
+            "kind": "lmis",
+            "size": 6266880,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "invalid": [
+          {
+            "fileName": "MY6.accdb",
+            "reason": "Cannot open database for classification: COM operation failed (0x80040e21)"
+          }
+        ]
+      },
+      "snapshot": {
+        "memoryRssBytes": 128167936,
+        "version": 0,
+        "pair": false,
+        "empty": true,
+        "loading": false,
+        "timeline": {
+          "start": 274348.8999221,
+          "errorType": "ComFailure",
+          "end": 274349.2079184
+        },
+        "counts": {
+          "mis": {},
+          "lmis": {}
+        },
+        "identities": {
+          "mis": null,
+          "lmis": null
+        },
+        "routes": [
+          "/openapi.json",
+          "/api/health",
+          "/api/login",
+          "/api/me",
+          "/api/logout",
+          "/api/admin/sessions",
+          "/api/admin/sessions/{token}/revoke",
+          "/api/users",
+          "/api/users",
+          "/api/users/{username}/deactivate",
+          "/api/users/{username}/activate",
+          "/api/users/me/password",
+          "/api/users/{username}/password",
+          "/api/admin/audit",
+          "/api/admin/audit/export",
+          "/api/data",
+          "/api/data-sources",
+          "/api/data-sources/status",
+          ""
+        ],
+        "productStatus": {
+          "loading": false,
+          "lastLoad": {
+            "state": "failed",
+            "error": "COM operation failed (0x80040e21)"
+          },
+          "snapshot": null
+        }
+      },
+      "measurements": [
+        {
+          "endpoint": "health",
+          "start": 274349.059564,
+          "end": 274349.0607824,
+          "status": 200,
+          "ms": 1.218,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "login",
+          "start": 274349.0607879,
+          "end": 274349.3365957,
+          "status": 200,
+          "ms": 275.808,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274349.3366019,
+          "end": 274349.4760133,
+          "status": 200,
+          "ms": 139.411,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "status",
+          "start": 274349.47602,
+          "end": 274349.4808785,
+          "status": 200,
+          "ms": 4.858,
+          "overlapNativeLoad": false
+        }
+      ],
+      "nativeLoadMs": 307.996,
+      "statusHistory": [
+        {
+          "loading": false,
+          "lastLoad": {
+            "state": "failed",
+            "error": "COM operation failed (0x80040e21)"
+          },
+          "snapshot": null
+        }
+      ],
+      "halfPairObserved": false,
+      "port": 62948
+    },
+    "corrupt-source": {
+      "name": "corrupt-source",
+      "health": 200,
+      "discovery": {
+        "folders": {
+          "mis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c",
+          "lmis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\LMIS"
+        },
+        "exists": true,
+        "misFolderExists": true,
+        "lmisFolderExists": true,
+        "mis": [],
+        "lmis": [
+          {
+            "fileName": "LMY6.accdb",
+            "kind": "lmis",
+            "size": 6266880,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "invalid": [
+          {
+            "fileName": "corrupt.accdb",
+            "reason": "File does not have Access database signature"
+          }
+        ]
+      },
+      "snapshot": {
+        "memoryRssBytes": 127774720,
+        "version": 0,
+        "pair": false,
+        "empty": true,
+        "loading": false,
+        "timeline": {
+          "start": 274351.5278317,
+          "errorType": "ComFailure",
+          "end": 274351.8189677
+        },
+        "counts": {
+          "mis": {},
+          "lmis": {}
+        },
+        "identities": {
+          "mis": null,
+          "lmis": null
+        },
+        "routes": [
+          "/openapi.json",
+          "/api/health",
+          "/api/login",
+          "/api/me",
+          "/api/logout",
+          "/api/admin/sessions",
+          "/api/admin/sessions/{token}/revoke",
+          "/api/users",
+          "/api/users",
+          "/api/users/{username}/deactivate",
+          "/api/users/{username}/activate",
+          "/api/users/me/password",
+          "/api/users/{username}/password",
+          "/api/admin/audit",
+          "/api/admin/audit/export",
+          "/api/data",
+          "/api/data-sources",
+          "/api/data-sources/status",
+          ""
+        ],
+        "productStatus": {
+          "loading": false,
+          "lastLoad": {
+            "state": "failed",
+            "error": "COM operation failed (0x80004005)"
+          },
+          "snapshot": null
+        }
+      },
+      "measurements": [
+        {
+          "endpoint": "health",
+          "start": 274351.5569582,
+          "end": 274351.5581402,
+          "status": 200,
+          "ms": 1.182,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "login",
+          "start": 274351.5581455,
+          "end": 274351.8341016,
+          "status": 200,
+          "ms": 275.956,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274351.8341096,
+          "end": 274351.9744581,
+          "status": 200,
+          "ms": 140.348,
+          "overlapNativeLoad": false
+        },
+        {
+          "endpoint": "status",
+          "start": 274351.9744637,
+          "end": 274351.978273,
+          "status": 200,
+          "ms": 3.809,
+          "overlapNativeLoad": false
+        }
+      ],
+      "nativeLoadMs": 291.136,
+      "statusHistory": [
+        {
+          "loading": false,
+          "lastLoad": {
+            "state": "failed",
+            "error": "COM operation failed (0x80004005)"
+          },
+          "snapshot": null
+        }
+      ],
+      "halfPairObserved": false,
+      "port": 62956
+    },
+    "recovery-valid": {
+      "name": "recovery-valid",
+      "health": 200,
+      "discovery": {
+        "folders": {
+          "mis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\MIS",
+          "lmis": "D:\\LAN2\\.private\\wp04b-uat\\99720b3b28144856b92e2f8e05ad338c\\LMIS"
+        },
+        "exists": true,
+        "misFolderExists": true,
+        "lmisFolderExists": true,
+        "mis": [
+          {
+            "fileName": "MY6.accdb",
+            "kind": "mis",
+            "size": 6164480,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "lmis": [
+          {
+            "fileName": "LMY6.accdb",
+            "kind": "lmis",
+            "size": 6266880,
+            "modifiedAt": "2026-11-30T13:25:19.352448"
+          }
+        ],
+        "invalid": []
+      },
+      "snapshot": {
+        "memoryRssBytes": 142823424,
+        "version": 1,
+        "pair": true,
+        "empty": false,
+        "loading": false,
+        "timeline": {
+          "start": 274353.8935241,
+          "end": 274355.6016564
+        },
+        "counts": {
+          "mis": {
+            "01Client": 950,
+            "02IService": 3566,
+            "05HIV": 820,
+            "03RService": 86,
+            "04HEService": 54,
+            "PE": 140,
+            "ICG": 105,
+            "PSEA": 52,
+            "34CBS_testing": 0,
+            "35CBS_tester": 0,
+            "33Testing": 17,
+            "DimRisk": 7,
+            "Dimtowns": 47,
+            "25towns": 1
+          },
+          "lmis": {
+            "Essential": 12,
+            "2Description": 353,
+            "5Receive": 178,
+            "6Issue": 230,
+            "7Consumption": 405,
+            "11PSite": 1,
+            "4Location": 55
+          }
+        },
+        "identities": {
+          "mis": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+          "lmis": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36"
+        },
+        "routes": [
+          "/openapi.json",
+          "/api/health",
+          "/api/login",
+          "/api/me",
+          "/api/logout",
+          "/api/admin/sessions",
+          "/api/admin/sessions/{token}/revoke",
+          "/api/users",
+          "/api/users",
+          "/api/users/{username}/deactivate",
+          "/api/users/{username}/activate",
+          "/api/users/me/password",
+          "/api/users/{username}/password",
+          "/api/admin/audit",
+          "/api/admin/audit/export",
+          "/api/data",
+          "/api/data-sources",
+          "/api/data-sources/status",
+          ""
+        ],
+        "productStatus": {
+          "loading": false,
+          "lastLoad": {
+            "state": "succeeded",
+            "error": null
+          },
+          "snapshot": {
+            "version": 1,
+            "mis": {
+              "loaded": true,
+              "fileName": "MY6.accdb"
+            },
+            "lmis": {
+              "loaded": true,
+              "fileName": "LMY6.accdb"
+            }
+          }
+        }
+      },
+      "measurements": [
+        {
+          "endpoint": "health",
+          "start": 274354.0595147,
+          "end": 274354.0605997,
+          "status": 200,
+          "ms": 1.085,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "login",
+          "start": 274354.0606057,
+          "end": 274354.3544926,
+          "status": 200,
+          "ms": 293.887,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274354.3545001,
+          "end": 274354.6583603,
+          "status": 200,
+          "ms": 303.86,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274354.658367,
+          "end": 274354.6671642,
+          "status": 200,
+          "ms": 8.797,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274354.6965354,
+          "end": 274354.6991307,
+          "status": 200,
+          "ms": 2.595,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274354.6991362,
+          "end": 274354.9727765,
+          "status": 200,
+          "ms": 273.64,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274354.9727829,
+          "end": 274354.9779684,
+          "status": 200,
+          "ms": 5.186,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274355.0052994,
+          "end": 274355.0071462,
+          "status": 200,
+          "ms": 1.847,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274355.0071529,
+          "end": 274355.2359638,
+          "status": 200,
+          "ms": 228.811,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274355.2359697,
+          "end": 274355.2392847,
+          "status": 200,
+          "ms": 3.315,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274355.2663582,
+          "end": 274355.2678401,
+          "status": 200,
+          "ms": 1.482,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274355.2678459,
+          "end": 274355.563772,
+          "status": 200,
+          "ms": 295.926,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274355.5637779,
+          "end": 274355.5660823,
+          "status": 200,
+          "ms": 2.304,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "health",
+          "start": 274355.592722,
+          "end": 274355.594561,
+          "status": 200,
+          "ms": 1.839,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "discovery",
+          "start": 274355.5945665,
+          "end": 274355.7598158,
+          "status": 200,
+          "ms": 165.249,
+          "overlapNativeLoad": true
+        },
+        {
+          "endpoint": "status",
+          "start": 274355.7598216,
+          "end": 274355.7620196,
+          "status": 200,
+          "ms": 2.198,
+          "overlapNativeLoad": false
+        }
+      ],
+      "nativeLoadMs": 1708.132,
+      "statusHistory": [
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": true,
+          "lastLoad": {
+            "state": "loading",
+            "error": null
+          },
+          "snapshot": null
+        },
+        {
+          "loading": false,
+          "lastLoad": {
+            "state": "succeeded",
+            "error": null
+          },
+          "snapshot": {
+            "version": 1,
+            "mis": {
+              "loaded": true,
+              "fileName": "MY6.accdb"
+            },
+            "lmis": {
+              "loaded": true,
+              "fileName": "LMY6.accdb"
+            }
+          }
+        }
+      ],
+      "halfPairObserved": false,
+      "port": 62965
+    }
+  },
+  "responsivenessCriterion": {
+    "status": "Proposed technical criterion; owner acceptance pending",
+    "healthAndDiscoveryMs": 1000,
+    "loginMs": 2107.05,
+    "definedBeforeNativeRuns": true
+  },
+  "port8000After": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "scope": "phase-2-foundations",
+      "reportingYear": 2026
+    }
+  },
+  "overall": "FAIL",
+  "ownerAccepted": false,
+  "browserApprovalBlock": "Automatic review rejected browser execution after an external telemetry attempt; this harness contains no browser execution and uses local HTTP only.",
+  "servedFrontendConfirmation": [
+    {
+      "path": "/assets/index-C-aLKnzL.js",
+      "httpStatus": 200,
+      "containsStatusEndpoint": true
+    }
+  ],
+  "port8000FinalHealth": 200,
+  "checkCounts": {
+    "PASS": 32,
+    "FAIL": 2,
+    "PENDING": 3
+  },
+  "finalCandidateHashesMatch": true,
+  "remainingOwnedTestProcesses": []
+}
