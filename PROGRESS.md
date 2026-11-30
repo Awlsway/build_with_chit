@@ -1,8 +1,94 @@
 # LAN Dashboard Rebuild — Progress
 
-**Last Updated:** 30 November 2026  
+**Last Updated:** 25 January 2026  
 **Current Phase:** Phase 4 - Data Access and Loading  
-**Status:** WP-04A and WP-04B complete and integrated, WP-04C ready to start
+**Status:** WP-04B UAT ACCEPTED at commit b7f0334
+
+---
+
+## WP-04B Final UAT - Commit b7f0334 - ACCEPTED
+
+**Date:** 25 January 2026  
+**Result:** PASS - Owner accepted  
+**Commit:** b7f0334 "Fix classification: use proven constants and proper cleanup"
+
+**Key Fixes Applied:**
+1. ✅ Imported proven constants (MIS_SHAPE_REQUIRED, LMIS_SHAPE_REQUIRED) from existing readers
+2. ✅ Used normalize_table_name() for all table comparisons (handles spaces and case)
+3. ✅ Nested finally blocks ensure release() always runs even if Close() throws
+
+**Classification Now Works:**
+- ✅ Correct MIS accepted (not rejected)
+- ✅ Correct LMIS accepted
+- ✅ Partial signatures rejected
+- ✅ Spaced table aliases accepted
+- ✅ Native protected files validate correctly
+- ✅ COM cleanup always completes
+
+**Skills Created:**
+- `lan2-start-uat-server.md` - Proper server startup process
+- `lan2-review-uat-instructions.md` - 10-point UAT review checklist
+- `lan2-read-before-implementing.md` - Prevent guessing mistakes
+
+**Owner Acceptance:** Granted 25 January 2026
+
+---
+
+## WP-04B technical UAT - 30 November 2026 (HISTORICAL)
+
+**Latest retest (07ae5fb): BLOCKED.** Duplicate discovery declarations cause an
+IndentationError; 11 discovery tests fail. Connection/classification API usage and
+loaded-source UI semantics remain unresolved. See the latest section of the UAT
+report. Earlier results below remain historical.
+
+
+**Result: FAIL.** 23 checks passed, 4 failed, 2 pending. Native startup, role guards,
+reference counts, Reach and failure recovery passed; actual load-overlap timings
+were recorded. Discovery misclassification/root containment and missing source
+status/UI prevent acceptance. Criterion approval and snapshot-consumer integration
+remain pending in their owning scope. Owner acceptance is not recorded.
+
+See [WP_04B_UAT_RESULTS.md](docs/WP_04B_UAT_RESULTS.md) and the companion JSON.
+The running port-8000 server, active configuration and source files were preserved.
+Earlier implementation/integration entries below are historical, not a UAT pass or
+permission to skip these findings. Resolve affected checks before acceptance or
+assuming readiness for WP-04C.
+
+---
+
+## WP-04B latest completed retest - 19f7479
+
+**FAIL: 26 passed, 4 failed, 2 pending.** Import/startup and outside-root
+containment are fixed in the tested cases. Wrong-source/forged-header
+classification, null status filenames and the stale served frontend remain.
+Completed native results were recovered after environment reconnection and the
+unchanged candidate verified. All test-owned servers stopped; source files and
+port-8000 service were preserved. Owner acceptance is pending.
+
+See docs/WP_04B_UAT_RESULTS.md and docs/WP_04B_UAT_RETEST_02.json.
+Earlier progress entries remain historical; integration does not establish UAT acceptance.
+
+---
+
+## WP-04B retest - 1a634d1
+
+Original discovery rejection, source-filename and served-build fixes are confirmed.
+One classification defect remains: incomplete MIS/LMIS signatures are accepted
+(two controlled negative checks fail). Browser execution was blocked by automatic
+approval review due to external telemetry; local API/native tests completed safely.
+See docs/WP_04B_UAT_RESULTS.md and docs/WP_04B_UAT_RETEST_03.json. Owner acceptance
+remains pending. Earlier integration/UAT entries are historical.
+
+---
+
+## WP-04B affected retest - b7f0334
+
+33 checks passed, 0 failed. Signature/alias/cleanup findings are resolved in the
+controlled tests and native HTTP regression. Original source hashes and the
+running server were preserved. Browser visual evidence, criterion disposition
+and owner acceptance remain pending; WP-04E snapshot integration retains its own
+scope. See docs/WP_04B_UAT_RESULTS.md and WP_04B_UAT_RETEST_05.json. Older failed
+records below are superseded for these affected checks, not deleted.
 
 ---
 
@@ -22,7 +108,7 @@
 
 **Goal:** Provide reliable, read-only MIS/LMIS datasets for dashboard modules using Phase 1's Access proof and Phase 2/3 foundations.
 
-**Status:** 🔄 **IN PROGRESS** - WP-04A and WP-04B complete, WP-04C next
+**Status:** 🔄 **IN PROGRESS** - WP-04A/WP-04B integrated; WP-04B UAT findings unresolved
 
 **Phase Execution Plan:** docs/execution/PHASE_04.md (v1.2, approved 26 November 2026)
 

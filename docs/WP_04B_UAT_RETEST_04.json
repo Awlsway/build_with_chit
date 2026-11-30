@@ -1,0 +1,79 @@
+{
+  "candidate": "90a3d2f7b9fbbc7bb713b8c0aa3315102af98a2b",
+  "date": "2026-11-30",
+  "scope": "Targeted signature/connection retest",
+  "checks": [
+    {
+      "name": "partial MIS rejected",
+      "result": "PASS",
+      "method": "controlled table enumeration",
+      "actualKind": "unknown",
+      "error": "Incomplete MIS signature (missing: 5receive, 6issue)",
+      "connectionReleased": true
+    },
+    {
+      "name": "partial LMIS rejected",
+      "result": "PASS",
+      "method": "controlled table enumeration",
+      "actualKind": "unknown",
+      "error": "Incomplete LMIS signature (missing: 2description, 5receive, 6issue, 7consumption)",
+      "connectionReleased": true
+    },
+    {
+      "name": "correct MIS accepted",
+      "result": "FAIL",
+      "method": "controlled table enumeration",
+      "actualKind": "unknown",
+      "error": "Incomplete MIS signature (missing: 5receive, 6issue)",
+      "connectionReleased": true
+    },
+    {
+      "name": "correct LMIS accepted",
+      "result": "PASS",
+      "method": "controlled table enumeration",
+      "actualKind": "lmis",
+      "error": null,
+      "connectionReleased": true
+    },
+    {
+      "name": "incorrect MIS signature rejected",
+      "result": "FAIL",
+      "method": "controlled table enumeration",
+      "actualKind": "mis",
+      "error": null,
+      "connectionReleased": true
+    },
+    {
+      "name": "spaced LMIS aliases accepted",
+      "result": "FAIL",
+      "method": "controlled table enumeration",
+      "actualKind": "unknown",
+      "error": "Incomplete LMIS signature (missing: 2description, 5receive, 6issue, 7consumption)",
+      "connectionReleased": true
+    },
+    {
+      "name": "Release still called if Close fails",
+      "result": "FAIL",
+      "method": "controlled connection failure"
+    },
+    {
+      "name": "Native MIS reference classification",
+      "result": "FAIL",
+      "method": "native protected reference",
+      "actualKind": "unknown",
+      "error": "Incomplete MIS signature (missing: 5receive, 6issue)",
+      "inputUnchanged": true
+    },
+    {
+      "name": "Native LMIS reference classification",
+      "result": "PASS",
+      "method": "native protected reference",
+      "actualKind": "lmis",
+      "error": null,
+      "inputUnchanged": true
+    }
+  ],
+  "overall": "FAIL",
+  "ownerAccepted": false,
+  "applicationChanged": false
+}
