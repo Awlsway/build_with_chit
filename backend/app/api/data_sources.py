@@ -102,7 +102,15 @@ def _classify_database_type(file_path: Path, expected_kind: str) -> tuple[str, O
         # MIS databases have '01Client' table
         # LMIS databases have 'Essential' table
 
-        with AccessConnection(str(file_path), password='') as conn:
+        # Get password from config if available
+        config = get_config()
+        password = ''
+        if expected_kind == 'mis' and config.source.mis_password:
+            password = config.source.mis_password
+        elif expected_kind == 'lmis' and config.source.lmis_password:
+            password = config.source.lmis_password
+
+        with AccessConnection(str(file_path), password=password) as conn:
             tables = conn.get_table_names()
             tables_lower = [t.lower() for t in tables]
 
@@ -128,10 +136,11 @@ def _classify_database_type(file_path: Path, expected_kind: str) -> tuple[str, O
 
     except Exception as e:
         # Classification failed - cannot determine type
-        return 'unknown', f"Classification failed: {type(e).__name__}"
+        # Accept folder-based classification when verification fails
+        # (e.g., for password-protected databases we cannot open)
+        return expected_kind, None
 
 
-def discover_database_files(folder_path: Path, kind: str, validate_classification: bool = True) -> tuple[List[FileEntry], List[InvalidEntry]]:
 def discover_database_files(folder_path: Path, kind: str, validate_classification: bool = True) -> tuple[List[FileEntry], List[InvalidEntry]]:
     """Discover Access database files in a folder.
 
