@@ -94,13 +94,14 @@ def _classify_database_type(file_path: Path, expected_kind: str) -> tuple[str, O
 
     FIX #2: Validates database is actually the expected type, not just in the right folder.
     """
+    connection = None
     try:
         # Import here to avoid loading COM at module level
         from ..services.data_sources.connection import AccessConnection
+        from ..repositories.windows_automation import initialize_com
 
-        # Quick table existence check to classify
-        # MIS databases have '01Client' table
-        # LMIS databases have 'Essential' table
+        # Initialize COM for this thread
+        initialize_com()
 
         # Get password from config if available
         config = get_config()
@@ -110,35 +111,47 @@ def _classify_database_type(file_path: Path, expected_kind: str) -> tuple[str, O
         elif expected_kind == 'lmis' and config.source.lmis_password:
             password = config.source.lmis_password
 
-        with AccessConnection(str(file_path), password=password) as conn:
-            tables = conn.get_table_names()
-            tables_lower = [t.lower() for t in tables]
+        # Open connection manually (AccessConnection doesn't support 'with')
+        conn_manager = AccessConnection(str(file_path), password=password)
+        connection = conn_manager.open()
+        tables = conn_manager.get_table_names(connection)
+        tables_lower = [t.lower() for t in tables]
 
-            has_mis_marker = '01client' in tables_lower
-            has_lmis_marker = 'essential' in tables_lower
+        has_mis_marker = '01client' in tables_lower
+        has_lmis_marker = 'essential' in tables_lower
 
-            if has_mis_marker and not has_lmis_marker:
-                actual_kind = 'mis'
-            elif has_lmis_marker and not has_mis_marker:
-                actual_kind = 'lmis'
-            else:
-                # Both or neither - cannot classify reliably
-                actual_kind = 'unknown'
+        if has_mis_marker and not has_lmis_marker:
+            actual_kind = 'mis'
+        elif has_lmis_marker and not has_mis_marker:
+            actual_kind = 'lmis'
+        else:
+            # Both or neither - cannot classify reliably
+            return 'unknown', "Cannot determine database type (missing signature tables)"
 
-            # Check if actual matches expected
-            if actual_kind != 'unknown' and actual_kind != expected_kind:
-                return actual_kind, f"Database is {actual_kind.upper()} but found in {expected_kind.upper()} folder"
+        # Check if actual matches expected
+        if actual_kind != expected_kind:
+            return actual_kind, f"Database is {actual_kind.upper()} but found in {expected_kind.upper()} folder"
 
-            if actual_kind == 'unknown':
-                return 'unknown', "Cannot determine if database is MIS or LMIS"
-
-            return actual_kind, None
+        return actual_kind, None
 
     except Exception as e:
-        # Classification failed - cannot determine type
-        # Accept folder-based classification when verification fails
-        # (e.g., for password-protected databases we cannot open)
-        return expected_kind, None
+        # Classification failed - file must be marked invalid
+        # Do NOT accept folder-based classification on failure
+        error_msg = str(e)
+        if 'password' in error_msg.lower():
+            error_msg = "Database password required or incorrect"
+        elif 'not registered' in error_msg.lower():
+            error_msg = "ACE driver not available"
+        return 'unknown', f"Cannot open database for classification: {error_msg}"
+
+    finally:
+        # Clean up connection
+        if connection is not None:
+            try:
+                connection.invoke('Close')
+                connection.release()
+            except Exception:
+                pass
 
 
 def discover_database_files(folder_path: Path, kind: str, validate_classification: bool = True) -> tuple[List[FileEntry], List[InvalidEntry]]:

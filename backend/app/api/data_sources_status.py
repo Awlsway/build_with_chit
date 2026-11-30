@@ -105,18 +105,21 @@ def get_sources_status(
     snapshot_info = None
     if snapshot.version > 0:
         # Extract filenames from evidence if available
+        # Evidence structure: {'sourceIdentity': {'path': '...', ...}, ...}
         mis_filename = None
         lmis_filename = None
 
         if snapshot.mis_evidence:
-            # Evidence contains 'path' - extract filename only
-            mis_path = snapshot.mis_evidence.get('path', '')
+            # Path is nested under sourceIdentity
+            source_identity = snapshot.mis_evidence.get('sourceIdentity', {})
+            mis_path = source_identity.get('path', '')
             if mis_path:
                 from pathlib import Path
                 mis_filename = Path(mis_path).name
 
         if snapshot.lmis_evidence:
-            lmis_path = snapshot.lmis_evidence.get('path', '')
+            source_identity = snapshot.lmis_evidence.get('sourceIdentity', {})
+            lmis_path = source_identity.get('path', '')
             if lmis_path:
                 from pathlib import Path
                 lmis_filename = Path(lmis_path).name
