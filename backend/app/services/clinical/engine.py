@@ -7,11 +7,15 @@ Phase 5 Batch 3: R.No 21-30
 Phase 5 Batch 4: R.No 31-40
 Phase 5 Batch 5: R.No 41-50
 Phase 5 Batch 6: R.No 51-60
+Phase 5 Batch 7: R.No 61-70
+Phase 5 Batch 8: R.No 71-80
+Phase 5 Batch 9: R.No 81-90
+Phase 5 Batch 10: R.No 91-98
 """
 
 from typing import Dict, List, Optional
 from ..data_sources.snapshot import DataSnapshot
-from .kpis import reach, hts, hiv_plus, batch_03, rdt_sti, batch_05, hepatitis
+from .kpis import reach, hts, hiv_plus, batch_03, rdt_sti, batch_05, hepatitis, batch_07, batch_08, batch_09, batch_10
 
 
 def calculate_kpi(
@@ -161,8 +165,88 @@ def calculate_kpi(
         return hepatitis.calculate_r_no_59(snapshot, period, year)
     elif r_no == 60:
         return hepatitis.calculate_r_no_60(snapshot, period, year)
+    # Batch 7: R.No 61-70
+    elif r_no == 61:
+        return batch_07.calculate_r_no_61(snapshot, period, year)
+    elif r_no == 62:
+        return batch_07.calculate_r_no_62(snapshot, period, year)
+    elif r_no == 63:
+        return batch_07.calculate_r_no_63(snapshot, period, year)
+    elif r_no == 64:
+        return batch_07.calculate_r_no_64(snapshot, period, year)
+    elif r_no == 65:
+        return batch_07.calculate_r_no_65(snapshot, period, year)
+    elif r_no == 66:
+        return batch_07.calculate_r_no_66(snapshot, period, year)
+    elif r_no == 67:
+        return batch_07.calculate_r_no_67(snapshot, period, year)
+    elif r_no == 68:
+        return batch_07.calculate_r_no_68(snapshot, period, year)
+    elif r_no == 69:
+        return batch_07.calculate_r_no_69(snapshot, period, year)
+    elif r_no == 70:
+        return batch_07.calculate_r_no_70(snapshot, period, year)
+    # Batch 8: R.No 71-80
+    elif r_no == 71:
+        return batch_08.calculate_r_no_71(snapshot, period, year)
+    elif r_no == 72:
+        return batch_08.calculate_r_no_72(snapshot, period, year)
+    elif r_no == 73:
+        return batch_08.calculate_r_no_73(snapshot, period, year)
+    elif r_no == 74:
+        return batch_08.calculate_r_no_74(snapshot, period, year)
+    elif r_no == 75:
+        return batch_08.calculate_r_no_75(snapshot, period, year)
+    elif r_no == 76:
+        return batch_08.calculate_r_no_76(snapshot, period, year)
+    elif r_no == 77:
+        return batch_08.calculate_r_no_77(snapshot, period, year)
+    elif r_no == 78:
+        return batch_08.calculate_r_no_78(snapshot, period, year)
+    elif r_no == 79:
+        return batch_08.calculate_r_no_79(snapshot, period, year)
+    elif r_no == 80:
+        return batch_08.calculate_r_no_80(snapshot, period, year)
+    # Batch 9: R.No 81-90
+    elif r_no == 81:
+        return batch_09.calculate_r_no_81(snapshot, period, year)
+    elif r_no == 82:
+        return batch_09.calculate_r_no_82(snapshot, period, year)
+    elif r_no == 83:
+        return batch_09.calculate_r_no_83(snapshot, period, year)
+    elif r_no == 84:
+        return batch_09.calculate_r_no_84(snapshot, period, year)
+    elif r_no == 85:
+        return batch_09.calculate_r_no_85(snapshot, period, year)
+    elif r_no == 86:
+        return batch_09.calculate_r_no_86(snapshot, period, year)
+    elif r_no == 87:
+        return batch_09.calculate_r_no_87(snapshot, period, year)
+    elif r_no == 88:
+        return batch_09.calculate_r_no_88(snapshot, period, year)
+    elif r_no == 89:
+        return batch_09.calculate_r_no_89(snapshot, period, year)
+    elif r_no == 90:
+        return batch_09.calculate_r_no_90(snapshot, period, year)
+    # Batch 10: R.No 91-98
+    elif r_no == 91:
+        return batch_10.calculate_r_no_91(snapshot, period, year)
+    elif r_no == 92:
+        return batch_10.calculate_r_no_92(snapshot, period, year)
+    elif r_no == 93:
+        return batch_10.calculate_r_no_93(snapshot, period, year)
+    elif r_no == 94:
+        return batch_10.calculate_r_no_94(snapshot, period, year)
+    elif r_no == 95:
+        return batch_10.calculate_r_no_95(snapshot, period, year)
+    elif r_no == 96:
+        return batch_10.calculate_r_no_96(snapshot, period, year)
+    elif r_no == 97:
+        return batch_10.calculate_r_no_97(snapshot, period, year)
+    elif r_no == 98:
+        return batch_10.calculate_r_no_98(snapshot, period, year)
     else:
-        raise ValueError(f"R.No {r_no} not implemented (Batches 1-6: R.No 1-60)")
+        raise ValueError(f"R.No {r_no} not implemented (valid range: 1-98)")
 
 
 def calculate_batch(
@@ -300,3 +384,75 @@ def calculate_all_batch_6(
         Dict mapping R.No to result dict
     """
     return calculate_batch(list(range(51, 61)), snapshot, period, year)
+
+
+def calculate_all_batch_7(
+    snapshot: DataSnapshot,
+    period: str = 'annual',
+    year: int = 2026
+) -> Dict[int, Dict]:
+    """Calculate all Batch 7 KPIs (R.No 61-70).
+
+    Args:
+        snapshot: DataSnapshot with MIS data
+        period: One of 'annual', 'jan-jun', 'jul-dec'
+        year: Reporting year
+
+    Returns:
+        Dict mapping R.No to result dict
+    """
+    return calculate_batch(list(range(61, 71)), snapshot, period, year)
+
+
+def calculate_all_batch_8(
+    snapshot: DataSnapshot,
+    period: str = 'annual',
+    year: int = 2026
+) -> Dict[int, Dict]:
+    """Calculate all Batch 8 KPIs (R.No 71-80).
+
+    Args:
+        snapshot: DataSnapshot with MIS data
+        period: One of 'annual', 'jan-jun', 'jul-dec'
+        year: Reporting year
+
+    Returns:
+        Dict mapping R.No to result dict
+    """
+    return calculate_batch(list(range(71, 81)), snapshot, period, year)
+
+
+def calculate_all_batch_9(
+    snapshot: DataSnapshot,
+    period: str = 'annual',
+    year: int = 2026
+) -> Dict[int, Dict]:
+    """Calculate all Batch 9 KPIs (R.No 81-90).
+
+    Args:
+        snapshot: DataSnapshot with MIS data
+        period: One of 'annual', 'jan-jun', 'jul-dec'
+        year: Reporting year
+
+    Returns:
+        Dict mapping R.No to result dict
+    """
+    return calculate_batch(list(range(81, 91)), snapshot, period, year)
+
+
+def calculate_all_batch_10(
+    snapshot: DataSnapshot,
+    period: str = 'annual',
+    year: int = 2026
+) -> Dict[int, Dict]:
+    """Calculate all Batch 10 KPIs (R.No 91-98).
+
+    Args:
+        snapshot: DataSnapshot with MIS data
+        period: One of 'annual', 'jan-jun', 'jul-dec'
+        year: Reporting year
+
+    Returns:
+        Dict mapping R.No to result dict
+    """
+    return calculate_batch(list(range(91, 99)), snapshot, period, year)
