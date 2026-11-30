@@ -3,6 +3,110 @@ import {createRoot} from 'react-dom/client';
 import './style.css';
 
 type KPI = {id:string; value:number; breakdown:Record<string,Record<string,number>>};
+
+// WP-04B: Source status and loading indicator
+function SourceStatusCard() {
+  const [sources, setSources] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function checkSources() {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/data-sources', {credentials: 'same-origin'});
+      if (response.ok) {
+        setSources(await response.json());
+      } else {
+        const result = await response.json();
+        setError(result.detail?.code || 'Failed to check sources');
+      }
+    } catch (e) {
+      setError('Cannot connect to server');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  React.useEffect(() => {
+    checkSources();
+  }, []);
+
+  if (loading) {
+    return <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+      <p className="text-sm text-blue-700">⏳ Checking data sources...</p>
+    </div>;
+  }
+
+  if (error) {
+    return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4">
+      <p className="text-sm text-rose-700">❌ {error}</p>
+      <button onClick={checkSources} className="text-sm underline mt-2">Retry</button>
+    </div>;
+  }
+
+  if (!sources) return null;
+
+  const hasValidSources = sources.mis.length > 0 || sources.lmis.length > 0;
+  const hasInvalid = sources.invalid.length > 0;
+
+  return <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+    <div className="flex items-center justify-between">
+      <h3 className="font-bold text-sm">Data Sources Status</h3>
+      <button onClick={checkSources} className="text-xs text-indigo-600 underline">Refresh</button>
+    </div>
+
+    {/* MIS Status */}
+    <div className="flex items-center gap-2">
+      <span className={`w-2 h-2 rounded-full ${sources.misFolderExists ? 'bg-green-500' : 'bg-red-500'}`}></span>
+      <span className="text-sm font-medium">MIS:</span>
+      <span className="text-xs text-slate-600">
+        {sources.misFolderExists
+          ? `${sources.mis.length} file(s) available`
+          : 'Folder not found'}
+      </span>
+    </div>
+
+    {/* LMIS Status */}
+    <div className="flex items-center gap-2">
+      <span className={`w-2 h-2 rounded-full ${sources.lmisFolderExists ? 'bg-green-500' : 'bg-red-500'}`}></span>
+      <span className="text-sm font-medium">LMIS:</span>
+      <span className="text-xs text-slate-600">
+        {sources.lmisFolderExists
+          ? `${sources.lmis.length} file(s) available`
+          : 'Folder not found'}
+      </span>
+    </div>
+
+    {/* Invalid Files Warning */}
+    {hasInvalid && (
+      <div className="bg-amber-50 border border-amber-200 rounded p-2 text-xs">
+        <p className="font-medium text-amber-800">⚠️ {sources.invalid.length} invalid file(s)</p>
+        {sources.invalid.slice(0, 3).map((inv: any, i: number) => (
+          <p key={i} className="text-amber-700 mt-1">• {inv.fileName}: {inv.reason}</p>
+        ))}
+        {sources.invalid.length > 3 && (
+          <p className="text-amber-700 mt-1">...and {sources.invalid.length - 3} more</p>
+        )}
+      </div>
+    )}
+
+    {/* Success State */}
+    {hasValidSources && !hasInvalid && (
+      <p className="text-xs text-green-700 bg-green-50 rounded p-2">
+        ✓ All sources validated and ready
+      </p>
+    )}
+
+    {/* No Sources */}
+    {!hasValidSources && !hasInvalid && (
+      <p className="text-xs text-slate-500">
+        No valid database files found. Configure sources in config.toml.
+      </p>
+    )}
+  </div>;
+}
+
 // Retained Prevention Reach card from ClinicalKPITab.tsx. Target display is
 // explicitly unavailable in this slice; no fabricated target/achievement.
 function ReachCard({kpi}:{kpi:KPI}) {
@@ -44,6 +148,9 @@ function App() {
       <label className="block">Password<input className="block border rounded p-2 w-full" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required /></label>
       <button className="bg-indigo-600 text-white rounded px-4 py-2">Sign in</button>
     </form> : <>
+      {/* WP-04B: Source status indicator */}
+      <SourceStatusCard />
+
       <div className="flex flex-wrap gap-4 items-center"><label>Reporting period <select className="border rounded p-2" value={period} onChange={e=>{setPeriod(e.target.value);load(e.target.value);}}><option value="annual">Annual</option><option value="jan-jun">January–June</option><option value="jul-dec">July–December</option></select></label>
       <button onClick={()=>load()}>Reload sources</button><button onClick={async()=>{try{await request('/api/logout',{method:'POST'});setAuthenticated(false);setData(null);}catch(e){setError(String(e));}}}>Sign out</button></div>
       {data && <><p role="status" className="bg-amber-50 border border-amber-200 rounded p-3">Phase 1 candidate: Python ADO with ACE OLE DB 16.0. Native deployment acceptance pending.</p><ReachCard kpi={data.kpis[0]}/><p className="text-sm text-slate-500">PWID registration rows; duplicate rows retain existing counting behavior.</p>
