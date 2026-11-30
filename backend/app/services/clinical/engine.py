@@ -4,11 +4,12 @@ Main entry point for calculating clinical KPIs (R.No 1-98).
 Phase 5 Batch 1: R.No 1-10
 Phase 5 Batch 2: R.No 11-20
 Phase 5 Batch 3: R.No 21-30
+Phase 5 Batch 4: R.No 31-40
 """
 
 from typing import Dict, List, Optional
 from ..data_sources.snapshot import DataSnapshot
-from .kpis import reach, hts, hiv_plus, batch_03
+from .kpis import reach, hts, hiv_plus, batch_03, rdt_sti
 
 
 def calculate_kpi(
@@ -95,8 +96,29 @@ def calculate_kpi(
         return batch_03.calculate_r_no_29(snapshot, period, year)
     elif r_no == 30:
         return batch_03.calculate_r_no_30(snapshot, period, year)
+    # Batch 4: R.No 31-40
+    elif r_no == 31:
+        return rdt_sti.calculate_r_no_31(snapshot, period, year)
+    elif r_no == 32:
+        return rdt_sti.calculate_r_no_32(snapshot, period, year)
+    elif r_no == 33:
+        return rdt_sti.calculate_r_no_33(snapshot, period, year)
+    elif r_no == 34:
+        return rdt_sti.calculate_r_no_34(snapshot, period, year)
+    elif r_no == 35:
+        return rdt_sti.calculate_r_no_35(snapshot, period, year)
+    elif r_no == 36:
+        return rdt_sti.calculate_r_no_36(snapshot, period, year)
+    elif r_no == 37:
+        return rdt_sti.calculate_r_no_37(snapshot, period, year)
+    elif r_no == 38:
+        return rdt_sti.calculate_r_no_38(snapshot, period, year)
+    elif r_no == 39:
+        return rdt_sti.calculate_r_no_39(snapshot, period, year)
+    elif r_no == 40:
+        return rdt_sti.calculate_r_no_40(snapshot, period, year)
     else:
-        raise ValueError(f"R.No {r_no} not implemented (Batches 1-3: R.No 1-30)")
+        raise ValueError(f"R.No {r_no} not implemented (Batches 1-4: R.No 1-40)")
 
 
 def calculate_batch(
@@ -164,12 +186,20 @@ def calculate_all_batch_2(
     return calculate_batch(list(range(11, 21)), snapshot, period, year)
 
 
+<<<<<<< HEAD
 def calculate_all_batch_3(
+=======
+def calculate_all_batch_4(
+>>>>>>> claude/batch-04-591a48
     snapshot: DataSnapshot,
     period: str = 'annual',
     year: int = 2026
 ) -> Dict[int, Dict]:
+<<<<<<< HEAD
     """Calculate all Batch 3 KPIs (R.No 21-30).
+=======
+    """Calculate all Batch 4 KPIs (R.No 31-40).
+>>>>>>> claude/batch-04-591a48
 
     Args:
         snapshot: DataSnapshot with MIS data
@@ -179,4 +209,8 @@ def calculate_all_batch_3(
     Returns:
         Dict mapping R.No to result dict
     """
+<<<<<<< HEAD
     return calculate_batch(list(range(21, 31)), snapshot, period, year)
+=======
+    return calculate_batch(list(range(31, 41)), snapshot, period, year)
+>>>>>>> claude/batch-04-591a48
