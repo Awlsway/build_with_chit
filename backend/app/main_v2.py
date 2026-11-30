@@ -25,6 +25,7 @@ from .repositories.accounts import Accounts
 from .repositories.access_ado import read_pair
 from .services.reach import calculate_reach
 from .api.data_sources import router as data_sources_router
+from .api.data_sources_status import router as data_sources_status_router
 from .services.data_sources import get_data_loader, get_state_manager
 from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
 
@@ -609,6 +610,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
     # Include API routers (Phase 4)
     app.include_router(data_sources_router, prefix='/api', tags=['data-sources'])
+    app.include_router(data_sources_status_router, prefix='/api', tags=['data-sources'])
 
     if service_control is not None:
         app.include_router(service_control)

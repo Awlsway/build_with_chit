@@ -6,20 +6,20 @@ type KPI = {id:string; value:number; breakdown:Record<string,Record<string,numbe
 
 // WP-04B: Source status and loading indicator
 function SourceStatusCard() {
-  const [sources, setSources] = useState<any>(null);
+  const [status, setStatus] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  async function checkSources() {
+  async function checkStatus() {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/data-sources', {credentials: 'same-origin'});
+      const response = await fetch('/api/data-sources/status', {credentials: 'same-origin'});
       if (response.ok) {
-        setSources(await response.json());
+        setStatus(await response.json());
       } else {
         const result = await response.json();
-        setError(result.detail?.code || 'Failed to check sources');
+        setError(result.detail?.code || 'Failed to check status');
       }
     } catch (e) {
       setError('Cannot connect to server');
@@ -29,10 +29,19 @@ function SourceStatusCard() {
   }
 
   React.useEffect(() => {
-    checkSources();
-  }, []);
+    checkStatus();
 
-  if (loading) {
+    // Poll while loading
+    const interval = setInterval(() => {
+      if (status?.loading) {
+        checkStatus();
+      }
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [status?.loading]);
+
+  if (loading && !status) {
     return <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
       <p className="text-sm text-blue-700">⏳ Checking data sources...</p>
     </div>;
@@ -41,69 +50,79 @@ function SourceStatusCard() {
   if (error) {
     return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4">
       <p className="text-sm text-rose-700">❌ {error}</p>
-      <button onClick={checkSources} className="text-sm underline mt-2">Retry</button>
+      <button onClick={checkStatus} className="text-sm underline mt-2">Retry</button>
     </div>;
   }
 
-  if (!sources) return null;
+  if (!status) return null;
 
-  const hasValidSources = sources.mis.length > 0 || sources.lmis.length > 0;
-  const hasInvalid = sources.invalid.length > 0;
-
-  return <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-    <div className="flex items-center justify-between">
-      <h3 className="font-bold text-sm">Data Sources Status</h3>
-      <button onClick={checkSources} className="text-xs text-indigo-600 underline">Refresh</button>
-    </div>
-
-    {/* MIS Status */}
-    <div className="flex items-center gap-2">
-      <span className={`w-2 h-2 rounded-full ${sources.misFolderExists ? 'bg-green-500' : 'bg-red-500'}`}></span>
-      <span className="text-sm font-medium">MIS:</span>
-      <span className="text-xs text-slate-600">
-        {sources.misFolderExists
-          ? `${sources.mis.length} file(s) available`
-          : 'Folder not found'}
-      </span>
-    </div>
-
-    {/* LMIS Status */}
-    <div className="flex items-center gap-2">
-      <span className={`w-2 h-2 rounded-full ${sources.lmisFolderExists ? 'bg-green-500' : 'bg-red-500'}`}></span>
-      <span className="text-sm font-medium">LMIS:</span>
-      <span className="text-xs text-slate-600">
-        {sources.lmisFolderExists
-          ? `${sources.lmis.length} file(s) available`
-          : 'Folder not found'}
-      </span>
-    </div>
-
-    {/* Invalid Files Warning */}
-    {hasInvalid && (
-      <div className="bg-amber-50 border border-amber-200 rounded p-2 text-xs">
-        <p className="font-medium text-amber-800">⚠️ {sources.invalid.length} invalid file(s)</p>
-        {sources.invalid.slice(0, 3).map((inv: any, i: number) => (
-          <p key={i} className="text-amber-700 mt-1">• {inv.fileName}: {inv.reason}</p>
-        ))}
-        {sources.invalid.length > 3 && (
-          <p className="text-amber-700 mt-1">...and {sources.invalid.length - 3} more</p>
-        )}
+  // Currently loading databases
+  if (status.loading || status.lastLoad.state === 'loading') {
+    return <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+      <div className="flex items-center gap-2">
+        <span className="animate-spin">⏳</span>
+        <p className="text-sm font-medium text-blue-900">Loading databases...</p>
       </div>
-    )}
+      <p className="text-xs text-blue-700 mt-2">Please wait while data sources are being loaded.</p>
+    </div>;
+  }
 
-    {/* Success State */}
-    {hasValidSources && !hasInvalid && (
-      <p className="text-xs text-green-700 bg-green-50 rounded p-2">
-        ✓ All sources validated and ready
-      </p>
-    )}
+  // Last load failed
+  if (status.lastLoad.state === 'failed') {
+    return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4">
+      <p className="text-sm font-medium text-rose-900">❌ Loading failed</p>
+      <p className="text-xs text-rose-700 mt-1">{status.lastLoad.error || 'Unknown error'}</p>
+      <button onClick={checkStatus} className="text-sm underline mt-2">Retry</button>
+    </div>;
+  }
 
-    {/* No Sources */}
-    {!hasValidSources && !hasInvalid && (
-      <p className="text-xs text-slate-500">
-        No valid database files found. Configure sources in config.toml.
-      </p>
-    )}
+  // Successfully loaded
+  if (status.snapshot) {
+    const hasData = status.snapshot.mis.loaded || status.snapshot.lmis.loaded;
+
+    return <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <h3 className="font-bold text-sm">Data Sources</h3>
+        <button onClick={checkStatus} className="text-xs text-indigo-600 underline">Refresh</button>
+      </div>
+
+      {hasData ? (
+        <>
+          {/* MIS Status */}
+          {status.snapshot.mis.loaded && (
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-green-500"></span>
+              <span className="text-sm font-medium">MIS:</span>
+              <span className="text-xs text-slate-600">{status.snapshot.mis.fileName}</span>
+            </div>
+          )}
+
+          {/* LMIS Status */}
+          {status.snapshot.lmis.loaded && (
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-green-500"></span>
+              <span className="text-sm font-medium">LMIS:</span>
+              <span className="text-xs text-slate-600">{status.snapshot.lmis.fileName}</span>
+            </div>
+          )}
+
+          <p className="text-xs text-green-700 bg-green-50 rounded p-2">
+            ✓ Sources loaded successfully (snapshot v{status.snapshot.version})
+          </p>
+        </>
+      ) : (
+        <p className="text-xs text-slate-500">
+          No data loaded. Check configuration or wait for loading to complete.
+        </p>
+      )}
+    </div>;
+  }
+
+  // No snapshot yet
+  return <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+    <p className="text-xs text-slate-600">
+      No data sources loaded yet. Configure sources in config.toml and restart.
+    </p>
   </div>;
 }
 

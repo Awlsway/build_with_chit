@@ -76,6 +76,11 @@ class DataLoader:
         self._current_operation: Optional[LoadOperation] = None
         self._stop_flag = threading.Event()
 
+        # State tracking for status API
+        self._last_state: str = 'idle'  # idle, loading, success, failed
+        self._last_error: Optional[Exception] = None
+        self._state_lock = threading.Lock()
+
     def load_pair_async(
         self,
         mis_path: str,
@@ -214,6 +219,11 @@ class DataLoader:
             operation: Load operation to execute
         """
         try:
+            # Set loading state
+            with self._state_lock:
+                self._last_state = 'loading'
+                self._last_error = None
+
             # Initialize COM for this thread (required for ADO)
             from backend.app.repositories.windows_automation import initialize_com
             initialize_com()
@@ -225,6 +235,11 @@ class DataLoader:
 
             # Atomically swap to new snapshot
             self._state.swap_snapshot(snapshot)
+
+            # Set success state
+            with self._state_lock:
+                self._last_state = 'success'
+                self._last_error = None
 
             logger.info(
                 f'Load operation {operation.operation_id} completed successfully: '
@@ -240,6 +255,11 @@ class DataLoader:
 
         except Exception as e:
             logger.error(f'Load operation {operation.operation_id} failed: {e}', exc_info=True)
+
+            # Set failed state
+            with self._state_lock:
+                self._last_state = 'failed'
+                self._last_error = e
 
             # Call failure callback if provided
             if operation.on_failure:
@@ -339,6 +359,24 @@ class DataLoader:
 
         worker.join(timeout=timeout)
         return not worker.is_alive()
+
+    def get_last_state(self) -> str:
+        """Get last load operation state.
+
+        Returns:
+            One of: 'idle', 'loading', 'success', 'failed'
+        """
+        with self._state_lock:
+            return self._last_state
+
+    def get_last_error(self) -> Optional[Exception]:
+        """Get last load error if failed.
+
+        Returns:
+            Exception if last load failed, None otherwise
+        """
+        with self._state_lock:
+            return self._last_error
 
 
 # Global singleton instance
