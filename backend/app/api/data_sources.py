@@ -97,7 +97,9 @@ def _classify_database_type(file_path: Path, expected_kind: str) -> tuple[str, O
     connection = None
     try:
         # Import here to avoid loading COM at module level
-        from ..services.data_sources.connection import AccessConnection
+        from ..services.data_sources.connection import AccessConnection, normalize_table_name
+        from ..services.data_sources.mis_reader import MIS_SHAPE_REQUIRED
+        from ..services.data_sources.lmis_reader import LMIS_SHAPE_REQUIRED
         from ..repositories.windows_automation import initialize_com
 
         # Initialize COM for this thread
@@ -115,15 +117,19 @@ def _classify_database_type(file_path: Path, expected_kind: str) -> tuple[str, O
         conn_manager = AccessConnection(str(file_path), password=password)
         connection = conn_manager.open()
         tables = conn_manager.get_table_names(connection)
-        tables_lower = [t.lower() for t in tables]
 
-        # MIS signature: requires ALL three tables
-        mis_required = ['01client', '5receive', '6issue']
-        has_all_mis = all(table in tables_lower for table in mis_required)
+        # Normalize all table names for matching (handles spaces and case)
+        tables_normalized = [normalize_table_name(t) for t in tables]
 
-        # LMIS signature: requires ALL five tables
-        lmis_required = ['essential', '2description', '5receive', '6issue', '7consumption']
-        has_all_lmis = all(table in tables_lower for table in lmis_required)
+        # MIS signature: requires ALL three tables (from mis_reader.py)
+        # MIS_SHAPE_REQUIRED = ['01Client', '02IService', '05HIV']
+        mis_required_normalized = [normalize_table_name(t) for t in MIS_SHAPE_REQUIRED]
+        has_all_mis = all(table in tables_normalized for table in mis_required_normalized)
+
+        # LMIS signature: requires ALL five tables (from lmis_reader.py)
+        # LMIS_SHAPE_REQUIRED = ['Essential', '2Description', '5Receive', '6Issue', '7Consumption']
+        lmis_required_normalized = [normalize_table_name(t) for t in LMIS_SHAPE_REQUIRED]
+        has_all_lmis = all(table in tables_normalized for table in lmis_required_normalized)
 
         if has_all_mis and not has_all_lmis:
             actual_kind = 'mis'
@@ -135,14 +141,17 @@ def _classify_database_type(file_path: Path, expected_kind: str) -> tuple[str, O
                 return 'unknown', "Database has both MIS and LMIS signature tables"
             else:
                 # Check which partial signatures exist
-                partial_mis = any(table in tables_lower for table in mis_required)
-                partial_lmis = any(table in tables_lower for table in lmis_required)
+                partial_mis = any(table in tables_normalized for table in mis_required_normalized)
+                partial_lmis = any(table in tables_normalized for table in lmis_required_normalized)
 
                 if partial_mis and not partial_lmis:
-                    missing = [t for t in mis_required if t not in tables_lower]
+                    # Report missing tables using original constant names (not normalized)
+                    missing = [orig for orig, norm in zip(MIS_SHAPE_REQUIRED, mis_required_normalized)
+                              if norm not in tables_normalized]
                     return 'unknown', f"Incomplete MIS signature (missing: {', '.join(missing)})"
                 elif partial_lmis and not partial_mis:
-                    missing = [t for t in lmis_required if t not in tables_lower]
+                    missing = [orig for orig, norm in zip(LMIS_SHAPE_REQUIRED, lmis_required_normalized)
+                              if norm not in tables_normalized]
                     return 'unknown', f"Incomplete LMIS signature (missing: {', '.join(missing)})"
                 else:
                     return 'unknown', "Cannot determine database type (missing signature tables)"
@@ -164,13 +173,13 @@ def _classify_database_type(file_path: Path, expected_kind: str) -> tuple[str, O
         return 'unknown', f"Cannot open database for classification: {error_msg}"
 
     finally:
-        # Clean up connection
+        # Clean up connection with nested finally to ensure release always runs
         if connection is not None:
             try:
                 connection.invoke('Close')
+            finally:
+                # Release always runs even if Close() throws
                 connection.release()
-            except Exception:
-                pass
 
 
 def discover_database_files(folder_path: Path, kind: str, validate_classification: bool = True) -> tuple[List[FileEntry], List[InvalidEntry]]:
