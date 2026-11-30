@@ -282,15 +282,20 @@ def calculate_r_no_9(snapshot, period: str = 'annual', year: int = 2026) -> Dict
 
 
 def calculate_r_no_10(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
-    """R.No 10: PWID HIV+ (new).
+    """R.No 10: PWID HIV+ (ALL positive tests, not just new).
 
     Formula: COUNT(CCode) where Results=1,
              Testing_for in (1;3;5;7;12;15;16;18),
-             Retesting GF=0, Risk1=1
+             Risk1=1
 
-    Note: COUNT (not distinct) - counts test records
+    Note: COUNT (not distinct) - counts ALL positive test records
+    Does NOT filter Retesting GF - includes both new and retesting positives
 
-    Source: PHASE_05_CLINICAL_SPECIFICATIONS.md R.No 10
+    CORRECTED: Previously incorrectly filtered Retesting GF=0
+    R.No 10 = ALL HIV+ tests (new + retesting)
+    R.No 18 = NEW HIV+ tests only (Retesting GF=0)
+
+    Source: PHASE_05_CLINICAL_SPECIFICATIONS.md R.No 10 (corrected interpretation)
 
     Args:
         snapshot: DataSnapshot with MIS data
@@ -318,18 +323,15 @@ def calculate_r_no_10(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         if row.get('Testing_for') in HIV_TESTING_FOR_VALUES
     ]
 
-    # Filter by Retesting GF=0
-    new_positives = [
-        row for row in hiv_tests
-        if not row.get('Retesting GF', 0)
-    ]
+    # NO FILTER on Retesting GF - count ALL positive tests (new + retesting)
+    # This is the key difference from R.No 18 (which filters Retesting GF=0)
 
     # Join with client data to filter by Risk1=1
     client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
 
     pwid_positives = []
 
-    for test in new_positives:
+    for test in hiv_tests:
         ccode = test.get('CCode')
         if not ccode:
             continue
@@ -348,8 +350,8 @@ def calculate_r_no_10(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     breakdown = calculate_breakdown(pwid_positives, client_map)
 
     return {
-        'id': 'hiv_positive_pwid_new',
-        'name': 'HIV+ (PWID) - new',
+        'id': 'hiv_positive_pwid',
+        'name': 'HIV+ (PWID)',
         'category': 'HIV+',
         'value': len(pwid_positives),  # COUNT, not distinct
         'breakdown': breakdown
