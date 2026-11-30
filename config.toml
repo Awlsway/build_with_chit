@@ -1,8 +1,46 @@
-# LAN Dashboard Configuration - UAT Test
+# LAN Dashboard Configuration
+# Phase 4 UAT Configuration
 
 [app]
+# Reporting year for calculations
 reporting_year = 2026
+
+# Data access adapter
+# Options: "ado-ace16" (production), "pyodbc-diagnostic-only" (troubleshooting)
 adapter = "ado-ace16"
 
+[source]
+# MIS and LMIS database paths
+# For UAT: Place test copies in test-data/ directory
+mis_path = "D:/LAN2/test-data/MIS/current.accdb"
+lmis_path = "D:/LAN2/test-data/LMIS/current.accdb"
+
+# Passwords: Use environment variables LAN_MIS_PASSWORD and LAN_LMIS_PASSWORD
+# DO NOT put passwords in this file
+
+[server]
+# Server configuration for development
+host = "127.0.0.1"
+port = 8000
+
+# Security settings
+session_timeout = 900  # 15 minutes
+session_renewal_throttle = 300  # 5 minutes
+
 [storage]
-root = ".private"
+# Application state storage
+state_root = "D:/LAN2/.private"
+
+# Accounts database
+accounts_db = "D:/LAN2/.private/accounts.db"
+
+# Audit log database
+audit_db = "D:/LAN2/.private/audit.db"
+
+[logging]
+# Logging configuration
+level = "INFO"
+log_dir = "D:/LAN2/logs"
+
+# Secret redaction (for security)
+redact_secrets = true
