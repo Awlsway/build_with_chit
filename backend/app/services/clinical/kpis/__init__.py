@@ -1,5 +1,5 @@
 """Clinical KPIs submodule."""
 
-from . import reach, hts
+from . import reach, hts, hiv_plus
 
-__all__ = ['reach', 'hts']
+__all__ = ['reach', 'hts', 'hiv_plus']
