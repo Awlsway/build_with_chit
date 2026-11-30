@@ -3,11 +3,12 @@
 Main entry point for calculating clinical KPIs (R.No 1-98).
 Phase 5 Batch 1: R.No 1-10
 Phase 5 Batch 2: R.No 11-20
+Phase 5 Batch 3: R.No 21-30
 """
 
 from typing import Dict, List, Optional
 from ..data_sources.snapshot import DataSnapshot
-from .kpis import reach, hts, hiv_plus
+from .kpis import reach, hts, hiv_plus, batch_03
 
 
 def calculate_kpi(
@@ -73,8 +74,29 @@ def calculate_kpi(
         return hiv_plus.calculate_r_no_19(snapshot, period, year)
     elif r_no == 20:
         return hiv_plus.calculate_r_no_20(snapshot, period, year)
+    # Batch 3: R.No 21-30
+    elif r_no == 21:
+        return batch_03.calculate_r_no_21(snapshot, period, year)
+    elif r_no == 22:
+        return batch_03.calculate_r_no_22(snapshot, period, year)
+    elif r_no == 23:
+        return batch_03.calculate_r_no_23(snapshot, period, year)
+    elif r_no == 24:
+        return batch_03.calculate_r_no_24(snapshot, period, year)
+    elif r_no == 25:
+        return batch_03.calculate_r_no_25(snapshot, period, year)
+    elif r_no == 26:
+        return batch_03.calculate_r_no_26(snapshot, period, year)
+    elif r_no == 27:
+        return batch_03.calculate_r_no_27(snapshot, period, year)
+    elif r_no == 28:
+        return batch_03.calculate_r_no_28(snapshot, period, year)
+    elif r_no == 29:
+        return batch_03.calculate_r_no_29(snapshot, period, year)
+    elif r_no == 30:
+        return batch_03.calculate_r_no_30(snapshot, period, year)
     else:
-        raise ValueError(f"R.No {r_no} not implemented (Batches 1-2: R.No 1-20)")
+        raise ValueError(f"R.No {r_no} not implemented (Batches 1-3: R.No 1-30)")
 
 
 def calculate_batch(
@@ -140,3 +162,21 @@ def calculate_all_batch_2(
         Dict mapping R.No to result dict
     """
     return calculate_batch(list(range(11, 21)), snapshot, period, year)
+
+
+def calculate_all_batch_3(
+    snapshot: DataSnapshot,
+    period: str = 'annual',
+    year: int = 2026
+) -> Dict[int, Dict]:
+    """Calculate all Batch 3 KPIs (R.No 21-30).
+
+    Args:
+        snapshot: DataSnapshot with MIS data
+        period: One of 'annual', 'jan-jun', 'jul-dec'
+        year: Reporting year
+
+    Returns:
+        Dict mapping R.No to result dict
+    """
+    return calculate_batch(list(range(21, 31)), snapshot, period, year)
