@@ -1,8 +1,8 @@
 """Data sources service package.
 
-Supports all 18 MIS/LMIS tables from old demo investigation:
-- MIS: 12 tables (3 required + 9 optional)
-- LMIS: 6 tables (5 required + 1 optional)
+Supports all MIS/LMIS tables with loading orchestration:
+- WP-04A: Read-only adapters (MIS: 13 tables, LMIS: 7 tables)
+- WP-04B: Snapshot management and background loading
 """
 
 from .connection import (
@@ -27,6 +27,24 @@ from .lmis_reader import (
     LMIS_SHAPE_REQUIRED,
     LMIS_TABLE_ALIASES
 )
+from .snapshot import (
+    DataSnapshot,
+    create_empty_snapshot,
+    create_snapshot_with_pair,
+    create_snapshot_with_mis,
+    create_snapshot_with_lmis
+)
+from .state_manager import (
+    StateManager,
+    get_state_manager,
+    reset_state_manager
+)
+from .loader import (
+    DataLoader,
+    LoadOperation,
+    get_data_loader,
+    reset_data_loader
+)
 
 __all__ = [
     'AccessConnection',
@@ -45,5 +63,18 @@ __all__ = [
     'LMIS_ALL_TABLES',
     'LMIS_SHAPE_REQUIRED',
     'LMIS_TABLE_ALIASES',
+    # WP-04B: Snapshot and loading
+    'DataSnapshot',
+    'create_empty_snapshot',
+    'create_snapshot_with_pair',
+    'create_snapshot_with_mis',
+    'create_snapshot_with_lmis',
+    'StateManager',
+    'get_state_manager',
+    'reset_state_manager',
+    'DataLoader',
+    'LoadOperation',
+    'get_data_loader',
+    'reset_data_loader',
 ]
 
