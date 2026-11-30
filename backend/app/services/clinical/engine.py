@@ -6,11 +6,12 @@ Phase 5 Batch 2: R.No 11-20
 Phase 5 Batch 3: R.No 21-30
 Phase 5 Batch 4: R.No 31-40
 Phase 5 Batch 5: R.No 41-50
+Phase 5 Batch 6: R.No 51-60
 """
 
 from typing import Dict, List, Optional
 from ..data_sources.snapshot import DataSnapshot
-from .kpis import reach, hts, hiv_plus, batch_03, rdt_sti, batch_05
+from .kpis import reach, hts, hiv_plus, batch_03, rdt_sti, batch_05, hepatitis
 
 
 def calculate_kpi(
@@ -139,8 +140,29 @@ def calculate_kpi(
         return batch_05.calculate_r_no_49(snapshot, period, year)
     elif r_no == 50:
         return batch_05.calculate_r_no_50(snapshot, period, year)
+    # Batch 6: R.No 51-60
+    elif r_no == 51:
+        return hepatitis.calculate_r_no_51(snapshot, period, year)
+    elif r_no == 52:
+        return hepatitis.calculate_r_no_52(snapshot, period, year)
+    elif r_no == 53:
+        return hepatitis.calculate_r_no_53(snapshot, period, year)
+    elif r_no == 54:
+        return hepatitis.calculate_r_no_54(snapshot, period, year)
+    elif r_no == 55:
+        return hepatitis.calculate_r_no_55(snapshot, period, year)
+    elif r_no == 56:
+        return hepatitis.calculate_r_no_56(snapshot, period, year)
+    elif r_no == 57:
+        return hepatitis.calculate_r_no_57(snapshot, period, year)
+    elif r_no == 58:
+        return hepatitis.calculate_r_no_58(snapshot, period, year)
+    elif r_no == 59:
+        return hepatitis.calculate_r_no_59(snapshot, period, year)
+    elif r_no == 60:
+        return hepatitis.calculate_r_no_60(snapshot, period, year)
     else:
-        raise ValueError(f"R.No {r_no} not implemented (Batches 1-5: R.No 1-50)")
+        raise ValueError(f"R.No {r_no} not implemented (Batches 1-6: R.No 1-60)")
 
 
 def calculate_batch(
@@ -260,3 +282,21 @@ def calculate_all_batch_5(
         Dict mapping R.No to result dict
     """
     return calculate_batch(list(range(41, 51)), snapshot, period, year)
+
+
+def calculate_all_batch_6(
+    snapshot: DataSnapshot,
+    period: str = 'annual',
+    year: int = 2026
+) -> Dict[int, Dict]:
+    """Calculate all Batch 6 KPIs (R.No 51-60).
+
+    Args:
+        snapshot: DataSnapshot with MIS data
+        period: One of 'annual', 'jan-jun', 'jul-dec'
+        year: Reporting year
+
+    Returns:
+        Dict mapping R.No to result dict
+    """
+    return calculate_batch(list(range(51, 61)), snapshot, period, year)
