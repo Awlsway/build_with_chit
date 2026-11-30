@@ -117,16 +117,35 @@ def _classify_database_type(file_path: Path, expected_kind: str) -> tuple[str, O
         tables = conn_manager.get_table_names(connection)
         tables_lower = [t.lower() for t in tables]
 
-        has_mis_marker = '01client' in tables_lower
-        has_lmis_marker = 'essential' in tables_lower
+        # MIS signature: requires ALL three tables
+        mis_required = ['01client', '5receive', '6issue']
+        has_all_mis = all(table in tables_lower for table in mis_required)
 
-        if has_mis_marker and not has_lmis_marker:
+        # LMIS signature: requires ALL five tables
+        lmis_required = ['essential', '2description', '5receive', '6issue', '7consumption']
+        has_all_lmis = all(table in tables_lower for table in lmis_required)
+
+        if has_all_mis and not has_all_lmis:
             actual_kind = 'mis'
-        elif has_lmis_marker and not has_mis_marker:
+        elif has_all_lmis and not has_all_mis:
             actual_kind = 'lmis'
         else:
-            # Both or neither - cannot classify reliably
-            return 'unknown', "Cannot determine database type (missing signature tables)"
+            # Both, neither, or incomplete signatures
+            if has_all_mis and has_all_lmis:
+                return 'unknown', "Database has both MIS and LMIS signature tables"
+            else:
+                # Check which partial signatures exist
+                partial_mis = any(table in tables_lower for table in mis_required)
+                partial_lmis = any(table in tables_lower for table in lmis_required)
+
+                if partial_mis and not partial_lmis:
+                    missing = [t for t in mis_required if t not in tables_lower]
+                    return 'unknown', f"Incomplete MIS signature (missing: {', '.join(missing)})"
+                elif partial_lmis and not partial_mis:
+                    missing = [t for t in lmis_required if t not in tables_lower]
+                    return 'unknown', f"Incomplete LMIS signature (missing: {', '.join(missing)})"
+                else:
+                    return 'unknown', "Cannot determine database type (missing signature tables)"
 
         # Check if actual matches expected
         if actual_kind != expected_kind:
