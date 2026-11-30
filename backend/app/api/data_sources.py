@@ -50,15 +50,104 @@ class DataSourcesResponse(BaseModel):
     invalid: List[InvalidEntry] = Field(default_factory=list, description="Invalid files with reasons")
 
 
-def discover_database_files(folder_path: Path, kind: str) -> tuple[List[FileEntry], List[InvalidEntry]]:
+def _is_valid_access_database(file_path: Path) -> tuple[bool, Optional[str]]:
+    """Verify file is a valid Access database by checking magic bytes.
+
+    Args:
+        file_path: Path to file to check
+
+    Returns:
+        Tuple of (is_valid, error_reason)
+    """
+    try:
+        with open(file_path, 'rb') as f:
+            # Read first 16 bytes for Access database signature
+            header = f.read(16)
+
+            # Access 2007+ (.accdb) signature: starts with 0x00 0x01 0x00 0x00
+            # Access 97-2003 (.mdb) signature: starts with 0x00 0x01 0x00 0x00
+            # Both have "Standard Jet DB" or "Standard ACE DB" in header
+            if len(header) < 16:
+                return False, "File too small to be a valid database"
+
+            # Check for Access database signature
+            if header[0:4] == b'\x00\x01\x00\x00':
+                return True, None
+            else:
+                return False, "File does not have Access database signature"
+
+    except (OSError, PermissionError) as e:
+        return False, f"Cannot read file: {type(e).__name__}"
+
+
+def _classify_database_type(file_path: Path, expected_kind: str) -> tuple[str, Optional[str]]:
+    """Classify database as MIS or LMIS by inspecting table structure.
+
+    Args:
+        file_path: Path to database file
+        expected_kind: Expected kind based on folder ('mis' or 'lmis')
+
+    Returns:
+        Tuple of (actual_kind, error_reason)
+        actual_kind is 'mis', 'lmis', or 'unknown'
+        error_reason is set if classification fails
+
+    FIX #2: Validates database is actually the expected type, not just in the right folder.
+    """
+    try:
+        # Import here to avoid loading COM at module level
+        from ..services.data_sources.connection import AccessConnection
+
+        # Quick table existence check to classify
+        # MIS databases have '01Client' table
+        # LMIS databases have 'Essential' table
+
+        with AccessConnection(str(file_path), password='') as conn:
+            tables = conn.get_table_names()
+            tables_lower = [t.lower() for t in tables]
+
+            has_mis_marker = '01client' in tables_lower
+            has_lmis_marker = 'essential' in tables_lower
+
+            if has_mis_marker and not has_lmis_marker:
+                actual_kind = 'mis'
+            elif has_lmis_marker and not has_mis_marker:
+                actual_kind = 'lmis'
+            else:
+                # Both or neither - cannot classify reliably
+                actual_kind = 'unknown'
+
+            # Check if actual matches expected
+            if actual_kind != 'unknown' and actual_kind != expected_kind:
+                return actual_kind, f"Database is {actual_kind.upper()} but found in {expected_kind.upper()} folder"
+
+            if actual_kind == 'unknown':
+                return 'unknown', "Cannot determine if database is MIS or LMIS"
+
+            return actual_kind, None
+
+    except Exception as e:
+        # Classification failed - cannot determine type
+        return 'unknown', f"Classification failed: {type(e).__name__}"
+
+
+def discover_database_files(folder_path: Path, kind: str, validate_classification: bool = True) -> tuple[List[FileEntry], List[InvalidEntry]]:
+def discover_database_files(folder_path: Path, kind: str, validate_classification: bool = True) -> tuple[List[FileEntry], List[InvalidEntry]]:
     """Discover Access database files in a folder.
 
     Args:
         folder_path: Folder to scan
         kind: Source kind ('mis' or 'lmis')
+        validate_classification: If True, verify database type matches folder
 
     Returns:
         Tuple of (valid_files, invalid_files)
+
+    Security:
+        - Resolves symlinks and verifies targets are within configured folder
+        - Validates database file format (not just extension)
+        - Does not follow links outside the configured folder
+        - Validates database type matches expected folder (FIX #2)
     """
     valid_files: List[FileEntry] = []
     invalid_files: List[InvalidEntry] = []
@@ -69,13 +158,19 @@ def discover_database_files(folder_path: Path, kind: str) -> tuple[List[FileEntr
     if not folder_path.is_dir():
         return valid_files, invalid_files
 
+    # Resolve folder_path to absolute canonical path
+    try:
+        folder_path_resolved = folder_path.resolve()
+    except (OSError, RuntimeError):
+        return valid_files, invalid_files
+
     # Scan for .accdb and .mdb files
     extensions = ['.accdb', '.mdb']
 
     try:
         for file_path in folder_path.iterdir():
             # Skip directories
-            if not file_path.is_file():
+            if file_path.is_dir():
                 continue
 
             # Check extension
@@ -85,11 +180,39 @@ def discover_database_files(folder_path: Path, kind: str) -> tuple[List[FileEntr
             file_name = file_path.name
 
             try:
-                # Get file stats
-                stat = file_path.stat()
+                # FIX #3: Resolve symlinks and verify target is within configured folder
+                try:
+                    file_path_resolved = file_path.resolve(strict=True)
+                except (OSError, RuntimeError) as e:
+                    invalid_files.append(InvalidEntry(
+                        fileName=file_name,
+                        reason=f"Cannot resolve file path: {type(e).__name__}"
+                    ))
+                    continue
+
+                # Verify resolved path is within the configured folder
+                try:
+                    file_path_resolved.relative_to(folder_path_resolved)
+                except ValueError:
+                    invalid_files.append(InvalidEntry(
+                        fileName=file_name,
+                        reason="File target is outside configured folder"
+                    ))
+                    continue
+
+                # Skip if not a regular file after resolution
+                if not file_path_resolved.is_file():
+                    invalid_files.append(InvalidEntry(
+                        fileName=file_name,
+                        reason="Not a regular file"
+                    ))
+                    continue
+
+                # Get file stats from resolved path
+                stat = file_path_resolved.stat()
 
                 # Validate file is readable
-                if not os.access(file_path, os.R_OK):
+                if not os.access(file_path_resolved, os.R_OK):
                     invalid_files.append(InvalidEntry(
                         fileName=file_name,
                         reason="File is not readable"
@@ -103,6 +226,25 @@ def discover_database_files(folder_path: Path, kind: str) -> tuple[List[FileEntr
                         reason="File is empty (0 bytes)"
                     ))
                     continue
+
+                # FIX #1: Validate file is actually an Access database (not just extension)
+                is_valid_db, db_error = _is_valid_access_database(file_path_resolved)
+                if not is_valid_db:
+                    invalid_files.append(InvalidEntry(
+                        fileName=file_name,
+                        reason=db_error or "Not a valid Access database"
+                    ))
+                    continue
+
+                # FIX #2: Validate database type matches expected folder
+                if validate_classification:
+                    actual_kind, classification_error = _classify_database_type(file_path_resolved, kind)
+                    if classification_error:
+                        invalid_files.append(InvalidEntry(
+                            fileName=file_name,
+                            reason=classification_error
+                        ))
+                        continue
 
                 # Create valid entry
                 valid_files.append(FileEntry(
