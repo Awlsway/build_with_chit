@@ -34,9 +34,7 @@ def _filter_last_month(rows, period: str, year: int, date_field: str = 'ISDate')
     Returns:
         Records in last month of period
     """
-    from . import reach
-    parse_date = reach.parse_date
-    PERIODS = reach.PERIODS
+    from ...reach import parse_date, PERIODS
 
     # Determine last month of period
     if period == 'annual':
