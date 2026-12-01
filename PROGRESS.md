@@ -1,10 +1,45 @@
 # LAN Dashboard Rebuild — Progress
 
-**Last Updated:** 25 January 2026  
-**Current Phase:** Phase 4 - Data Access and Loading  
-**Status:** WP-04B UAT ACCEPTED at commit b7f0334
+**Last Updated:** 1 December 2026  
+**Current Phase:** Phase 5 - Calculation Services  
+**Status:** WP-05A IMPLEMENTATION COMPLETE - Baseline Verification Pending
 
 ---
+
+## Phase 5 Progress Summary
+
+**Current Work Package:** WP-05A (Clinical Calculations)  
+**Status:** ✅ Implementation Complete, ⏳ Baseline Verification Pending  
+**Branch:** `wp-05a-batch-02`  
+**Completion Date:** 1 December 2026
+
+### WP-05A: Clinical KPIs (R.No 1-98)
+
+**Implementation:**
+- ✅ All 98 Clinical KPIs implemented across 10 batches
+- ✅ 221/221 unit tests passing (100%)
+- ✅ ~5,131 lines of production code
+- ✅ Comprehensive test coverage
+
+**Test Results:**
+- Batch 01-05: 137/137 tests ✅
+- Batch 07: 19/19 tests ✅
+- Batch 08: 29/29 tests ✅
+- Batch 09: 20/20 tests ✅
+- Batch 10: 16/16 tests ✅
+
+**Outstanding:**
+- ⏳ Phase 1 Reach baseline verification (885/719/166)
+- ⏳ Integration to phase-05/integration branch
+- ⏳ API endpoint wiring (WP-05F)
+
+**Documentation:** See `docs/execution/PHASE_05_WP05A_COMPLETE.md`
+
+**Next:** WP-05B (Logistics Calculations)
+
+---
+
+## Phase 4 - Data Access and Loading (COMPLETE)
 
 ## WP-04B Final UAT - Commit b7f0334 - ACCEPTED
 
