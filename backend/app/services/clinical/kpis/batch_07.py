@@ -38,22 +38,24 @@ def calculate_r_no_61(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     # Sum values
     total_value = r59['value'] + r60['value']
 
-    # Merge breakdowns
+    # Merge breakdowns safely
     breakdown = {
         'by_sex': {
-            'male': r59['breakdown']['by_sex']['male'] + r60['breakdown']['by_sex']['male'],
-            'female': r59['breakdown']['by_sex']['female'] + r60['breakdown']['by_sex']['female'],
-            'other': r59['breakdown']['by_sex']['other'] + r60['breakdown']['by_sex']['other']
+            'male': r59['breakdown'].get('by_sex', {}).get('male', 0) + r60['breakdown'].get('by_sex', {}).get('male', 0),
+            'female': r59['breakdown'].get('by_sex', {}).get('female', 0) + r60['breakdown'].get('by_sex', {}).get('female', 0),
+            'other': r59['breakdown'].get('by_sex', {}).get('other', 0) + r60['breakdown'].get('by_sex', {}).get('other', 0)
         },
         'by_age': {}
     }
 
     # Merge age breakdown
-    all_age_groups = set(r59['breakdown']['by_age'].keys()) | set(r60['breakdown']['by_age'].keys())
+    r59_age = r59['breakdown'].get('by_age', {})
+    r60_age = r60['breakdown'].get('by_age', {})
+    all_age_groups = set(r59_age.keys()) | set(r60_age.keys())
     for age_group in all_age_groups:
         breakdown['by_age'][age_group] = (
-            r59['breakdown']['by_age'].get(age_group, 0) +
-            r60['breakdown']['by_age'].get(age_group, 0)
+            r59_age.get(age_group, 0) +
+            r60_age.get(age_group, 0)
         )
 
     return {
@@ -383,22 +385,24 @@ def calculate_r_no_67(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     # Sum values
     total_value = r65['value'] + r66['value']
 
-    # Merge breakdowns
+    # Merge breakdowns safely
     breakdown = {
         'by_sex': {
-            'male': r65['breakdown']['by_sex']['male'] + r66['breakdown']['by_sex']['male'],
-            'female': r65['breakdown']['by_sex']['female'] + r66['breakdown']['by_sex']['female'],
-            'other': r65['breakdown']['by_sex']['other'] + r66['breakdown']['by_sex']['other']
+            'male': r65['breakdown'].get('by_sex', {}).get('male', 0) + r66['breakdown'].get('by_sex', {}).get('male', 0),
+            'female': r65['breakdown'].get('by_sex', {}).get('female', 0) + r66['breakdown'].get('by_sex', {}).get('female', 0),
+            'other': r65['breakdown'].get('by_sex', {}).get('other', 0) + r66['breakdown'].get('by_sex', {}).get('other', 0)
         },
         'by_age': {}
     }
 
     # Merge age breakdown
-    all_age_groups = set(r65['breakdown']['by_age'].keys()) | set(r66['breakdown']['by_age'].keys())
+    r65_age = r65['breakdown'].get('by_age', {})
+    r66_age = r66['breakdown'].get('by_age', {})
+    all_age_groups = set(r65_age.keys()) | set(r66_age.keys())
     for age_group in all_age_groups:
         breakdown['by_age'][age_group] = (
-            r65['breakdown']['by_age'].get(age_group, 0) +
-            r66['breakdown']['by_age'].get(age_group, 0)
+            r65_age.get(age_group, 0) +
+            r66_age.get(age_group, 0)
         )
 
     return {
