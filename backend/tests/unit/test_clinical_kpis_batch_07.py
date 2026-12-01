@@ -403,5 +403,5 @@ def test_empty_data(sample_clients):
     result = calculate_r_no_64(snapshot, 'annual', 2026)
 
     assert result['value'] == 0
-    assert result['breakdown']['by_sex']['male'] == 0
-    assert result['breakdown']['by_sex']['female'] == 0
+    assert result['breakdown']['gender']['Male'] == 0
+    assert result['breakdown']['gender']['Female'] == 0
