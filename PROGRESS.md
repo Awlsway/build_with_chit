@@ -2,15 +2,15 @@
 
 **Last Updated:** Current Session  
 **Current Phase:** Phase 5 - Calculation Services  
-**Status:** WP-05A INTEGRATED ✅ | WP-05B Batch 1 COMPLETE ✅ | Batch 2 IN PROGRESS 🔄
+**Status:** WP-05A INTEGRATED ✅ | WP-05B Batches 1-2 COMPLETE ✅ | Batch 3 IN PROGRESS 🔄
 
 ---
 
 ## Phase 5 Progress Summary
 
-**Current Work Package:** WP-05B (Logistics Calculations) - Batch 2  
-**Status:** 🔄 Batch 2 Implementation In Progress  
-**Branch:** `phase-05/integration` (integrated), `wp-05b-batch-02` (new work)  
+**Current Work Package:** WP-05B (Logistics Calculations) - Batch 3  
+**Status:** 🔄 Batch 3 Implementation In Progress  
+**Branch:** `phase-05/integration` (integrated), `wp-05b-batch-03` (new work)  
 **Integration Date:** Current Session
 
 ### WP-05A: Clinical KPIs (R.No 1-98) - ✅ INTEGRATED
@@ -48,16 +48,22 @@
 - ✅ All specifications verified correct
 - ✅ Ready for Batch 2
 
-**Batch 2: Consumption & MOS - 🔄 IN PROGRESS**
-- 🔄 Average Monthly Consumption (AMC) calculations
-- 🔄 Months of Stock (MOS) calculations
-- 🔄 Status thresholds (critical, warning, optimal)
-- 🔄 Unit tests (target: 20-25)
-- **Status:** Subagent launched, working in background
+**Batch 2: Consumption & MOS - ✅ COMPLETE**
+- ✅ Average Monthly Consumption (AMC) calculations
+- ✅ Months of Stock (MOS) calculations
+- ✅ Status thresholds (critical, warning, optimal)
+- ✅ 27/27 unit tests passing (100%)
+- ✅ 1,326 lines of code (consumption, mos, tests, docs)
+- ✅ **INTEGRATED to phase-05/integration**
+- ✅ All specifications verified correct
+- ✅ Zero errors found
 
-**Batch 3: Alerts & Expiry - ⏳ PENDING**
-- ⏳ Alert generation (low stock, expiry warnings)
-- ⏳ Expiry tracking and severity levels
+**Batch 3: Alerts & Expiry - 🔄 IN PROGRESS**
+- 🔄 Alert generation (low stock, expiry warnings)
+- 🔄 Expiry tracking and severity levels
+- 🔄 Six-month expiry window calculation
+- 🔄 Unit tests (target: 15-20)
+- **Status:** Subagent launching
 
 **Batch 4: Aggregations & Reports - ⏳ PENDING**
 - ⏳ Category-level aggregations
