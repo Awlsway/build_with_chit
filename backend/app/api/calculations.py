@@ -12,7 +12,7 @@ from datetime import datetime, date
 from fastapi import APIRouter, Depends, Query, HTTPException
 from pydantic import BaseModel, Field
 
-from ..core.guards import require_clinical_access
+from ..core.guards import require_clinical_access, require_admin
 from ..core.errors import ErrorCode
 from ..core.config import get_config
 from ..services.data_sources import get_state_manager
@@ -31,6 +31,17 @@ router = APIRouter()
 # ============================================================================
 # Pydantic Models - Request/Response Schemas
 # ============================================================================
+
+class CutoffUpdate(BaseModel):
+    """Cutoff state update request."""
+    cutoff: Dict[str, Any] = Field(..., description="Cutoff configuration (flexible structure)")
+
+
+class CutoffUpdateResponse(BaseModel):
+    """Cutoff update response."""
+    success: bool
+    version: int = Field(..., description="New snapshot version after cutoff update")
+    message: str
 
 class KPIResult(BaseModel):
     """Single KPI result with breakdowns and target comparison."""
@@ -525,5 +536,60 @@ def get_soh_report_data(
             detail={
                 "code": ErrorCode.INTERNAL_ERROR.value,
                 "message": f"SOH report error: {str(e)}"
+            }
+        )
+
+
+@router.post('/cutoff', response_model=CutoffUpdateResponse)
+def update_cutoff(
+    cutoff_update: CutoffUpdate,
+    user: dict = Depends(require_admin)
+) -> CutoffUpdateResponse:
+    """Update cutoff state.
+
+    Creates a new snapshot with updated cutoff configuration.
+    Snapshot version increments, triggering frontend refresh via polling.
+
+    **Permission:** admin only (state modification)
+
+    **Args:**
+    - cutoff: Cutoff configuration (flexible structure for different cutoff types)
+
+    **Returns:** Success status and new snapshot version
+
+    **Errors:**
+    - 500: Snapshot update error
+
+    **Example cutoff structures:**
+    - Period cutoff: {"period": "jan-jun", "type": "semester"}
+    - Date cutoff: {"date": "2026-06-30", "type": "selected_month"}
+    - Multiple: {"dashboard_period": "annual", "reconciliation_month": "2026-06"}
+    """
+    try:
+        state_manager = get_state_manager()
+
+        # Create new snapshot with updated cutoff (preserves all data)
+        new_snapshot = state_manager.create_next_snapshot(
+            cutoff=cutoff_update.cutoff
+        )
+
+        # Atomically swap to new snapshot
+        state_manager.swap_snapshot(new_snapshot)
+
+        return CutoffUpdateResponse(
+            success=True,
+            version=new_snapshot.version,
+            message=f"Cutoff updated successfully. Snapshot version: {new_snapshot.version}"
+        )
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": ErrorCode.INTERNAL_ERROR.value,
+                "message": f"Cutoff update error: {str(e)}"
             }
         )
