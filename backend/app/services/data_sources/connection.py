@@ -82,7 +82,7 @@ class AccessConnection:
             ValueError: Invalid path
             ComFailure: Connection failed
         """
-        from app.repositories.windows_automation import Dispatch
+        from backend.app.repositories.windows_automation import Dispatch
 
         connection = Dispatch.create('ADODB.Connection')
 
