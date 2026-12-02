@@ -1,25 +1,26 @@
 # LAN Dashboard Rebuild — Progress
 
-**Last Updated:** 1 December 2026  
+**Last Updated:** Current Session  
 **Current Phase:** Phase 5 - Calculation Services  
-**Status:** WP-05A IMPLEMENTATION COMPLETE - Baseline Verification Pending
+**Status:** WP-05A INTEGRATED ✅ | WP-05B Batch 1 COMPLETE ✅ | Batch 2 IN PROGRESS 🔄
 
 ---
 
 ## Phase 5 Progress Summary
 
-**Current Work Package:** WP-05A (Clinical Calculations)  
-**Status:** ✅ Implementation Complete, ⏳ Baseline Verification Pending  
-**Branch:** `wp-05a-batch-02`  
-**Completion Date:** 1 December 2026
+**Current Work Package:** WP-05B (Logistics Calculations) - Batch 2  
+**Status:** 🔄 Batch 2 Implementation In Progress  
+**Branch:** `phase-05/integration` (integrated), `wp-05b-batch-02` (new work)  
+**Integration Date:** Current Session
 
-### WP-05A: Clinical KPIs (R.No 1-98)
+### WP-05A: Clinical KPIs (R.No 1-98) - ✅ INTEGRATED
 
 **Implementation:**
 - ✅ All 98 Clinical KPIs implemented across 10 batches
 - ✅ 221/221 unit tests passing (100%)
 - ✅ ~5,131 lines of production code
 - ✅ Comprehensive test coverage
+- ✅ **INTEGRATED to phase-05/integration**
 
 **Test Results:**
 - Batch 01-05: 137/137 tests ✅
@@ -28,14 +29,42 @@
 - Batch 09: 20/20 tests ✅
 - Batch 10: 16/16 tests ✅
 
-**Outstanding:**
-- ⏳ Phase 1 Reach baseline verification (885/719/166)
-- ⏳ Integration to phase-05/integration branch
-- ⏳ API endpoint wiring (WP-05F)
+**Integration Status:**
+- ✅ Merged to phase-05/integration branch
+- ✅ Pushed to remote repository
+- ⏳ Phase 1 Reach baseline verification (deferred to WP-05F per completion doc)
+- ⏳ API endpoint wiring (deferred to WP-05F)
 
 **Documentation:** See `docs/execution/PHASE_05_WP05A_COMPLETE.md`
 
-**Next:** WP-05B (Logistics Calculations)
+### WP-05B: Logistics Calculations - 🔄 IN PROGRESS
+
+**Batch 1: Transaction Replay & SOH - ✅ COMPLETE**
+- ✅ Transaction replay engine (Receive/Issue/Consumption)
+- ✅ Stock on Hand (SOH) calculations
+- ✅ 38/38 unit tests passing (100%)
+- ✅ 860 lines of code (helpers, replay, stock, tests)
+- ✅ **INTEGRATED to phase-05/integration**
+- ✅ All specifications verified correct
+- ✅ Ready for Batch 2
+
+**Batch 2: Consumption & MOS - 🔄 IN PROGRESS**
+- 🔄 Average Monthly Consumption (AMC) calculations
+- 🔄 Months of Stock (MOS) calculations
+- 🔄 Status thresholds (critical, warning, optimal)
+- 🔄 Unit tests (target: 20-25)
+- **Status:** Subagent launched, working in background
+
+**Batch 3: Alerts & Expiry - ⏳ PENDING**
+- ⏳ Alert generation (low stock, expiry warnings)
+- ⏳ Expiry tracking and severity levels
+
+**Batch 4: Aggregations & Reports - ⏳ PENDING**
+- ⏳ Category-level aggregations
+- ⏳ SOH print format
+- ⏳ API endpoint integration
+
+**Next:** Complete Batch 2, then proceed to Batch 3
 
 ---
 
