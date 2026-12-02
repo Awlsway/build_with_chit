@@ -12,7 +12,9 @@
 
 ### Goal
 
-Turn Phase 4's reliable datasets into the clinical, logistics, cross-check, target and EDB results required by the target architecture. Build on Phase 2's shared configuration/resources, Phase 3's authorization, and Phase 4's data loading. Preserve current executable clinical/KPI and LMIS calculation meaning; revise KPI rules only after the new architecture is finished.
+Turn Phase 4's reliable datasets into the clinical, logistics, cross-check, and target results required by the target architecture. Build on Phase 2's shared configuration/resources, Phase 3's authorization, and Phase 4's data loading. Preserve current executable clinical/KPI and LMIS calculation meaning; revise KPI rules only after the new architecture is finished.
+
+**Note:** EDB (Electronic Data Book) verification feature has been dropped from project scope by owner decision. See docs/decisions/DECISION_DROP_EDB_FEATURE.md for rationale.
 
 ### In Scope
 
@@ -46,12 +48,10 @@ Turn Phase 4's reliable datasets into the clinical, logistics, cross-check, targ
 - Semester/annual/monthly comparisons
 - Remaining-target calculations
 
-**EDB Services:**
-- Compare clinical outputs against EDB inputs
-- Packaged column/logic/output resources
-- Selected semester processing
-- Upload/validation contracts
-- Comparison-result generation
+### Out of Scope
+
+**Dropped Features:**
+- **EDB Services:** Electronic Data Book verification feature dropped by owner decision (see docs/decisions/DECISION_DROP_EDB_FEATURE.md)
 
 ### Out of Scope
 
@@ -75,16 +75,17 @@ Phase 5 is complete when:
 3. ✅ Logistics calculations complete (MOS, SOH, consumption)
 4. ✅ 60 cross-check rules implemented with exact descriptions
 5. ✅ Target services with year-specific targets (no silent fallback)
-6. ✅ EDB upload/validation/comparison working
-7. ✅ All APIs match retained contracts from 07
-8. ✅ Authorization correct (admin/officer/guest)
-9. ✅ Representative views connected and working
-10. ✅ Calculations verified against existing executable
-11. ✅ Type preservation (dates, nulls, decimals, rounding)
-12. ✅ Period handling (annual, Jan-Jun, Jul-Dec, semester)
-13. ✅ Cutoff distinction (cumulative vs selected-month vs semester)
-14. ✅ Independent review complete
-15. ✅ Owner UAT confirms all calculations work
+6. ✅ All APIs match retained contracts from 07
+7. ✅ Authorization correct (admin/officer/guest)
+8. ✅ Representative views connected and working
+9. ✅ Calculations verified against existing executable
+10. ✅ Type preservation (dates, nulls, decimals, rounding)
+11. ✅ Period handling (annual, Jan-Jun, Jul-Dec, semester)
+12. ✅ Cutoff distinction (cumulative vs selected-month vs semester)
+13. ✅ Independent review complete
+14. ✅ Owner UAT confirms all calculations work
+
+**Note:** EDB (Electronic Data Book) verification feature dropped by owner decision. See docs/decisions/DECISION_DROP_EDB_FEATURE.md
 
 ---
 
@@ -164,7 +165,7 @@ Build calculation services in dependency order:
 1. Clinical and Logistics (independent, can run in parallel)
 2. Cross-Checks (depends on both clinical and logistics)
 3. Targets (depends on clinical)
-4. EDB (depends on clinical and targets)
+4. ~~EDB (depends on clinical and targets)~~ **DROPPED** - See DECISION_DROP_EDB_FEATURE.md
 
 Each work package follows vertical slice pattern:
 - Define behavior and contracts first
@@ -296,33 +297,10 @@ Each work package follows vertical slice pattern:
 - **Assigned:** Claude Code
 - **Estimated:** 1 week
 
-**WP-05E: EDB Services**
-- **Goal:** Implement EDB upload, validation and comparison
-- **Deliverables:**
-  - EDB resource loading
-  - Column mapping engine
-  - Comparison logic
-  - POST /api/edb-verify endpoint
-  - EDB result presentation
-- **Verification:**
-  - Upload/validation works
-  - Comparison results match existing
-  - Semester selection correct
-- **Acceptance Criteria:**
-  - ✅ EDB CSV upload handling
-  - ✅ Accepted CSV input validation
-  - ✅ Column mapping to clinical outputs
-  - ✅ Semester selection (jan-jun/jul-dec)
-  - ✅ Comparison logic: clinical vs EDB
-  - ✅ Discrepancy reporting
-  - ✅ Separate semester rules from cumulative dashboard cutoff
-  - ✅ Export functionality
-  - ✅ 15+ unit tests
-  - ✅ Integration tests with WP-05A and WP-05D results
-  - ✅ Automated regression vs existing executable
-- **Dependencies:** WP-05A, WP-05D complete
-- **Assigned:** Claude Code
-- **Estimated:** 1 week
+**WP-05E: EDB Services** ❌ **DROPPED BY OWNER DECISION**
+- See docs/decisions/DECISION_DROP_EDB_FEATURE.md for rationale
+- EDB (Electronic Data Book) verification is a QA tool, not core functionality
+- All core calculation services (clinical, logistics, cross-checks, targets) are complete
 
 **WP-05F: Integration and UAT**
 - **Goal:** Integrate all calculation services and verify complete flows
@@ -344,7 +322,7 @@ Each work package follows vertical slice pattern:
     - LogisticsDashboard connected to GET /api/lmis-data
     - CrossChecksTab connected to GET /api/audit-print-data
     - SohPrintReport connected to GET /api/soh-print-data
-    - EdbVerifyTab connected to POST /api/edb-verify
+    - ~~EdbVerifyTab connected to POST /api/edb-verify~~ (EDB dropped - see DECISION_DROP_EDB_FEATURE.md)
   - ✅ Cutoff changes trigger recalculation
   - ✅ Loading changes trigger recalculation
   - ✅ Authorization verified (admin/officer allowed, guest/assistant denied)
@@ -353,7 +331,7 @@ Each work package follows vertical slice pattern:
   - ✅ Failed preparation retains accepted data/cutoff state
   - ✅ Owner UAT procedure executed and passed
   - ✅ Owner incremental review passed
-- **Dependencies:** WP-05A through WP-05E complete
+- **Dependencies:** WP-05A through WP-05D complete (WP-05E dropped)
 - **Assigned:** Claude Code
 - **Estimated:** 1 week
 - **Checkpoint:** Week 10 - Owner incremental technical review and UAT
@@ -372,7 +350,8 @@ Document 07 confirms 72 browser API routes. Phase 5 implements these calculation
 | Get logistics data | GET | /api/lmis-data | admin/officer | None | Stock ledgers (item/lot), expiry alerts, consumption, MOS, receipt/issue logs | Logistics result delivery |
 | Get audit data | GET | /api/audit-print-data | admin/officer | None | Cross-check findings with counts, descriptions, clues | Cross-check/audit report-data preparation |
 | Get SOH data | GET | /api/soh-print-data | admin/officer | None | SOH print format: combined main/sub, nonzero lots, essential grouping, expiry ordering | Distinct SOH report-data preparation |
-| Verify EDB | POST | /api/edb-verify | admin/officer | Body: EDB CSV upload, semester selection (jan-jun/jul-dec) | Comparison results, discrepancies, export | EDB upload/validation/comparison |
+
+**Note:** POST /api/edb-verify endpoint removed (EDB feature dropped - see docs/decisions/DECISION_DROP_EDB_FEATURE.md)
 
 **Field-Level Specifications (To Be Detailed in WP Implementation):**
 
@@ -401,7 +380,7 @@ Each endpoint's exact field names, types, shapes (arrays/objects), and error for
 **Integration Tests (Service Combinations):**
 - Clinical + Logistics → Cross-Checks
 - Clinical + Targets → Target calculations
-- Clinical + Targets → EDB comparisons
+- ~~Clinical + Targets → EDB comparisons~~ (EDB dropped)
 - Cutoff changes refresh all dependent results
 
 **Regression Tests (Against Baseline):**
@@ -427,7 +406,7 @@ Each endpoint's exact field names, types, shapes (arrays/objects), and error for
 - Logistics edge cases (zero stock, expired lots)
 - Cross-check boundary cases
 - Target mapping variations
-- EDB comparison scenarios
+- ~~EDB comparison scenarios~~ (EDB dropped)
 
 **Test Isolation:**
 - Use Phase 2's isolated test stores
@@ -456,8 +435,9 @@ Each endpoint's exact field names, types, shapes (arrays/objects), and error for
 **Week 8:** WP-05D (Target Services)
 - Target loading, mappings, comparisons
 
-**Week 9:** WP-05E (EDB Services)
-- Upload, validation, comparison logic
+**Week 9:** ~~WP-05E (EDB Services)~~ **DROPPED**
+- ~~Upload, validation, comparison logic~~
+- **EDB feature dropped by owner decision** (see DECISION_DROP_EDB_FEATURE.md)
 
 **Week 10:** WP-05F (Integration and UAT)
 - Combined testing, owner UAT, acceptance
@@ -473,8 +453,9 @@ Each endpoint's exact field names, types, shapes (arrays/objects), and error for
 - Logistics services complete
 - Ready for cross-checks (depends on both)
 
-**Checkpoint 3 (End of Week 9):**
-- All services implemented
+**Checkpoint 3 (End of Week 8):**
+- All services implemented (Clinical, Logistics, Cross-Checks, Targets)
+- EDB dropped by owner decision
 - Ready for integration testing
 
 **Checkpoint 4 (End of Week 10):**
@@ -514,7 +495,7 @@ Within approved work packages:
 - `phase-05/claude/wp-05b` - Logistics services
 - `phase-05/claude/wp-05c` - Cross-check services
 - `phase-05/claude/wp-05d` - Target services
-- `phase-05/claude/wp-05e` - EDB services
+- ~~`phase-05/claude/wp-05e` - EDB services~~ (dropped - will not be created)
 - `phase-05/claude/wp-05f` - Integration and UAT
 
 ### Merge Flow
@@ -696,7 +677,8 @@ Within approved work packages:
    - Capture baseline outputs for all 98 KPIs, 60 cross-checks, logistics calculations
    - Store as independent expected results in `docs/phase_5_evidence/baseline/`
    - Document exact field-level API contracts by reading existing source
-   - Identify target/EDB resource file locations and formats
+   - Identify target resource file locations and formats
+   - ~~Identify EDB resource file locations and formats~~ (EDB dropped)
 5. Present detailed baseline capture results to owner
 6. After baseline approval, create feature branch for WP-05A
 7. Begin implementation (Level B autonomy)
@@ -791,12 +773,9 @@ backend/app/services/
 │   ├── loader.py            # Target resource loading
 │   ├── mappings.py          # Township mappings
 │   └── comparisons.py       # Target comparisons
-└── edb/
-    ├── __init__.py
-    ├── loader.py            # EDB resource loading
-    ├── validator.py         # Upload validation
-    └── comparator.py        # Comparison logic
 ```
+
+**Note:** `edb/` service module removed (EDB feature dropped - see DECISION_DROP_EDB_FEATURE.md)
 
 ### Appendix C: Testing Tools and Conventions
 
@@ -809,8 +788,7 @@ backend/tests/
 │   ├── test_clinical_*.py
 │   ├── test_logistics_*.py
 │   ├── test_cross_checks_*.py
-│   ├── test_targets_*.py
-│   └── test_edb_*.py
+│   └── test_targets_*.py
 ├── integration/
 │   ├── test_clinical_integration.py
 │   ├── test_logistics_integration.py
@@ -821,6 +799,8 @@ backend/tests/
     ├── test_60_rules.py
     └── test_logistics_baseline.py
 ```
+
+**Note:** `test_edb_*.py` removed (EDB feature dropped)
 
 **Test Data Location:**
 - Reference data: `docs/phase_1_evidence/`

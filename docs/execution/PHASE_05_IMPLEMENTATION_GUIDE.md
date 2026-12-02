@@ -15,7 +15,7 @@
 - **WP-05B:** Logistics calculations
 - **WP-05C:** Cross-checks (60 CCIDs)
 - **WP-05D:** Targets
-- **WP-05E:** EDB
+- **WP-05E:** ~~EDB~~ **DROPPED** (see DECISION_DROP_EDB_FEATURE.md)
 - **WP-05F:** Integration and UAT
 
 ### Architecture

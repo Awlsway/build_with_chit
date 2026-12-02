@@ -176,7 +176,7 @@ function App() {
       <section className="bg-white border rounded-xl p-5"><h2 className="font-bold mb-3">Demographic breakdown</h2>{Object.entries(data.kpis[0].breakdown).map(([key,values])=><p key={key}>{key}: {Object.entries(values as Record<string,number>).map(([name,value])=>`${name}: ${value}`).join(' · ')}</p>)}</section></>}
     </>}
     {error && <p role="alert" className="bg-rose-50 text-rose-700 p-4 rounded">{error}</p>}
-    <nav aria-label="Unbuilt modules" className="flex flex-wrap gap-3">{['Logistics','Targets','EDB','Client Services','Documents','Outreach','Backup'].map(name=><button key={name} disabled className="border rounded px-3 py-2 text-slate-400">{name} — unavailable</button>)}</nav>
+    <nav aria-label="Unbuilt modules" className="flex flex-wrap gap-3">{['Logistics','Targets','Client Services','Documents','Outreach','Backup'].map(name=><button key={name} disabled className="border rounded px-3 py-2 text-slate-400">{name} — unavailable</button>)}</nav>
   </main>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

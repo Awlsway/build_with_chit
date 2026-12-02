@@ -2,7 +2,7 @@
 
 Defines catalogs, targets, fonts, and other immutable versioned resources.
 Phase 2: Structure and validation.
-Phase 4+: Population with actual KPI catalog, targets, EDB CSVs.
+Phase 4+: Population with actual KPI catalog, targets (EDB dropped).
 """
 from enum import Enum
 from typing import List, Optional
@@ -14,7 +14,7 @@ class ResourceType(str, Enum):
     """Types of resources in the manifest."""
     KPI_CATALOG = "kpi_catalog"      # 98formatKPI.csv metadata
     TARGETS = "targets"               # Year-specific targets
-    EDB_CSV = "edb_csv"              # EDB reference data
+    # EDB_CSV = "edb_csv"            # EDB reference data - DROPPED (see DECISION_DROP_EDB_FEATURE.md)
     FONT = "font"                     # Local font files
     DEPLOYMENT_POLICY = "deployment_policy"
     STYLING = "styling"               # CSS, design tokens

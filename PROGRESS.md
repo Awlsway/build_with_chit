@@ -2,14 +2,14 @@
 
 **Last Updated:** Current Session  
 **Current Phase:** Phase 5 - Calculation Services  
-**Status:** WP-05A through WP-05D COMPLETE ✅ | 461 Tests Passing | Ready for WP-05E or WP-05F
+**Status:** WP-05A through WP-05D COMPLETE ✅ | 461 Tests Passing | WP-05E Dropped | Ready for WP-05F
 
 ---
 
 ## Phase 5 Progress Summary
 
-**Current Work Package:** WP-05C and WP-05D - COMPLETE ✅  
-**Status:** ✅ Clinical, Logistics, Cross-Checks, and Targets Complete  
+**Current Work Package:** WP-05C and WP-05D - COMPLETE ✅ | WP-05E DROPPED  
+**Status:** ✅ Clinical, Logistics, Cross-Checks, and Targets Complete | EDB Dropped by Owner Decision  
 **Branch:** `phase-05/integration` (all integrated)  
 **Completion Date:** Current Session
 
@@ -21,12 +21,12 @@
 | WP-05B: Logistics Calculations | ✅ COMPLETE | 124 passing | Integrated to phase-05/integration |
 | WP-05C: Cross-Checks (60 rules) | ✅ COMPLETE | 75 passing | Commit d1decbf |
 | WP-05D: Target Services | ✅ COMPLETE | 41 passing | Commit 6e5e4f2 |
-| WP-05E: EDB Services | ⏳ READY | - | Next work package |
-| WP-05F: Integration/UAT | ⏳ PENDING | - | After WP-05E |
+| WP-05E: EDB Services | ❌ **DROPPED** | - | Dropped by owner decision (see DECISION_DROP_EDB_FEATURE.md) |
+| WP-05F: Integration/UAT | ⏳ READY | - | Next work package |
 
 **Total Phase 5 Tests:** 461 passing (221 + 124 + 75 + 41)
 
-**Next Action:** Owner UAT for WP-05C and WP-05D, or proceed with WP-05E (EDB Services) or WP-05F (Integration and UAT).
+**Next Action:** Proceed with WP-05F (Integration and UAT) for the four complete calculation services.
 
 ---
 
@@ -212,9 +212,9 @@
 
 **Integration Branch:** `phase-05/integration` (commit d1decbf)
 
-**Status:** Four major work packages complete. Ready for WP-05E (EDB Services) or WP-05F (Integration and UAT).
+**Status:** Four major work packages complete. WP-05E (EDB Services) dropped by owner decision (see docs/decisions/DECISION_DROP_EDB_FEATURE.md). Ready for WP-05F (Integration and UAT).
 
-**Next:** Owner UAT for WP-05C and WP-05D, or authorization to proceed with WP-05E or WP-05F.
+**Next:** Proceed with WP-05F (Integration and UAT) for the four complete calculation services.
 
 ---
 

@@ -26,7 +26,7 @@ technical decisions, certify the old application or authorize production actions
 | 2 | Establish shared foundations | Configuration, layers, storage, errors and build conventions |
 | 3 | Identity and access | Fresh accounts, sessions, role/permission policy and guards |
 | 4 | Data access and loading | Read-only sources and consistent automatic/manual loading |
-| 5 | Calculation services | Preserved clinical, logistics, checks, targets and EDB results |
+| 5 | Calculation services | Preserved clinical, logistics, checks, and targets results (EDB dropped) |
 | 6 | Core interface and reports | Connected retained views and distinct outputs |
 | 7 | Supporting modules | Client Services, Documents and Supervision |
 | 8 | Outreach and phones | Separate storage, security, sync, reports and scoped backup |
@@ -160,7 +160,7 @@ Detailed publication, invalidation, restart and concurrency behavior is complete
 with the owning modules.
 
 Establish a runtime-resource and asset manifest covering the KPI catalog,
-year-specific targets, EDB CSVs, deployment policy and frontend styling/assets.
+year-specific targets, ~~EDB CSVs~~ (EDB dropped), deployment policy and frontend styling/assets.
 Preserve the distinction between catalog metadata and executable calculations.
 Decide and record the font/offline-appearance approach left open in 03, including
 local/bundled versus remote fonts and expected offline rendering. Do not assume a public/
@@ -346,7 +346,7 @@ part while building, then verify the complete source-loading flow.
 - Distinguish the dashboard's cumulative cutoff through the selected month end
   from the selected-month MIS-LMIS reconciliation used by CCID 51-63. Preserve
   access to the data needed by both; do not apply cumulative filtering as a
-  universal calculation period. Targets/EDB retain their separate semester rules.
+  universal calculation period. Targets retain their separate semester rules (EDB dropped).
   Define this distinction in Phase 4's data/cutoff contract and carry it into
   Phase 5's calculation implementation and verification.
 - Use Phase 2's configured reporting year for the selected source/year policy.
@@ -379,11 +379,13 @@ performs no implementation or application testing.
 ## Phase 5 - Build calculation services
 
 **Goal:** turn Phase 4's reliable datasets into the clinical, logistics,
-cross-check, target and EDB results required by 03. Build on the shared
+cross-check, and target results required by 03. Build on the shared
 configuration/resources from Phase 2 and authorization from Phase 3. Preserve
 current executable clinical/KPI and LMIS calculation meaning; revise KPI rules
 only after the new architecture is finished. Matching the existing implementation
 is separate from certifying every business formula as correct.
+
+**Note:** EDB (Electronic Data Book) verification feature has been dropped from project scope by owner decision. See docs/decisions/DECISION_DROP_EDB_FEATURE.md
 
 ### Scope and dependency order
 
@@ -392,7 +394,7 @@ is separate from certifying every business formula as correct.
 | 1 | Clinical and logistics | Develop these groups separately against Phase 4's dataset contract. Clinical includes the 98 catalog identities, required helper/legacy metrics, demographics and period outputs; logistics includes transaction replay, main/sub stores, lots, expiry, consumption, MOS and SOH result preparation |
 | 2 | Cross-checks | Implement the 60 actual rule identities and details; MIS-LMIS rules use both sources and the required logistics quantities/mappings. Preserve CCID identity separately from display order |
 | 3 | Targets | Combine clinical achievements with township/alias mappings, Mx-ID relationships and the correct reporting-year targets; preserve semester/annual/monthly comparison and remaining-target calculations |
-| 4 | EDB | Compare required clinical outputs against accepted EDB inputs using packaged column/logic/output resources and the selected semester |
+| ~~4~~ | ~~EDB~~ | ~~Compare required clinical outputs against accepted EDB inputs using packaged column/logic/output resources and the selected semester~~ **DROPPED** |
 
 The order describes prerequisites, not a requirement to finish every clinical
 and logistics calculation before starting a dependent slice. Begin each dependent
@@ -404,7 +406,7 @@ R.No or CCID categories; use 02's identities and the actual executable definitio
 | Order | Part | Planned scope |
 | --- | --- | --- |
 | 1 | Behavior and calculation contracts | Record exact inputs, filters/periods, outputs, permissions and representative expected results from the executable baseline; keep catalog/specification discrepancies visible |
-| 2 | Data access | Consume consistent dataset snapshots from Phase 4 and versioned catalog/target/EDB resources; no new source writes or source-schema changes |
+| 2 | Data access | Consume consistent dataset snapshots from Phase 4 and versioned catalog/target resources; no new source writes or source-schema changes (EDB resources dropped) |
 | 3 | Service logic | Implement calculations in their owning domain services, preserving types, dates, missing values, duplicates, aliases and rounding |
 | 4 | APIs | Expose the required results through authorized contracts with the field names, shapes, quantities and errors needed by the retained interface |
 | 5 | Representative views | Connect each available result group through its retained view as a working slice, using explicit unavailable states for unfinished features |
@@ -413,8 +415,8 @@ R.No or CCID categories; use 02's identities and the actual executable definitio
 Verify each part while building and then the complete slice. API adapters return
 results from services; they do not become a second calculation engine. Reuse
 domain services for screens and report-data preparation rather than duplicating
-formulas in frontend or export code. EDB upload/validation and comparison contracts
-belong here; complete report/export presentation and interface acceptance belong
+formulas in frontend or export code. ~~EDB upload/validation and comparison contracts
+belong here~~ (EDB dropped); complete report/export presentation and interface acceptance belong
 to Phase 6. Representative screen connections are not a second UI redesign.
 
 Map the calculation/result contracts explicitly to 07's existing endpoints:
@@ -425,7 +427,7 @@ Map the calculation/result contracts explicitly to 07's existing endpoints:
 | GET /api/lmis-data | Logistics result delivery, including required stock, lot, consumption and alert outputs |
 | GET /api/audit-print-data | Cross-check/audit report-data preparation and delivery |
 | GET /api/soh-print-data | Distinct SOH report-data preparation and delivery |
-| POST /api/edb-verify | Accepted EDB upload/validation and comparison-result contract |
+| ~~POST /api/edb-verify~~ | ~~Accepted EDB upload/validation and comparison-result contract~~ **DROPPED** |
 
 Specify each consumed request/response and effective access policy before
 implementation. Phase 5 verifies the result data; Phase 6 completes rendered
@@ -446,7 +448,7 @@ loading, Client Services or supervision workflows into Phase 5.
   selected-month MIS-LMIS comparisons. The workbook is a reference, not a
   replacement rule engine or authority to silently change executable behavior.
 - Follow Phase 4's distinction between cumulative month-end dashboard cutoff,
-  selected-month reconciliation and semester-based targets/EDB. Preserve
+  selected-month reconciliation and semester-based targets. ~~Preserve~~ (EDB dropped). Preserve
   undated-row behavior and record the reference date/timezone for date-sensitive
   results, especially expiry.
 - Preserve achievement values above 100 where applicable, zero-clamped remaining
@@ -474,11 +476,11 @@ loading, Client Services or supervision workflows into Phase 5.
 
 ### Deliverables and completion conditions
 
-- Separate clinical, logistics, cross-check, target and EDB services with documented
+- Separate clinical, logistics, cross-check, and target services (EDB dropped) with documented
   input/output/resource contracts and consistent dataset consumption.
 - Authorized result APIs and representative connected views for each service group.
 - A coverage record accounting for all 98 catalog identities, required helpers,
-  60 actual cross-checks and the agreed logistics/target/EDB output families, with
+  60 actual cross-checks and the agreed logistics/target output families (EDB dropped), with
   reference comparisons, edge cases and explained differences. Preserve reused
   evidence labels/boundaries and distinguish them from new implementation results.
 - Recorded integration checks for loading/cutoff/resource changes, failed
@@ -503,7 +505,7 @@ do not rebuild a second interface or introduce separate calculation formulas.
 ### Scope and dependencies
 
 Complete Clinical Performance Overview, Logistics, data-quality cross-checks,
-Targets/Mx-ID and EDB views and their corresponding core print/download outputs.
+and Targets/Mx-ID views (EDB dropped) and their corresponding core print/download outputs.
 Complete reporting-year setup controls and their permission/persistence behavior,
 using Phase 2's configuration mechanism, Phase 3's access controls, Phase 4's
 source/year policy and Phase 5's resource/calculation rules.
@@ -523,7 +525,7 @@ explicitly unavailable; completing the core UI does not certify the full system.
 | --- | --- | --- |
 | 1 | Behavior and presentation references | Capture required screens, navigation, filters, responsive behavior, report layouts, filenames and export contents using 02/03/07/08 and additional source-identified references; retain evidence limits where rendering was not observed |
 | 2 | Data/service/API contracts | Confirm Phase 5 supplies every field needed by core screens/reports. Complete missing report-data adapters through their owning services and preserve consumed names/types, request parameters, errors and authorization |
-| 3 | Core screens | Complete the retained clinical/logistics/cross-check/target/EDB views, charts/tables, filters, navigation and source/cutoff integration, including loading, empty, unavailable and error states |
+| 3 | Core screens | Complete the retained clinical/logistics/cross-check/target views (EDB dropped), charts/tables, filters, navigation and source/cutoff integration, including loading, empty, unavailable and error states |
 | 3a | Reporting-year setup | Decide the setup control, authorized users and persistence policy before implementing the year-setting API/service connection and interface; integrate the selected year with source matching, resources and calculated results |
 | 4 | Reports and exports | Complete the corresponding core print layouts and downloadable outputs, preserving distinct report types, contents, ordering, pagination, filenames and formatting |
 | 5 | Integrated verification | Exercise complete user journeys from authenticated actions and source/period selection through displayed results, rendered print output and downloaded file contents on desktop/mobile layouts |
@@ -549,13 +551,13 @@ Any API/service adjustment remains subject to Phase 5's calculation references.
   reload/restart and keep screen, source, period and result labels consistent.
 - Retain React/TypeScript/Tailwind navigation, styling, icons, chart types, filters
   and responsive/compact behavior. Preserve the current mobile hiding of full
-  Performance Overview and EDB rather than silently adding new mobile features.
+  Performance Overview (EDB dropped) rather than silently adding new mobile features.
 - Use the selected Phase 2 font/asset approach and check the agreed offline
   appearance; do not assume external fonts are always available.
 - Render results from shared domain services. Keep filters, period labels,
   source/cutoff status and displayed figures consistent across screen, print and
   export, respecting cumulative, selected-month and semester distinctions.
-- Keep clinical audit, target/Mx-ID, EDB and LMIS SOH reports distinct. Match each
+- Keep clinical audit, target/Mx-ID, and LMIS SOH reports distinct (EDB dropped). Match each
   output's required fields, quantities, rounding, missing values, grouping/sorting,
   page breaks, filenames and downloadable contents to its references.
 - Complete the main-review export (`GET /api/export/pilot-review.xlsx`) in Phase 6
@@ -2530,7 +2532,7 @@ Plan implementation in this order:
    and representative calculation/report results. Loading retains Phase 4's
    supported automatic/manual options. Before accepting recovered operation,
    verify Phase 6's configured reporting year against restored source coverage
-   and Phase 5's matching target/EDB resources under Phase 4's source/year policy.
+   and Phase 5's matching target resources (EDB dropped) under Phase 4's source/year policy.
    Do not assume preserved destination settings fit the restored data, silently
    change the year or reuse another year's targets. Resolve mismatches through
    an explicit authorized configuration/resource decision and reverify resulting
@@ -2610,7 +2612,7 @@ Phase 9 is functionally complete when:
 - **The full recovery loop works:** create a verified archive, check/decrypt it,
   stage a separate destination, perform the authorized controlled switch and
   verify restored accounts/data/documents/registry/reviews/Outreach. Verify the
-  configured reporting year, restored sources and matching target/EDB resources
+  configured reporting year, restored sources and matching target resources (EDB dropped)
   together under Phases 4-6; resolve mismatches explicitly without silent year
   changes or cross-year resource substitution. Exercise
   unchanged-source preservation, rollback/interrupted recovery and a fresh
@@ -2719,7 +2721,7 @@ Plan implementation in this order:
    installation readiness. Do not require office-PC internet downloads or a
    development toolchain as an undocumented installation step.
 3. **Resources and initial state:** package the approved catalog, year-specific
-   targets/EDB resources, deployment policy and frontend assets under Phase 2's
+   target resources (EDB dropped), deployment policy and frontend assets under Phase 2's
    manifest. Retain the selected offline-font/appearance approach. Ship only safe
    configuration templates and initialization logic; guided setup creates fresh
    accounts, stores, certificates and secrets through the owning workflows.
@@ -2886,7 +2888,7 @@ Plan implementation in this order:
 3. **Sources, year and representative output:** verify configured automatic MIS/
    LMIS pair loading where valid, plus retained manual pair/individual loading
    and failure diagnostics. Check source/period/site labels and warnings, selected
-   year and required matching target/EDB resources under Phases 4-6. Exercise one
+   year and required matching target resources (EDB dropped) under Phases 4-6. Exercise one
    representative read-only calculation/report journey against recorded inputs;
    this demonstrates installed integration, not a claim of every KPI's correctness.
    Missing source settings still leave login/manual recovery available, but any

@@ -1,22 +1,22 @@
 # Phase 5 Implementation Status
 
-**Last Updated:** 1 December 2026  
+**Last Updated:** Current Session  
 **Phase:** 5 of 12 - Calculation Services  
-**Overall Status:** WP-05A Complete, WP-05B Next
+**Overall Status:** WP-05A through WP-05D Complete, WP-05E Dropped, WP-05F Ready
 
 ---
 
 ## Executive Summary
 
 **Current State:**
-- ✅ WP-05A (Clinical KPIs): Implementation Complete
-- ⏳ WP-05B (Logistics): Not Started
-- ⏳ WP-05C (Cross-Checks): Not Started
-- ⏳ WP-05D (Targets): Not Started
-- ⏳ WP-05E (EDB): Not Started
-- ⏳ WP-05F (Integration & UAT): Not Started
+- ✅ WP-05A (Clinical KPIs): Complete (221 tests)
+- ✅ WP-05B (Logistics): Complete (124 tests)
+- ✅ WP-05C (Cross-Checks): Complete (75 tests)
+- ✅ WP-05D (Targets): Complete (41 tests)
+- ❌ WP-05E (EDB): **DROPPED** by owner decision (see DECISION_DROP_EDB_FEATURE.md)
+- ⏳ WP-05F (Integration & UAT): Ready to start
 
-**Progress:** 1 of 6 work packages complete (17%)
+**Progress:** 4 of 5 work packages complete (80%) | 461 tests passing
 
 ---
 
@@ -117,17 +117,15 @@
 
 ---
 
-### ⏳ WP-05E: EDB Services (NOT STARTED)
+### ❌ WP-05E: EDB Services (DROPPED)
 
-**Status:** Awaiting WP-05A-D  
-**Estimated Duration:** 1 week  
-**Dependencies:** WP-05A-D
+**Status:** Dropped by owner decision  
+**Date Dropped:** Current Session  
+**Reason:** EDB is a verification tool, not core functionality. Implementation blocked on external dependencies.
 
-**Scope:**
-- External data bank integrations
-- Export formatting
-- Compliance reporting
-- Data submission preparation
+**Decision Record:** See `docs/decisions/DECISION_DROP_EDB_FEATURE.md`
+
+**Impact:** None on core functionality. All four calculation services (Clinical, Logistics, Cross-Checks, Targets) are complete with 461 passing tests.
 
 ---
 
@@ -217,7 +215,7 @@ From [PHASE_05.md](PHASE_05.md) Phase Gate Criteria:
 - **WP-05B:** Logistics (Est. 2-3 weeks)
 - **WP-05C:** Cross-Checks (Est. 1-2 weeks)
 - **WP-05D:** Targets (Est. 1 week)
-- **WP-05E:** EDB (Est. 1 week)
+- **WP-05E:** ~~EDB (Est. 1 week)~~ **DROPPED**
 - **WP-05F:** Integration & UAT (Est. 1 week)
 
 **Total Remaining:** 6-8 weeks
@@ -308,7 +306,7 @@ Planning documents archived in: `docs/execution/archive/phase_05_planning/`
 
 ### Medium Term (4-8 Weeks)
 
-1. Complete WP-05C, WP-05D, WP-05E
+1. ~~Complete WP-05C, WP-05D, WP-05E~~ **COMPLETE** (WP-05C, WP-05D done; WP-05E dropped)
 2. Begin WP-05F integration testing
 3. Execute Phase 1 baseline verification
 4. Complete UAT
