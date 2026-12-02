@@ -581,33 +581,8 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             config.source.lmis_password
         )
 
-    @app.get('/api/data')
-    def data(period: Literal['annual', 'jan-jun', 'jul-dec'] = 'annual',
-             user: dict = Depends(require_clinical_access)):
-        """Get clinical data for authenticated user.
-
-        Phase 2: Uses configured sources and reporting year.
-        Phase 4 will add complete loading/publication workflows.
-        """
-        try:
-            rows, evidence = (source_loader or load_configured_pair)()
-        except ValueError as e:
-            # Configuration error - sources not configured
-            raise source_unavailable(configured=False) from None
-        except Exception:
-            # Read/parse error - never expose driver exceptions, paths or passwords
-            raise source_unavailable(configured=True) from None
-
-        return {
-            'kpis': [calculate_reach(rows, period, config.app.reporting_year)],
-            'reportingYear': config.app.reporting_year,
-            'period': period,
-            'source': {
-                'misSha256': evidence['mis']['sha256'],
-                'lmisSha256': evidence['lmis']['sha256'],
-                'adapter': evidence.get('adapter', config.app.adapter)
-            }
-        }
+    # Legacy Phase 1/2 /api/data handler removed - replaced by Phase 5 calculations router
+    # Phase 5 calculations_router (line 615) provides complete clinical data with all 98 KPIs
 
     # Include API routers (Phase 4)
     app.include_router(data_sources_router, prefix='/api', tags=['data-sources'])

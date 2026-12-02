@@ -319,8 +319,9 @@ def get_logistics_data(
         )
 
         # Transform to API response format
+        # Note: service returns item_balances as dict keyed by desID
         items = []
-        for item_data in report.get('items', []):
+        for item_data in report.get('item_balances', {}).values():
             item = ItemBalance(
                 desID=item_data['desID'],
                 description=item_data['description'],
@@ -336,7 +337,19 @@ def get_logistics_data(
             )
             items.append(item)
 
-        alerts = [Alert(**alert) for alert in report.get('alerts', [])]
+        # Transform alerts: flatten itemInfo to match Alert model
+        alerts = []
+        for raw_alert in report.get('alerts', []):
+            item_info = raw_alert.get('itemInfo', {})
+            alert = Alert(
+                type=raw_alert['type'],
+                severity=raw_alert['severity'],
+                desID=item_info.get('desID', 0),
+                description=item_info.get('description', 'Unknown'),
+                message=raw_alert['message'],
+                details=raw_alert  # Preserve full structure including lotInfo
+            )
+            alerts.append(alert)
 
         return LogisticsDataResponse(
             items=items,
@@ -401,8 +414,19 @@ def get_cross_checks_data(
             reconciliation_month=reconciliation_month
         )
 
-        # Transform to API response format
-        checks = [CheckResult(**check) for check in result.get('checks', [])]
+        # Transform to API response format: add s_no (sequential display number)
+        checks = []
+        for idx, check in enumerate(result.get('checks', []), start=1):
+            check_data = {
+                'ccid': check['ccid'],
+                's_no': idx,  # Sequential display number (1-60)
+                'description': check['description'],
+                'category': check['category'],
+                'status': check['status'],
+                'failureCount': check.get('failureCount', 0),
+                'failures': check.get('failures', [])
+            }
+            checks.append(CheckResult(**check_data))
 
         return CrossChecksResponse(
             checks=checks,
@@ -488,10 +512,8 @@ def get_soh_report_data(
         )
 
         # Use format_soh_report to get SOH-specific formatting
-        # First, convert logistics report items back to item_balances dict format
-        item_balances = {}
-        for item in logistics_report.get('items', []):
-            item_balances[item['desID']] = item
+        # Service already returns item_balances as dict keyed by desID
+        item_balances = logistics_report.get('item_balances', {})
 
         soh_report = format_soh_report(
             item_balances=item_balances,

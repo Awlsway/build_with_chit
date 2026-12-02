@@ -2,7 +2,7 @@
 
 **Last Updated:** Current Session  
 **Current Phase:** Phase 5 - Calculation Services  
-**Status:** WP-05A through WP-05D COMPLETE ✅ | 461 Tests Passing | WP-05E Dropped | Ready for WP-05F
+**Status:** WP-05F technical UAT failed on 2 December 2026. [Results](docs/phase_5_evidence/WP_05F_TECHNICAL_UAT_RESULTS.md).
 
 ---
 
@@ -22,11 +22,11 @@
 | WP-05C: Cross-Checks (60 rules) | ✅ COMPLETE | 75 passing | Commit d1decbf |
 | WP-05D: Target Services | ✅ COMPLETE | 41 passing | Commit 6e5e4f2 |
 | WP-05E: EDB Services | ❌ **DROPPED** | - | Dropped by owner decision (see DECISION_DROP_EDB_FEATURE.md) |
-| WP-05F: Integration/UAT | ⏳ READY | - | Next work package |
+| WP-05F: Integration/UAT | Failed technical UAT | 2 Dec 2026 | Candidate 0286a6d requires fixes |
 
 **Total Phase 5 Tests:** 461 passing (221 + 124 + 75 + 41)
 
-**Next Action:** Proceed with WP-05F (Integration and UAT) for the four complete calculation services.
+**Next Action:** Resolve the WP-05F findings before sign-off.
 
 ---
 
