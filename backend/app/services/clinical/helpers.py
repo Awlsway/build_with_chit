@@ -16,18 +16,20 @@ def filter_by_period(
     rows: List[Dict],
     period: str,
     year: int,
-    date_field: str = 'ISDate'
+    date_field: str = 'ISDate',
+    cutoff: Optional[datetime] = None
 ) -> List[Dict]:
-    """Filter rows by period (annual, jan-jun, jul-dec).
+    """Filter rows by period (annual, jan-jun, jul-dec) and optional cutoff date.
 
     Args:
         rows: List of records to filter
         period: One of 'annual', 'jan-jun', 'jul-dec'
         year: Reporting year
         date_field: Field name containing the date (default: 'ISDate')
+        cutoff: Optional cutoff date - exclude records after this date
 
     Returns:
-        Filtered list of records within the period
+        Filtered list of records within the period and before/on cutoff
     """
     if period not in PERIODS:
         raise ValueError(f"Invalid period: {period}. Must be one of {list(PERIODS.keys())}")
@@ -43,7 +45,39 @@ def filter_by_period(
             continue
         if not start_month <= date_value.month <= end_month:
             continue
+        # Check cutoff date if provided
+        if cutoff and date_value > cutoff:
+            continue
         filtered.append(row)
+
+    return filtered
+
+
+def filter_clients_by_cutoff(
+    client_rows: List[Dict],
+    cutoff: Optional[datetime] = None
+) -> List[Dict]:
+    """Filter clients by registration date <= cutoff.
+
+    Used to ensure only clients registered before/on cutoff date are included
+    in calculations. Applies to MIS data only (not LMIS).
+
+    Args:
+        client_rows: List of client records (from 01Client table)
+        cutoff: Optional cutoff date - exclude clients registered after this date
+
+    Returns:
+        Filtered list of clients registered before/on cutoff (or all if cutoff is None)
+    """
+    if not cutoff:
+        return client_rows
+
+    filtered = []
+    for row in client_rows:
+        rdate = parse_date(row.get('RDate'))
+        # Include if no RDate or RDate <= cutoff
+        if not rdate or rdate <= cutoff:
+            filtered.append(row)
 
     return filtered
 

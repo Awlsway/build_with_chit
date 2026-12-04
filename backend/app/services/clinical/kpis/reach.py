@@ -4,12 +4,13 @@ Reuses Phase 1 proven implementation for R.No 1.
 Implements R.No 2-5 following PHASE_05_CLINICAL_SPECIFICATIONS.md.
 """
 
-from typing import Dict, List
+from datetime import datetime
+from typing import Dict, List, Optional
 from ...reach import calculate_reach  # R.No 1 from Phase 1
-from ..helpers import filter_by_period, filter_by_risk, calculate_breakdown
+from ..helpers import filter_by_period, filter_by_risk, calculate_breakdown, filter_clients_by_cutoff
 
 
-def calculate_r_no_1(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_1(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 1: PWID Reach (Phase 1 proven implementation).
 
     CRITICAL: Must match Phase 1 baseline:
@@ -27,10 +28,10 @@ def calculate_r_no_1(snapshot, period: str = 'annual', year: int = 2026) -> Dict
     """
     # Reuse Phase 1 implementation exactly
     client_rows = snapshot.mis_data.get('01Client', [])
-    return calculate_reach(client_rows, period=period, year=year)
+    return calculate_reach(client_rows, period=period, year=year, cutoff=cutoff)
 
 
-def calculate_r_no_2(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_2(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 2: PWID New Reach - LEFT(CCode, 4) = year.
 
     Formula: COUNT(distinct CCode) where LEFT(CCode, 4) = '2026' and Risk1 = 1
@@ -47,7 +48,7 @@ def calculate_r_no_2(snapshot, period: str = 'annual', year: int = 2026) -> Dict
     client_rows = snapshot.mis_data.get('01Client', [])
 
     # Filter by period
-    filtered = filter_by_period(client_rows, period, year, date_field='RDate')
+    filtered = filter_by_period(client_rows, period, year, 'RDate', cutoff)
 
     # Filter by Risk1 = 1 (PWID)
     pwid_rows = filter_by_risk(filtered, risk_condition=1)
@@ -70,7 +71,10 @@ def calculate_r_no_2(snapshot, period: str = 'annual', year: int = 2026) -> Dict
                 new_clients.append(row)
 
     # Build client map for breakdown
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     # Calculate breakdown
     breakdown = calculate_breakdown(new_clients, client_map)
@@ -84,7 +88,7 @@ def calculate_r_no_2(snapshot, period: str = 'annual', year: int = 2026) -> Dict
     }
 
 
-def calculate_r_no_3(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_3(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 3: PWUD Reach.
 
     Formula: COUNT(distinct CCode) where Risk1 = 2
@@ -101,7 +105,7 @@ def calculate_r_no_3(snapshot, period: str = 'annual', year: int = 2026) -> Dict
     client_rows = snapshot.mis_data.get('01Client', [])
 
     # Filter by period
-    filtered = filter_by_period(client_rows, period, year, date_field='RDate')
+    filtered = filter_by_period(client_rows, period, year, 'RDate', cutoff)
 
     # Filter by Risk1 = 2 (PWUD)
     pwud_rows = filter_by_risk(filtered, risk_condition=2)
@@ -119,7 +123,10 @@ def calculate_r_no_3(snapshot, period: str = 'annual', year: int = 2026) -> Dict
             unique_clients.append(row)
 
     # Build client map for breakdown
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     # Calculate breakdown
     breakdown = calculate_breakdown(unique_clients, client_map)
@@ -133,7 +140,7 @@ def calculate_r_no_3(snapshot, period: str = 'annual', year: int = 2026) -> Dict
     }
 
 
-def calculate_r_no_4(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_4(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 4: SP/PT/FM/other Reach.
 
     Formula: COUNT(distinct CCode) where Risk1 > 2
@@ -150,7 +157,7 @@ def calculate_r_no_4(snapshot, period: str = 'annual', year: int = 2026) -> Dict
     client_rows = snapshot.mis_data.get('01Client', [])
 
     # Filter by period
-    filtered = filter_by_period(client_rows, period, year, date_field='RDate')
+    filtered = filter_by_period(client_rows, period, year, 'RDate', cutoff)
 
     # Filter by Risk1 > 2 (Other)
     other_rows = filter_by_risk(filtered, risk_condition=lambda r: r > 2)
@@ -168,7 +175,10 @@ def calculate_r_no_4(snapshot, period: str = 'annual', year: int = 2026) -> Dict
             unique_clients.append(row)
 
     # Build client map for breakdown
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     # Calculate breakdown
     breakdown = calculate_breakdown(unique_clients, client_map)
@@ -182,7 +192,7 @@ def calculate_r_no_4(snapshot, period: str = 'annual', year: int = 2026) -> Dict
     }
 
 
-def calculate_r_no_5(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_5(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 5: OVP Reach (Aggregate).
 
     Formula: R.No 3 + R.No 4
@@ -197,8 +207,8 @@ def calculate_r_no_5(snapshot, period: str = 'annual', year: int = 2026) -> Dict
         Result dict with value and breakdown
     """
     # Calculate R.No 3 and R.No 4
-    r_no_3 = calculate_r_no_3(snapshot, period, year)
-    r_no_4 = calculate_r_no_4(snapshot, period, year)
+    r_no_3 = calculate_r_no_3(snapshot, period, year, cutoff)
+    r_no_4 = calculate_r_no_4(snapshot, period, year, cutoff)
 
     # Sum the values
     total_value = r_no_3['value'] + r_no_4['value']

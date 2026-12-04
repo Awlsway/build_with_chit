@@ -14,11 +14,12 @@ R.No 90: PE Training - PE training sessions (Service=2)
 Implements calculations following PHASE_05_CLINICAL_SPECIFICATIONS.md.
 """
 
-from typing import Dict
-from ..helpers import filter_by_period, calculate_breakdown
+from datetime import datetime
+from typing import Dict, Optional
+from ..helpers import filter_by_period, calculate_breakdown, filter_clients_by_cutoff
 
 
-def calculate_r_no_81(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_81(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 81: NS return.
 
     Formula: SUM([NSReturn_3cc] + [NR 1cc] + [NSReturnlds])
@@ -37,7 +38,7 @@ def calculate_r_no_81(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     service_rows = snapshot.mis_data.get('02IService', [])
 
     # Filter by period using ISDate
-    filtered_services = filter_by_period(service_rows, period, year, date_field='ISDate')
+    filtered_services = filter_by_period(service_rows, period, year, 'ISDate', cutoff)
 
     # Sum three needle/syringe return columns
     total_returned = 0
@@ -66,7 +67,7 @@ def calculate_r_no_81(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_82(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_82(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 82: Condom.
 
     Formula: SUM([Condom]) from [02IService] where [ISDate] within reporting period
@@ -84,7 +85,7 @@ def calculate_r_no_82(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     service_rows = snapshot.mis_data.get('02IService', [])
 
     # Filter by period using ISDate
-    filtered_services = filter_by_period(service_rows, period, year, date_field='ISDate')
+    filtered_services = filter_by_period(service_rows, period, year, 'ISDate', cutoff)
 
     # Sum condom distribution
     total_condoms = 0
@@ -111,7 +112,7 @@ def calculate_r_no_82(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_83(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_83(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 83: MMT.
 
     Formula: COUNT([03RService].CCode) where [Service] = 1 (MMT)
@@ -131,7 +132,7 @@ def calculate_r_no_83(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     rservice_rows = snapshot.mis_data.get('03RService', [])
 
     # Filter by period using DateFr
-    filtered_rservice = filter_by_period(rservice_rows, period, year, date_field='DateFr')
+    filtered_rservice = filter_by_period(rservice_rows, period, year, 'DateFr', cutoff)
 
     # Filter by Service=1 (MMT)
     mmt_referrals = [
@@ -139,8 +140,11 @@ def calculate_r_no_83(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         if row.get('Service') == 1
     ]
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Build client map for breakdown
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     # Calculate breakdown
     breakdown = calculate_breakdown(mmt_referrals, client_map)
@@ -154,7 +158,7 @@ def calculate_r_no_83(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_84(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_84(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 84: BPN.
 
     Formula: COUNT([03RService].CCode) where [Service] = 18 (BPN)
@@ -174,7 +178,7 @@ def calculate_r_no_84(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     rservice_rows = snapshot.mis_data.get('03RService', [])
 
     # Filter by period using DateFr
-    filtered_rservice = filter_by_period(rservice_rows, period, year, date_field='DateFr')
+    filtered_rservice = filter_by_period(rservice_rows, period, year, 'DateFr', cutoff)
 
     # Filter by Service=18 (BPN)
     bpn_referrals = [
@@ -182,8 +186,11 @@ def calculate_r_no_84(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         if row.get('Service') == 18
     ]
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Build client map for breakdown
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     # Calculate breakdown
     breakdown = calculate_breakdown(bpn_referrals, client_map)
@@ -197,7 +204,7 @@ def calculate_r_no_84(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_85(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_85(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 85: Overdose.
 
     Formula: COUNT([02IService].CCode) where [PHC] = 4 (overdose management)
@@ -217,7 +224,7 @@ def calculate_r_no_85(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     service_rows = snapshot.mis_data.get('02IService', [])
 
     # Filter by period using ISDate
-    filtered_services = filter_by_period(service_rows, period, year, date_field='ISDate')
+    filtered_services = filter_by_period(service_rows, period, year, 'ISDate', cutoff)
 
     # Filter by PHC=4 (overdose management)
     overdose_cases = [
@@ -225,8 +232,11 @@ def calculate_r_no_85(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         if row.get('PHC') == 4
     ]
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Build client map for breakdown
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     # Calculate breakdown
     breakdown = calculate_breakdown(overdose_cases, client_map)
@@ -240,7 +250,7 @@ def calculate_r_no_85(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_86(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_86(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 86: PSEA Training.
 
     Formula: COUNT(sessions) + SUM(Male+Female participants)
@@ -302,7 +312,7 @@ def calculate_r_no_86(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_87(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_87(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 87: PSEA Session.
 
     Formula: COUNT(sessions) + SUM(Male+Female participants)
@@ -363,7 +373,7 @@ def calculate_r_no_87(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_88(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_88(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 88: YPO Supervision.
 
     Formula: COUNT(records) from [04HEService] where [Service] = 17
@@ -400,7 +410,7 @@ def calculate_r_no_88(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_89(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_89(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 89: HE Session.
 
     Formula: COUNT(records) from [04HEService] where [Service] = 1
@@ -437,7 +447,7 @@ def calculate_r_no_89(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_90(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_90(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 90: PE Training.
 
     Formula: COUNT(records) from [04HEService] where [Service] = 2

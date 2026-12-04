@@ -8,11 +8,12 @@ R.No 54-57: HCV test (Testing_C = 1)
 R.No 58-60: HCV reactive (Results = 1, Testing_for = 4)
 """
 
-from typing import Dict
-from ..helpers import filter_by_risk, calculate_breakdown
+from datetime import datetime
+from typing import Dict, Optional
+from ..helpers import filter_by_risk, calculate_breakdown, filter_clients_by_cutoff
 
 
-def calculate_r_no_51(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_51(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 51: PWUD HBV vaccinated.
 
     Formula: COUNT([02IService].CCode) where [Third Time Vacc] = 1 and Risk1 = 2
@@ -37,7 +38,10 @@ def calculate_r_no_51(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data and filter by Risk1 = 2 (PWUD)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_vaccinated = []
     seen_ccodes = set()
@@ -71,7 +75,7 @@ def calculate_r_no_51(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_52(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_52(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 52: SP/PT/FM/other HBV vaccinated.
 
     Formula: COUNT([02IService].CCode) where [Third Time Vacc] = 1 and Risk1 > 2
@@ -96,7 +100,10 @@ def calculate_r_no_52(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data and filter by Risk1 > 2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_vaccinated = []
     seen_ccodes = set()
@@ -131,7 +138,7 @@ def calculate_r_no_52(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_53(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_53(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 53: OVP HBV vaccinated.
 
     Formula: sum of R.No 51 and 52
@@ -175,7 +182,7 @@ def calculate_r_no_53(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_54(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_54(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 54: PWID HCV test.
 
     Formula: COUNT([02IService].CCode) where [Testing_C] = 1 and Risk1 = 1
@@ -200,7 +207,10 @@ def calculate_r_no_54(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data and filter by Risk1 = 1 (PWID)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_tests = []
     seen_ccodes = set()
@@ -234,7 +244,7 @@ def calculate_r_no_54(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_55(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_55(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 55: PWUD HCV test.
 
     Formula: COUNT([02IService].CCode) where [Testing_C] = 1 and Risk1 = 2
@@ -259,7 +269,10 @@ def calculate_r_no_55(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data and filter by Risk1 = 2 (PWUD)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_tests = []
     seen_ccodes = set()
@@ -293,7 +306,7 @@ def calculate_r_no_55(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_56(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_56(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 56: SP/PT/FM/other HCV test.
 
     Formula: COUNT([02IService].CCode) where [Testing_C] = 1 and Risk1 > 2
@@ -318,7 +331,10 @@ def calculate_r_no_56(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data and filter by Risk1 > 2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_tests = []
     seen_ccodes = set()
@@ -353,7 +369,7 @@ def calculate_r_no_56(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_57(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_57(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 57: OVP HCV test.
 
     Formula: sum of R.No 55 and 56
@@ -397,7 +413,7 @@ def calculate_r_no_57(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_58(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_58(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 58: PWID HCV(+).
 
     Formula: COUNT([05HIV].CCode) where Results = 1, Testing_for = 4, Risk1 = 1
@@ -422,7 +438,10 @@ def calculate_r_no_58(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data and filter by Risk1 = 1 (PWID)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_positive = []
     seen_ccodes = set()
@@ -456,7 +475,7 @@ def calculate_r_no_58(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_59(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_59(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 59: PWUD HCV(+).
 
     Formula: COUNT([05HIV].CCode) where Results = 1, Testing_for = 4, Risk1 = 2
@@ -481,7 +500,10 @@ def calculate_r_no_59(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data and filter by Risk1 = 2 (PWUD)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_positive = []
     seen_ccodes = set()
@@ -515,7 +537,7 @@ def calculate_r_no_59(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_60(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_60(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 60: SP/PT/FM/other HCV(+).
 
     Formula: COUNT([05HIV].CCode) where Results = 1, Testing_for = 4, Risk1 > 2
@@ -540,7 +562,10 @@ def calculate_r_no_60(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data and filter by Risk1 > 2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_positive = []
     seen_ccodes = set()

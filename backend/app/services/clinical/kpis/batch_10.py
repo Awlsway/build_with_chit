@@ -12,8 +12,9 @@ R.No 98: HIV-HBV-HCV Co-infection (clients with all three)
 Implements calculations following PHASE_05_CLINICAL_SPECIFICATIONS.md.
 """
 
-from typing import Dict, Set
-from ..helpers import filter_by_period, calculate_breakdown
+from datetime import datetime
+from typing import Dict, Optional, Set
+from ..helpers import filter_by_period, calculate_breakdown, filter_clients_by_cutoff
 
 
 # HIV testing service codes (reused from hiv_plus.py)
@@ -60,7 +61,7 @@ def _filter_last_month(rows, period: str, year: int, date_field: str = 'ISDate')
     return filtered
 
 
-def calculate_r_no_91(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_91(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 91: Active PE.
 
     Formula: COUNT(distinct PECode) from [PE] where [Status] = 1
@@ -109,7 +110,7 @@ def calculate_r_no_91(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_92(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_92(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 92: ICG Session.
 
     Formula: COUNT(records) from [04HEService] where [Service] = 6
@@ -128,7 +129,7 @@ def calculate_r_no_92(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     heservice_rows = snapshot.mis_data.get('04HEService', [])
 
     # Filter by period
-    filtered_services = filter_by_period(heservice_rows, period, year, date_field='HEDate')
+    filtered_services = filter_by_period(heservice_rows, period, year, 'HEDate', cutoff)
 
     # Filter by Service = 6 (ICG meetings)
     icg_sessions = [
@@ -137,7 +138,10 @@ def calculate_r_no_92(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Calculate breakdown
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
     breakdown = calculate_breakdown(icg_sessions, client_map)
 
     return {
@@ -149,7 +153,7 @@ def calculate_r_no_92(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_93(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_93(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 93: ICG Member.
 
     Formula: COUNT(distinct ICGCode) from [ICG] where [Status] = 1
@@ -198,7 +202,7 @@ def calculate_r_no_93(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_94(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_94(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 94: ART+MMT.
 
     Formula: COUNT(distinct [01Client].CCode) where client has both:
@@ -221,7 +225,7 @@ def calculate_r_no_94(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     rservice_rows = snapshot.mis_data.get('03RService', [])
 
     # Filter by period
-    filtered_services = filter_by_period(rservice_rows, period, year, date_field='DateFr')
+    filtered_services = filter_by_period(rservice_rows, period, year, 'DateFr', cutoff)
 
     # Find clients on ART (Service=2 with TreatmentDate not null)
     art_clients: Set[str] = set()
@@ -243,7 +247,10 @@ def calculate_r_no_94(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     both_clients = art_clients & mmt_clients
 
     # Create pseudo-rows for breakdown calculation (one per client)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
     pseudo_rows = [{'CCode': ccode} for ccode in both_clients]
     breakdown = calculate_breakdown(pseudo_rows, client_map)
 
@@ -256,7 +263,7 @@ def calculate_r_no_94(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_95(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_95(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 95: HIV-TB Co-infection.
 
     Formula: COUNT([03RService].CCode) where Service=5 (HIV-TB)
@@ -276,7 +283,7 @@ def calculate_r_no_95(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     rservice_rows = snapshot.mis_data.get('03RService', [])
 
     # Filter by period
-    filtered_services = filter_by_period(rservice_rows, period, year, date_field='DateFr')
+    filtered_services = filter_by_period(rservice_rows, period, year, 'DateFr', cutoff)
 
     # Filter by Service=5 (HIV-TB) and TreatmentDate not null
     hiv_tb_cases = [
@@ -285,7 +292,10 @@ def calculate_r_no_95(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Calculate breakdown
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
     breakdown = calculate_breakdown(hiv_tb_cases, client_map)
 
     return {
@@ -297,7 +307,7 @@ def calculate_r_no_95(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_96(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_96(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 96: HIV-HBV Co-infection.
 
     Formula: COUNT(distinct [01Client].CCode) where:
@@ -321,16 +331,19 @@ def calculate_r_no_96(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Build client map
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     # Filter HIV tests by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Find clients with HIV positive status
     hiv_positive_clients: Set[str] = set()
 
     # From baseline status
-    for client in client_rows:
+    for client in clients:
         if client.get('Previous HTC Status') == 1:
             ccode = client.get('CCode')
             if ccode:
@@ -348,7 +361,7 @@ def calculate_r_no_96(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hbv_positive_clients: Set[str] = set()
 
     # From baseline status
-    for client in client_rows:
+    for client in clients:
         if client.get('Previous HBV Status') == 1:
             ccode = client.get('CCode')
             if ccode:
@@ -377,7 +390,7 @@ def calculate_r_no_96(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_97(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_97(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 97: HIV-HCV Co-infection.
 
     Formula: COUNT(distinct [01Client].CCode) where:
@@ -401,16 +414,19 @@ def calculate_r_no_97(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Build client map
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     # Filter HIV tests by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Find clients with HIV positive status
     hiv_positive_clients: Set[str] = set()
 
     # From baseline status
-    for client in client_rows:
+    for client in clients:
         if client.get('Previous HTC Status') == 1:
             ccode = client.get('CCode')
             if ccode:
@@ -428,7 +444,7 @@ def calculate_r_no_97(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hcv_positive_clients: Set[str] = set()
 
     # From baseline status
-    for client in client_rows:
+    for client in clients:
         if client.get('Previous HCV Status') == 1:
             ccode = client.get('CCode')
             if ccode:
@@ -457,7 +473,7 @@ def calculate_r_no_97(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_98(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_98(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 98: HIV-HBV-HCV Co-infection.
 
     Formula: COUNT(distinct [01Client].CCode) where:
@@ -481,16 +497,19 @@ def calculate_r_no_98(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Build client map
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     # Filter HIV tests by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Find clients with HIV positive status
     hiv_positive_clients: Set[str] = set()
 
     # From baseline status
-    for client in client_rows:
+    for client in clients:
         if client.get('Previous HTC Status') == 1:
             ccode = client.get('CCode')
             if ccode:
@@ -508,7 +527,7 @@ def calculate_r_no_98(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hbv_positive_clients: Set[str] = set()
 
     # From baseline status
-    for client in client_rows:
+    for client in clients:
         if client.get('Previous HBV Status') == 1:
             ccode = client.get('CCode')
             if ccode:
@@ -525,7 +544,7 @@ def calculate_r_no_98(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hcv_positive_clients: Set[str] = set()
 
     # From baseline status
-    for client in client_rows:
+    for client in clients:
         if client.get('Previous HCV Status') == 1:
             ccode = client.get('CCode')
             if ccode:

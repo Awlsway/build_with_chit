@@ -7,15 +7,17 @@ R.No 38-40: STI (Syphilis treatment)
 Implements calculations following PHASE_05_CLINICAL_SPECIFICATIONS.md.
 """
 
-from typing import Dict
+from datetime import datetime
+from typing import Dict, Optional
 from ..helpers import (
+    filter_clients_by_cutoff,
     filter_by_period,
     filter_by_risk,
     calculate_breakdown
 )
 
 
-def calculate_r_no_31(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_31(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 31: PWUD RDT (Syphilis testing).
 
     Formula: COUNT(CCode) where Testing_for > 10, Risk1 = 2
@@ -33,7 +35,7 @@ def calculate_r_no_31(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Filter by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Filter by Testing_for > 10 (Syphilis testing)
     syphilis_tests = [
@@ -42,7 +44,10 @@ def calculate_r_no_31(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data to filter by Risk1=2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_rdt = []
 
@@ -73,7 +78,7 @@ def calculate_r_no_31(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_32(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_32(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 32: SP/PT/FM/other RDT (Syphilis testing).
 
     Formula: COUNT(CCode) where Testing_for > 10, Risk1 > 2
@@ -91,7 +96,7 @@ def calculate_r_no_32(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Filter by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Filter by Testing_for > 10
     syphilis_tests = [
@@ -100,7 +105,10 @@ def calculate_r_no_32(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data to filter by Risk1>2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_rdt = []
 
@@ -132,7 +140,7 @@ def calculate_r_no_32(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_33(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_33(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 33: OVP RDT (sum of R.No 31 + 32).
 
     Formula: sum of R.No 31 and 32
@@ -177,7 +185,7 @@ def calculate_r_no_33(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_34(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_34(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 34: PWID RDT (+) (Reactive Syphilis result).
 
     Formula: COUNT(CCode) where Results=1, Testing_for=11, Risk1=1
@@ -195,7 +203,7 @@ def calculate_r_no_34(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Filter by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Filter by Results=1 (Reactive) and Testing_for=11 (Syphilis)
     reactive_syphilis = [
@@ -204,7 +212,10 @@ def calculate_r_no_34(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data to filter by Risk1=1
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_reactive = []
 
@@ -235,7 +246,7 @@ def calculate_r_no_34(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_35(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_35(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 35: PWUD RDT (+) (Reactive Syphilis result).
 
     Formula: COUNT(CCode) where Results=1, Testing_for=11, Risk1=2
@@ -253,7 +264,7 @@ def calculate_r_no_35(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Filter by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Filter by Results=1 and Testing_for=11
     reactive_syphilis = [
@@ -262,7 +273,10 @@ def calculate_r_no_35(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data to filter by Risk1=2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_reactive = []
 
@@ -293,7 +307,7 @@ def calculate_r_no_35(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_36(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_36(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 36: SP/PT/FM/other RDT (+) (Reactive Syphilis result).
 
     Formula: COUNT(CCode) where Results=1, Testing_for=11, Risk1>2
@@ -311,7 +325,7 @@ def calculate_r_no_36(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Filter by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Filter by Results=1 and Testing_for=11
     reactive_syphilis = [
@@ -320,7 +334,10 @@ def calculate_r_no_36(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data to filter by Risk1>2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_reactive = []
 
@@ -352,7 +369,7 @@ def calculate_r_no_36(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_37(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_37(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 37: OVP RDT (+) (sum of R.No 35 + 36).
 
     Formula: sum of R.No 35 and 36
@@ -397,7 +414,7 @@ def calculate_r_no_37(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_38(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_38(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 38: PWID STI (Syphilis treatment).
 
     Formula: COUNT(CCode) where Syphilis_Tx=1, Risk1=1
@@ -415,7 +432,7 @@ def calculate_r_no_38(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     service_rows = snapshot.mis_data.get('02IService', [])
 
     # Filter by period
-    filtered_service = filter_by_period(service_rows, period, year, date_field='ISDate')
+    filtered_service = filter_by_period(service_rows, period, year, 'ISDate', cutoff)
 
     # Filter by Syphilis_Tx=1 (STI treatment)
     sti_treatment = [
@@ -424,7 +441,10 @@ def calculate_r_no_38(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data to filter by Risk1=1
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_sti = []
 
@@ -455,7 +475,7 @@ def calculate_r_no_38(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_39(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_39(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 39: PWUD STI (Syphilis treatment).
 
     Formula: COUNT(CCode) where Syphilis_Tx=1, Risk1=2
@@ -473,7 +493,7 @@ def calculate_r_no_39(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     service_rows = snapshot.mis_data.get('02IService', [])
 
     # Filter by period
-    filtered_service = filter_by_period(service_rows, period, year, date_field='ISDate')
+    filtered_service = filter_by_period(service_rows, period, year, 'ISDate', cutoff)
 
     # Filter by Syphilis_Tx=1
     sti_treatment = [
@@ -482,7 +502,10 @@ def calculate_r_no_39(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data to filter by Risk1=2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_sti = []
 
@@ -513,7 +536,7 @@ def calculate_r_no_39(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_40(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_40(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 40: SP/PT/FM/other STI (Syphilis treatment).
 
     Formula: COUNT(CCode) where Syphilis_Tx=1, Risk1>2
@@ -531,7 +554,7 @@ def calculate_r_no_40(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     service_rows = snapshot.mis_data.get('02IService', [])
 
     # Filter by period
-    filtered_service = filter_by_period(service_rows, period, year, date_field='ISDate')
+    filtered_service = filter_by_period(service_rows, period, year, 'ISDate', cutoff)
 
     # Filter by Syphilis_Tx=1
     sti_treatment = [
@@ -540,7 +563,10 @@ def calculate_r_no_40(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Join with client data to filter by Risk1>2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_sti = []
 

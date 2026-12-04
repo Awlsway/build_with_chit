@@ -10,11 +10,12 @@ R.No 80: NS distribute - SUM(NSDist_3cc + NSD 1cc + NSDistlds) from 02IService
 Implements calculations following PHASE_05_CLINICAL_SPECIFICATIONS.md.
 """
 
-from typing import Dict
-from ..helpers import filter_by_period, calculate_breakdown
+from datetime import datetime
+from typing import Dict, Optional
+from ..helpers import filter_by_period, calculate_breakdown, filter_clients_by_cutoff
 
 
-def calculate_r_no_71(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_71(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 71: OVP TB treat - Aggregate.
 
     Formula: sum of R.No 69 and 70
@@ -32,8 +33,8 @@ def calculate_r_no_71(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     from .batch_07 import calculate_r_no_69, calculate_r_no_70
 
     # Calculate component KPIs
-    r69 = calculate_r_no_69(snapshot, period, year)
-    r70 = calculate_r_no_70(snapshot, period, year)
+    r69 = calculate_r_no_69(snapshot, period, year, cutoff)
+    r70 = calculate_r_no_70(snapshot, period, year, cutoff)
 
     # Sum the values
     total_value = r69['value'] + r70['value']
@@ -62,7 +63,7 @@ def calculate_r_no_71(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_72(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_72(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 72: PWID HIV-TB refer.
 
     Formula: COUNT(CCode) where Service=5 (HIV-TB),
@@ -81,7 +82,7 @@ def calculate_r_no_72(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     rservice_rows = snapshot.mis_data.get('03RService', [])
 
     # Filter by period using DateFr
-    filtered_rservice = filter_by_period(rservice_rows, period, year, date_field='DateFr')
+    filtered_rservice = filter_by_period(rservice_rows, period, year, 'DateFr', cutoff)
 
     # Filter by Service=5 (HIV-TB)
     hiv_tb_referrals = [
@@ -89,8 +90,11 @@ def calculate_r_no_72(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         if row.get('Service') == 5
     ]
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1=1
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_hiv_tb_referrals = []
 
@@ -121,7 +125,7 @@ def calculate_r_no_72(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_73(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_73(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 73: PWUD HIV-TB refer.
 
     Formula: COUNT(CCode) where Service=5 (HIV-TB),
@@ -140,7 +144,7 @@ def calculate_r_no_73(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     rservice_rows = snapshot.mis_data.get('03RService', [])
 
     # Filter by period using DateFr
-    filtered_rservice = filter_by_period(rservice_rows, period, year, date_field='DateFr')
+    filtered_rservice = filter_by_period(rservice_rows, period, year, 'DateFr', cutoff)
 
     # Filter by Service=5 (HIV-TB)
     hiv_tb_referrals = [
@@ -148,8 +152,11 @@ def calculate_r_no_73(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         if row.get('Service') == 5
     ]
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1=2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_hiv_tb_referrals = []
 
@@ -180,7 +187,7 @@ def calculate_r_no_73(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_74(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_74(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 74: SP/PT/FM/other HIV-TB refer.
 
     Formula: COUNT(CCode) where Service=5 (HIV-TB),
@@ -199,7 +206,7 @@ def calculate_r_no_74(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     rservice_rows = snapshot.mis_data.get('03RService', [])
 
     # Filter by period using DateFr
-    filtered_rservice = filter_by_period(rservice_rows, period, year, date_field='DateFr')
+    filtered_rservice = filter_by_period(rservice_rows, period, year, 'DateFr', cutoff)
 
     # Filter by Service=5 (HIV-TB)
     hiv_tb_referrals = [
@@ -207,8 +214,11 @@ def calculate_r_no_74(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         if row.get('Service') == 5
     ]
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1>2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_hiv_tb_referrals = []
 
@@ -240,7 +250,7 @@ def calculate_r_no_74(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_75(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_75(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 75: OVP HIV-TB refer - Aggregate.
 
     Formula: sum of R.No 73 and 74
@@ -255,8 +265,8 @@ def calculate_r_no_75(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         Result dict with value and breakdown
     """
     # Calculate R.No 73 and R.No 74
-    r73 = calculate_r_no_73(snapshot, period, year)
-    r74 = calculate_r_no_74(snapshot, period, year)
+    r73 = calculate_r_no_73(snapshot, period, year, cutoff)
+    r74 = calculate_r_no_74(snapshot, period, year, cutoff)
 
     # Sum the values
     total_value = r73['value'] + r74['value']
@@ -285,7 +295,7 @@ def calculate_r_no_75(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_76(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_76(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 76: PWID HIV-TB treat.
 
     Formula: COUNT(CCode) where Service=5 (HIV-TB),
@@ -317,10 +327,13 @@ def calculate_r_no_76(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period using TreatmentDate
-    filtered_hiv_tb = filter_by_period(hiv_tb_received, period, year, date_field='TreatmentDate')
+    filtered_hiv_tb = filter_by_period(hiv_tb_received, period, year, 'TreatmentDate', cutoff)
+
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
 
     # Join with client data to filter by Risk1=1
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_hiv_tb_received = []
 
@@ -351,7 +364,7 @@ def calculate_r_no_76(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_77(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_77(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 77: PWUD HIV-TB treat.
 
     Formula: COUNT(CCode) where Service=5 (HIV-TB),
@@ -383,10 +396,13 @@ def calculate_r_no_77(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period using TreatmentDate
-    filtered_hiv_tb = filter_by_period(hiv_tb_received, period, year, date_field='TreatmentDate')
+    filtered_hiv_tb = filter_by_period(hiv_tb_received, period, year, 'TreatmentDate', cutoff)
+
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
 
     # Join with client data to filter by Risk1=2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_hiv_tb_received = []
 
@@ -417,7 +433,7 @@ def calculate_r_no_77(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_78(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_78(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 78: SP/PT/FM/other HIV-TB treat.
 
     Formula: COUNT(CCode) where Service=5 (HIV-TB),
@@ -449,10 +465,13 @@ def calculate_r_no_78(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period using TreatmentDate
-    filtered_hiv_tb = filter_by_period(hiv_tb_received, period, year, date_field='TreatmentDate')
+    filtered_hiv_tb = filter_by_period(hiv_tb_received, period, year, 'TreatmentDate', cutoff)
+
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
 
     # Join with client data to filter by Risk1>2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_hiv_tb_received = []
 
@@ -484,7 +503,7 @@ def calculate_r_no_78(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_79(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_79(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 79: OVP HIV-TB treat - Aggregate.
 
     Formula: sum of R.No 77 and 78
@@ -499,8 +518,8 @@ def calculate_r_no_79(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         Result dict with value and breakdown
     """
     # Calculate R.No 77 and R.No 78
-    r77 = calculate_r_no_77(snapshot, period, year)
-    r78 = calculate_r_no_78(snapshot, period, year)
+    r77 = calculate_r_no_77(snapshot, period, year, cutoff)
+    r78 = calculate_r_no_78(snapshot, period, year, cutoff)
 
     # Sum the values
     total_value = r77['value'] + r78['value']
@@ -529,7 +548,7 @@ def calculate_r_no_79(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_80(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_80(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 80: NS distribute.
 
     Formula: SUM(NSDist_3cc + NSD 1cc + NSDistlds) from 02IService
@@ -547,7 +566,7 @@ def calculate_r_no_80(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     service_rows = snapshot.mis_data.get('02IService', [])
 
     # Filter by period
-    filtered_service = filter_by_period(service_rows, period, year, date_field='ISDate')
+    filtered_service = filter_by_period(service_rows, period, year, 'ISDate', cutoff)
 
     # Sum the three NS distribution columns
     total_ns = 0

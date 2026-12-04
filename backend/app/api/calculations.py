@@ -206,10 +206,16 @@ def get_clinical_data(
     config = get_config()
     year = config.app.reporting_year
 
+    # Extract cutoff date from snapshot
+    cutoff_date = None
+    if snapshot.cutoff and 'date' in snapshot.cutoff:
+        from backend.app.services.clinical.helpers import parse_date
+        cutoff_date = parse_date(snapshot.cutoff['date'])
+
     try:
         # Calculate all 98 KPIs (R.No 1-98)
         r_nos = list(range(1, 99))
-        kpi_results = calculate_batch(r_nos, snapshot, period, year)
+        kpi_results = calculate_batch(r_nos, snapshot, period, year, cutoff_date)
 
         # Get target comparisons
         target_results = compare_all_kpis_against_targets(snapshot, year, period)

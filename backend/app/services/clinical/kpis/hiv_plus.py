@@ -7,12 +7,14 @@ R.No 18-20: New HIV+ (Retesting GF=0 filter)
 Implements calculations following PHASE_05_CLINICAL_SPECIFICATIONS.md.
 """
 
-from typing import Dict
+from datetime import datetime
+from typing import Dict, Optional
 from ..helpers import (
     filter_by_period,
     filter_by_risk,
     earliest_occurrence,
-    calculate_breakdown
+    calculate_breakdown,
+    filter_clients_by_cutoff
 )
 
 
@@ -20,7 +22,7 @@ from ..helpers import (
 HIV_TESTING_FOR_VALUES = [1, 3, 5, 7, 12, 15, 16, 18]
 
 
-def calculate_r_no_11(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_11(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 11: PWUD HIV+ (ALL positive tests).
 
     Formula: COUNT(CCode) where Results=1,
@@ -44,7 +46,7 @@ def calculate_r_no_11(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Filter by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Filter by Results=1 (HIV positive)
     positive_tests = [
@@ -60,8 +62,11 @@ def calculate_r_no_11(snapshot, period: str = 'annual', year: int = 2026) -> Dic
 
     # NO FILTER on Retesting GF - count ALL positive tests
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1=2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_positives = []
 
@@ -92,7 +97,7 @@ def calculate_r_no_11(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_12(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_12(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 12: SP/PT/FM/other HIV+ (ALL positive tests).
 
     Formula: COUNT(CCode) where Results=1,
@@ -113,7 +118,7 @@ def calculate_r_no_12(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Filter by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Filter by Results=1 (HIV positive)
     positive_tests = [
@@ -129,8 +134,11 @@ def calculate_r_no_12(snapshot, period: str = 'annual', year: int = 2026) -> Dic
 
     # NO FILTER on Retesting GF
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1>2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_positives = []
 
@@ -162,7 +170,7 @@ def calculate_r_no_12(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_13(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_13(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 13: OVP HIV+ (Aggregate).
 
     Formula: R.No 11 + R.No 12
@@ -177,8 +185,8 @@ def calculate_r_no_13(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         Result dict with value and breakdown
     """
     # Calculate R.No 11 and R.No 12
-    r_no_11 = calculate_r_no_11(snapshot, period, year)
-    r_no_12 = calculate_r_no_12(snapshot, period, year)
+    r_no_11 = calculate_r_no_11(snapshot, period, year, cutoff)
+    r_no_12 = calculate_r_no_12(snapshot, period, year, cutoff)
 
     # Sum the values
     total_value = r_no_11['value'] + r_no_12['value']
@@ -211,7 +219,7 @@ def calculate_r_no_13(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_14(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_14(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 14: PWID new HTS (earliest occurrence with Testing=1).
 
     Formula: COUNT(distinct CCode) where earliest occurrence,
@@ -233,7 +241,7 @@ def calculate_r_no_14(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     service_rows = snapshot.mis_data.get('02IService', [])
 
     # Filter services by period
-    filtered_services = filter_by_period(service_rows, period, year, date_field='ISDate')
+    filtered_services = filter_by_period(service_rows, period, year, 'ISDate', cutoff)
 
     # Filter by Testing=1
     hts_services = [
@@ -252,8 +260,11 @@ def calculate_r_no_14(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     # Get earliest occurrence per CCode
     earliest_tests = earliest_occurrence(new_tests, group_by='CCode', date_field='ISDate')
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1=1
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_tests = []
     seen_ccodes = set()
@@ -287,7 +298,7 @@ def calculate_r_no_14(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_15(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_15(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 15: PWUD new HTS (earliest occurrence with Testing=1).
 
     Formula: Same as R.No 14, but Risk1=2
@@ -305,7 +316,7 @@ def calculate_r_no_15(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     service_rows = snapshot.mis_data.get('02IService', [])
 
     # Filter services by period
-    filtered_services = filter_by_period(service_rows, period, year, date_field='ISDate')
+    filtered_services = filter_by_period(service_rows, period, year, 'ISDate', cutoff)
 
     # Filter by Testing=1
     hts_services = [
@@ -324,8 +335,11 @@ def calculate_r_no_15(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     # Get earliest occurrence per CCode
     earliest_tests = earliest_occurrence(new_tests, group_by='CCode', date_field='ISDate')
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1=2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_tests = []
     seen_ccodes = set()
@@ -359,7 +373,7 @@ def calculate_r_no_15(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_16(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_16(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 16: SP/PT/FM/other new HTS (earliest occurrence with Testing=1).
 
     Formula: Same as R.No 14, but Risk1>2
@@ -377,7 +391,7 @@ def calculate_r_no_16(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     service_rows = snapshot.mis_data.get('02IService', [])
 
     # Filter services by period
-    filtered_services = filter_by_period(service_rows, period, year, date_field='ISDate')
+    filtered_services = filter_by_period(service_rows, period, year, 'ISDate', cutoff)
 
     # Filter by Testing=1
     hts_services = [
@@ -396,8 +410,11 @@ def calculate_r_no_16(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     # Get earliest occurrence per CCode
     earliest_tests = earliest_occurrence(new_tests, group_by='CCode', date_field='ISDate')
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1>2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_tests = []
     seen_ccodes = set()
@@ -432,7 +449,7 @@ def calculate_r_no_16(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_17(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_17(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 17: OVP new HTS (Aggregate).
 
     Formula: R.No 15 + R.No 16
@@ -447,8 +464,8 @@ def calculate_r_no_17(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         Result dict with value and breakdown
     """
     # Calculate R.No 15 and R.No 16
-    r_no_15 = calculate_r_no_15(snapshot, period, year)
-    r_no_16 = calculate_r_no_16(snapshot, period, year)
+    r_no_15 = calculate_r_no_15(snapshot, period, year, cutoff)
+    r_no_16 = calculate_r_no_16(snapshot, period, year, cutoff)
 
     # Sum the values
     total_value = r_no_15['value'] + r_no_16['value']
@@ -481,7 +498,7 @@ def calculate_r_no_17(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_18(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_18(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 18: PWID new (+) - NEW HIV+ only (Retesting GF=0).
 
     Formula: COUNT(CCode) where Results=1,
@@ -504,7 +521,7 @@ def calculate_r_no_18(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Filter by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Filter by Results=1 (HIV positive)
     positive_tests = [
@@ -524,8 +541,11 @@ def calculate_r_no_18(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         if not row.get('Retesting GF', 0)
     ]
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1=1
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_new_positives = []
 
@@ -556,7 +576,7 @@ def calculate_r_no_18(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_19(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_19(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 19: PWUD new (+) - NEW HIV+ only (Retesting GF=0).
 
     Formula: Same as R.No 18, but Risk1=2
@@ -574,7 +594,7 @@ def calculate_r_no_19(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Filter by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Filter by Results=1 (HIV positive)
     positive_tests = [
@@ -594,8 +614,11 @@ def calculate_r_no_19(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         if not row.get('Retesting GF', 0)
     ]
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1=2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_new_positives = []
 
@@ -626,7 +649,7 @@ def calculate_r_no_19(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_20(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_20(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 20: SP/PT/FM/other new (+) - NEW HIV+ only (Retesting GF=0).
 
     Formula: Same as R.No 18, but Risk1>2
@@ -644,7 +667,7 @@ def calculate_r_no_20(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     hiv_rows = snapshot.mis_data.get('05HIV', [])
 
     # Filter by period
-    filtered_hiv = filter_by_period(hiv_rows, period, year, date_field='HDate')
+    filtered_hiv = filter_by_period(hiv_rows, period, year, 'HDate', cutoff)
 
     # Filter by Results=1 (HIV positive)
     positive_tests = [
@@ -664,8 +687,11 @@ def calculate_r_no_20(snapshot, period: str = 'annual', year: int = 2026) -> Dic
         if not row.get('Retesting GF', 0)
     ]
 
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
     # Join with client data to filter by Risk1>2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_new_positives = []
 

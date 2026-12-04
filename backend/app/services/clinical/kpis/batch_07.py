@@ -10,11 +10,12 @@ R.No 67: OVP TB refer - aggregate sum of R.No 65 + 66
 R.No 68-70: TB treatment by risk group (Service=4, TreatmentDate not null)
 """
 
-from typing import Dict
-from ..helpers import filter_by_period, calculate_breakdown
+from datetime import datetime
+from typing import Dict, Optional
+from ..helpers import filter_by_period, calculate_breakdown, filter_clients_by_cutoff
 
 
-def calculate_r_no_61(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_61(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 61: OVP HCV(+).
 
     Formula: sum of R.No 59 and 60
@@ -32,8 +33,8 @@ def calculate_r_no_61(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     # Import here to avoid circular dependency
     from .hepatitis import calculate_r_no_59, calculate_r_no_60
 
-    r59 = calculate_r_no_59(snapshot, period, year)
-    r60 = calculate_r_no_60(snapshot, period, year)
+    r59 = calculate_r_no_59(snapshot, period, year, cutoff)
+    r60 = calculate_r_no_60(snapshot, period, year, cutoff)
 
     # Sum values
     total_value = r59['value'] + r60['value']
@@ -67,7 +68,7 @@ def calculate_r_no_61(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_62(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_62(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 62: PWID HCV refer.
 
     Formula: COUNT([03RService].CCode) where Service=15 and DateFr within period and Risk1=1
@@ -92,10 +93,13 @@ def calculate_r_no_62(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period (DateFr field)
-    hcv_referrals = filter_by_period(hcv_referrals, period, year, date_field='DateFr')
+    hcv_referrals = filter_by_period(hcv_referrals, period, year, 'DateFr', cutoff)
 
     # Join with client data and filter by Risk1 = 1 (PWID)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_referrals = []
 
@@ -126,7 +130,7 @@ def calculate_r_no_62(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_63(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_63(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 63: PWID HCV treat.
 
     Formula: COUNT([03RService].CCode) where Service=15 and TreatmentDate not null
@@ -152,10 +156,13 @@ def calculate_r_no_63(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period (TreatmentDate field)
-    hcv_treatments = filter_by_period(hcv_treatments, period, year, date_field='TreatmentDate')
+    hcv_treatments = filter_by_period(hcv_treatments, period, year, 'TreatmentDate', cutoff)
 
     # Join with client data and filter by Risk1 = 1 (PWID)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_treatments = []
 
@@ -186,7 +193,7 @@ def calculate_r_no_63(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_64(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_64(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 64: PWID TB refer.
 
     Formula: COUNT([03RService].CCode) where Service=4 and DateFr within period and Risk1=1
@@ -211,10 +218,13 @@ def calculate_r_no_64(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period (DateFr field)
-    tb_referrals = filter_by_period(tb_referrals, period, year, date_field='DateFr')
+    tb_referrals = filter_by_period(tb_referrals, period, year, 'DateFr', cutoff)
 
     # Join with client data and filter by Risk1 = 1 (PWID)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_referrals = []
 
@@ -245,7 +255,7 @@ def calculate_r_no_64(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_65(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_65(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 65: PWUD TB refer.
 
     Formula: COUNT([03RService].CCode) where Service=4 and DateFr within period and Risk1=2
@@ -270,10 +280,13 @@ def calculate_r_no_65(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period (DateFr field)
-    tb_referrals = filter_by_period(tb_referrals, period, year, date_field='DateFr')
+    tb_referrals = filter_by_period(tb_referrals, period, year, 'DateFr', cutoff)
 
     # Join with client data and filter by Risk1 = 2 (PWUD)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_referrals = []
 
@@ -304,7 +317,7 @@ def calculate_r_no_65(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_66(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_66(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 66: SP/PT/FM/other TB refer.
 
     Formula: COUNT([03RService].CCode) where Service=4 and DateFr within period and Risk1>2
@@ -329,10 +342,13 @@ def calculate_r_no_66(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period (DateFr field)
-    tb_referrals = filter_by_period(tb_referrals, period, year, date_field='DateFr')
+    tb_referrals = filter_by_period(tb_referrals, period, year, 'DateFr', cutoff)
 
     # Join with client data and filter by Risk1 > 2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_referrals = []
 
@@ -364,7 +380,7 @@ def calculate_r_no_66(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_67(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_67(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 67: OVP TB refer.
 
     Formula: sum of R.No 65 and 66
@@ -379,8 +395,8 @@ def calculate_r_no_67(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     Returns:
         Result dict with value and breakdown (summed)
     """
-    r65 = calculate_r_no_65(snapshot, period, year)
-    r66 = calculate_r_no_66(snapshot, period, year)
+    r65 = calculate_r_no_65(snapshot, period, year, cutoff)
+    r66 = calculate_r_no_66(snapshot, period, year, cutoff)
 
     # Sum values
     total_value = r65['value'] + r66['value']
@@ -414,7 +430,7 @@ def calculate_r_no_67(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_68(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_68(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 68: PWID TB treat.
 
     Formula: COUNT([03RService].CCode) where Service=4 and TreatmentDate not null
@@ -440,10 +456,13 @@ def calculate_r_no_68(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period (TreatmentDate field)
-    tb_treatments = filter_by_period(tb_treatments, period, year, date_field='TreatmentDate')
+    tb_treatments = filter_by_period(tb_treatments, period, year, 'TreatmentDate', cutoff)
 
     # Join with client data and filter by Risk1 = 1 (PWID)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwid_treatments = []
 
@@ -474,7 +493,7 @@ def calculate_r_no_68(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_69(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_69(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 69: PWUD TB treat.
 
     Formula: COUNT([03RService].CCode) where Service=4 and TreatmentDate not null
@@ -500,10 +519,13 @@ def calculate_r_no_69(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period (TreatmentDate field)
-    tb_treatments = filter_by_period(tb_treatments, period, year, date_field='TreatmentDate')
+    tb_treatments = filter_by_period(tb_treatments, period, year, 'TreatmentDate', cutoff)
 
     # Join with client data and filter by Risk1 = 2 (PWUD)
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     pwud_treatments = []
 
@@ -534,7 +556,7 @@ def calculate_r_no_69(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     }
 
 
-def calculate_r_no_70(snapshot, period: str = 'annual', year: int = 2026) -> Dict:
+def calculate_r_no_70(snapshot, period: str = 'annual', year: int = 2026, cutoff: Optional[datetime] = None) -> Dict:
     """R.No 70: SP/PT/FM/other TB treat.
 
     Formula: COUNT([03RService].CCode) where Service=4 and TreatmentDate not null
@@ -560,10 +582,13 @@ def calculate_r_no_70(snapshot, period: str = 'annual', year: int = 2026) -> Dic
     ]
 
     # Filter by period (TreatmentDate field)
-    tb_treatments = filter_by_period(tb_treatments, period, year, date_field='TreatmentDate')
+    tb_treatments = filter_by_period(tb_treatments, period, year, 'TreatmentDate', cutoff)
 
     # Join with client data and filter by Risk1 > 2
-    client_map = {r['CCode']: r for r in client_rows if r.get('CCode')}
+    # Filter clients by cutoff
+    clients = filter_clients_by_cutoff(client_rows, cutoff)
+
+    client_map = {r['CCode']: r for r in clients if r.get('CCode')}
 
     other_treatments = []
 
