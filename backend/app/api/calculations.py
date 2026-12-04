@@ -69,7 +69,7 @@ class ClinicalDataResponse(BaseModel):
 
 class LotDetail(BaseModel):
     """Lot-level stock detail."""
-    itemID: str
+    itemID: int
     lotNo: str
     exDate: Optional[str]
     mainStoreSoh: float
