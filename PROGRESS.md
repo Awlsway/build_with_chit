@@ -26,8 +26,8 @@
 |--------------|--------|-------------------|----------|
 | WP-06A: Reporting-Year Setup + Component Extraction | ✅ **COMPLETE** | 1.5 weeks | Branch `claude/wp-06a-f11e84` - 16 files changed |
 | WP-06B: Enhanced Clinical KPIs | ✅ **COMPLETE** | 2 weeks | Branch `claude/wp-06b-eb6471`, PR #4 |
-| WP-06C: Enhanced Logistics | ⏳ Not started | 1.5 weeks | - |
-| WP-06D: Enhanced Cross-Checks/SOH | ✅ **COMPLETE** | 1 week | Branch `phase-06/claude/wp-06d` - 3 files changed |
+| WP-06C: Enhanced Logistics | ✅ **COMPLETE** | 1.5 weeks | Branch `phase-06/claude/wp-06c`, PR #6 |
+| WP-06D: Enhanced Cross-Checks/SOH | ✅ **COMPLETE** | 1 week | Branch `phase-06/claude/wp-06d`, PR #2 |
 | WP-06E: Targets/Mx-ID View | ✅ **COMPLETE** | 1 week | Branch `claude/wp-06e-ad11b6`, PR #5 |
 | WP-06F: Print Layouts | ⏳ Not started | 1 week | - |
 | WP-06G: Export Functionality | ⏳ Not started | 1.5 weeks | - |
