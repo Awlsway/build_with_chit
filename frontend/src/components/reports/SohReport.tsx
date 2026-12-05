@@ -1,21 +1,30 @@
 /**
- * Stock on Hand (SOH) Report Component
+ * Stock on Hand (SOH) Report Component (Enhanced - WP-06D)
  *
  * Displays SOH report data with:
- * - Essential items table
- * - Non-essential items table (top 10)
- * - Reference date display
+ * - Expandable lot details with expiry severity color-coding
+ * - Essential/non-essential filtering
+ * - Expiry severity filtering
+ * - Search functionality
+ * - Combined vs separate store view toggle
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
-import type { SohItem } from '../../types';
+import type { SohItem, LotDetail } from '../../types';
 
 export function SohReport() {
   const version = useSnapshotVersion();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // Filter and view state
+  const [essentialFilter, setEssentialFilter] = useState<string>('all');
+  const [severityFilter, setSeverityFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showSeparateStores, setShowSeparateStores] = useState(false);
+  const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     async function loadData() {
@@ -38,67 +47,274 @@ export function SohReport() {
     loadData();
   }, [version]);
 
+  // Helper function to determine if an item has lots with a specific severity
+  const itemHasSeverity = (item: SohItem, severity: string): boolean => {
+    if (!item.lots || item.lots.length === 0) return false;
+    return item.lots.some((lot: LotDetail) => {
+      if (severity === 'red') return lot.expiry_severity === 'critical';
+      if (severity === 'yellow') return lot.expiry_severity === 'warning';
+      if (severity === 'green') return lot.expiry_severity === 'ok';
+      return false;
+    });
+  };
+
+  // Filter logic
+  const filteredItems = useMemo(() => {
+    if (!data) return [];
+
+    return data.items.filter((item: SohItem) => {
+      // Essential/non-essential filter
+      if (essentialFilter === 'essential' && item.essentialName !== 'Essential') {
+        return false;
+      }
+      if (essentialFilter === 'non-essential' && item.essentialName === 'Essential') {
+        return false;
+      }
+
+      // Severity filter
+      if (severityFilter !== 'all') {
+        if (!itemHasSeverity(item, severityFilter)) {
+          return false;
+        }
+      }
+
+      // Search filter
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        const matchesDescription = item.description.toLowerCase().includes(term);
+        const matchesID = item.desID.toString().includes(term);
+        if (!matchesDescription && !matchesID) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [data, essentialFilter, severityFilter, searchTerm]);
+
+  // Toggle row expansion
+  const toggleRow = (desID: number) => {
+    setExpandedRows(prev => {
+      const next = new Set(prev);
+      if (next.has(desID)) {
+        next.delete(desID);
+      } else {
+        next.add(desID);
+      }
+      return next;
+    });
+  };
+
+  // Get severity badge styling
+  const getSeverityStyle = (severity: string | null) => {
+    if (severity === 'critical') {
+      return 'bg-red-100 text-red-700 border-red-200';
+    }
+    if (severity === 'warning') {
+      return 'bg-yellow-100 text-yellow-700 border-yellow-200';
+    }
+    if (severity === 'ok') {
+      return 'bg-green-100 text-green-700 border-green-200';
+    }
+    return 'bg-slate-100 text-slate-700 border-slate-200';
+  };
+
+  const getSeverityLabel = (severity: string | null) => {
+    if (severity === 'critical') return 'Expired/3mo';
+    if (severity === 'warning') return '3-6mo';
+    if (severity === 'ok') return '6mo+';
+    return 'Unknown';
+  };
+
   if (loading) return <div className="bg-white border rounded-xl p-5">Loading SOH report...</div>;
   if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
   if (!data) return null;
 
-  const essentialItems = data.items.filter((item: SohItem) => item.essentialName === 'Essential');
-  const nonEssentialItems = data.items.filter((item: SohItem) => item.essentialName !== 'Essential');
-
   return (
     <div className="bg-white border rounded-xl p-5 space-y-4">
-      <h2 className="font-bold text-lg">Stock on Hand (SOH) Report</h2>
-      <p className="text-xs text-slate-500">Reference date: {data.referenceDate}</p>
-
-      {/* Essential Items */}
-      <div>
-        <h3 className="font-semibold mb-2">Essential Items ({essentialItems.length})</h3>
-        <div className="overflow-auto max-h-64 border rounded">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 sticky top-0">
-              <tr className="border-b">
-                <th className="text-left p-2">Item</th>
-                <th className="text-right p-2">Combined Stock</th>
-                <th className="text-right p-2">Lots</th>
-              </tr>
-            </thead>
-            <tbody>
-              {essentialItems.map((item: SohItem) => (
-                <tr key={item.desID} className="border-b hover:bg-slate-50">
-                  <td className="p-2 text-xs">{item.description}</td>
-                  <td className="p-2 text-right font-medium">{item.combinedSoh}</td>
-                  <td className="p-2 text-right text-slate-600">{item.lotCount}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="font-bold text-lg">Stock on Hand (SOH) Report</h2>
+          <p className="text-xs text-slate-500">Reference date: {data.referenceDate}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="text-xs text-slate-600">Store View:</label>
+          <button
+            onClick={() => setShowSeparateStores(!showSeparateStores)}
+            className={`px-3 py-1 text-xs rounded border ${
+              showSeparateStores
+                ? 'bg-blue-50 border-blue-300 text-blue-700'
+                : 'bg-slate-50 border-slate-300 text-slate-700'
+            }`}
+          >
+            {showSeparateStores ? 'Separate Stores' : 'Combined'}
+          </button>
         </div>
       </div>
 
-      {/* Non-Essential Items (top 10) */}
-      <div>
-        <h3 className="font-semibold mb-2">Non-Essential Items</h3>
-        <div className="overflow-auto max-h-64 border rounded">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 sticky top-0">
-              <tr className="border-b">
-                <th className="text-left p-2">Item</th>
-                <th className="text-right p-2">Combined Stock</th>
-                <th className="text-right p-2">Lots</th>
-              </tr>
-            </thead>
-            <tbody>
-              {nonEssentialItems.slice(0, 10).map((item: SohItem) => (
-                <tr key={item.desID} className="border-b hover:bg-slate-50">
-                  <td className="p-2 text-xs">{item.description}</td>
-                  <td className="p-2 text-right font-medium">{item.combinedSoh}</td>
-                  <td className="p-2 text-right text-slate-600">{item.lotCount}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Filters and Search */}
+      <div className="flex gap-3 items-center flex-wrap">
+        <div className="flex items-center gap-2">
+          <label className="text-sm text-slate-600">Type:</label>
+          <select
+            value={essentialFilter}
+            onChange={(e) => setEssentialFilter(e.target.value)}
+            className="border rounded px-2 py-1 text-sm"
+          >
+            <option value="all">All Items</option>
+            <option value="essential">Essential</option>
+            <option value="non-essential">Non-Essential</option>
+          </select>
         </div>
-        <p className="text-xs text-slate-500 mt-2">Showing 10 of {nonEssentialItems.length} non-essential items</p>
+
+        <div className="flex items-center gap-2">
+          <label className="text-sm text-slate-600">Expiry:</label>
+          <select
+            value={severityFilter}
+            onChange={(e) => setSeverityFilter(e.target.value)}
+            className="border rounded px-2 py-1 text-sm"
+          >
+            <option value="all">All</option>
+            <option value="red">🔴 Expired/3mo</option>
+            <option value="yellow">🟡 3-6mo</option>
+            <option value="green">🟢 6mo+</option>
+          </select>
+        </div>
+
+        <div className="flex-1 min-w-[200px]">
+          <input
+            type="text"
+            placeholder="Search by item description or ID..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="border rounded px-3 py-1 text-sm w-full"
+          />
+        </div>
+
+        <div className="text-xs text-slate-500">
+          Showing {filteredItems.length} of {data.items.length} items
+        </div>
+      </div>
+
+      {/* Items Table with Expandable Lot Details */}
+      <div className="overflow-auto max-h-[600px] border rounded">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 sticky top-0">
+            <tr className="border-b">
+              <th className="text-left p-2 w-8"></th>
+              <th className="text-left p-2">Item</th>
+              <th className="text-left p-2">Type</th>
+              {showSeparateStores ? (
+                <>
+                  <th className="text-right p-2">Main Store</th>
+                  <th className="text-right p-2">Sub Store</th>
+                </>
+              ) : (
+                <th className="text-right p-2">Combined Stock</th>
+              )}
+              <th className="text-right p-2">Lots</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredItems.map((item: SohItem) => {
+              const isExpanded = expandedRows.has(item.desID);
+              const hasLots = item.lots && item.lots.length > 0;
+
+              return (
+                <React.Fragment key={item.desID}>
+                  <tr
+                    className={`border-b hover:bg-slate-50 ${hasLots ? 'cursor-pointer' : ''}`}
+                    onClick={() => hasLots && toggleRow(item.desID)}
+                  >
+                    <td className="p-2">
+                      {hasLots && (
+                        <svg
+                          className={`w-4 h-4 text-slate-400 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      )}
+                    </td>
+                    <td className="p-2 text-xs">
+                      <div>{item.description}</div>
+                      <div className="text-slate-500 text-xs">ID: {item.desID}</div>
+                    </td>
+                    <td className="p-2 text-xs">
+                      <span className={`px-2 py-1 rounded text-xs ${
+                        item.essentialName === 'Essential'
+                          ? 'bg-blue-100 text-blue-700'
+                          : 'bg-slate-100 text-slate-700'
+                      }`}>
+                        {item.essentialName}
+                      </span>
+                    </td>
+                    {showSeparateStores ? (
+                      <>
+                        <td className="p-2 text-right font-medium">{item.mainStoreSoh}</td>
+                        <td className="p-2 text-right font-medium">{item.subStoreSoh}</td>
+                      </>
+                    ) : (
+                      <td className="p-2 text-right font-medium">{item.combinedSoh}</td>
+                    )}
+                    <td className="p-2 text-right text-slate-600">{item.lotCount}</td>
+                  </tr>
+
+                  {/* Expanded Lot Details */}
+                  {isExpanded && hasLots && (
+                    <tr className="bg-slate-50">
+                      <td colSpan={showSeparateStores ? 6 : 5} className="p-4">
+                        <div className="text-xs">
+                          <div className="font-semibold text-slate-700 mb-2">
+                            Lot Details ({item.lots.length} lot{item.lots.length !== 1 ? 's' : ''})
+                          </div>
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-xs border rounded">
+                              <thead className="bg-white">
+                                <tr className="border-b">
+                                  <th className="text-left p-2">Lot Number</th>
+                                  <th className="text-left p-2">Expiry Date</th>
+                                  <th className="text-right p-2">Main Store</th>
+                                  <th className="text-right p-2">Sub Store</th>
+                                  <th className="text-right p-2">Total Qty</th>
+                                  <th className="text-left p-2">Status</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {item.lots.map((lot: LotDetail, idx: number) => (
+                                  <tr key={idx} className="border-b">
+                                    <td className="p-2 font-medium">{lot.lotNo}</td>
+                                    <td className="p-2">{lot.exDate || 'N/A'}</td>
+                                    <td className="p-2 text-right">{lot.mainStoreSoh}</td>
+                                    <td className="p-2 text-right">{lot.subStoreSoh}</td>
+                                    <td className="p-2 text-right font-medium">{lot.quantity}</td>
+                                    <td className="p-2">
+                                      <span className={`px-2 py-1 rounded border text-xs ${getSeverityStyle(lot.expiry_severity)}`}>
+                                        {getSeverityLabel(lot.expiry_severity)}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+
+        {filteredItems.length === 0 && (
+          <div className="text-center py-8 text-slate-500 text-sm">
+            No items match the current filters
+          </div>
+        )}
       </div>
     </div>
   );

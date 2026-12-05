@@ -44,14 +44,27 @@ export type Check = {
   category: string;
   status: string;
   failureCount: number;
+  failures?: Array<Record<string, any>>;
 };
 
 // SOH Report types
+export type LotDetail = {
+  itemID: number;
+  lotNo: string;
+  exDate: string | null;
+  mainStoreSoh: number;
+  subStoreSoh: number;
+  quantity: number;
+  expiry_severity: string | null;
+};
+
 export type SohItem = {
   desID: number;
   description: string;
   essentialName: string;
+  mainStoreSoh: number;
+  subStoreSoh: number;
   combinedSoh: number;
   lotCount: number;
-  lots: any[];
+  lots: LotDetail[];
 };

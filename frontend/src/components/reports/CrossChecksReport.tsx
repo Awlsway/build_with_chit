@@ -1,12 +1,15 @@
 /**
- * Cross-Checks Report Component
+ * Cross-Checks Report Component (Enhanced - WP-06D)
  *
- * Displays MIS-LMIS cross-check audit data:
+ * Displays MIS-LMIS cross-check audit data with:
  * - Summary cards (total/passed/failed checks)
- * - Checks table with status and failure counts
+ * - Expandable rows showing failure details and clues
+ * - Category and status filters
+ * - Search functionality
+ * - Failure count visualization
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import type { Check } from '../../types';
 
@@ -20,8 +23,14 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Filter and search state
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
+
   useEffect(() => {
-    if (year === null) return; // Wait for year to load
+    if (year === null) return;
 
     async function loadData() {
       setLoading(true);
@@ -42,6 +51,58 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
     }
     loadData();
   }, [version, year]);
+
+  // Get unique categories for filter
+  const categories = useMemo(() => {
+    if (!data) return [];
+    const unique = new Set(data.checks.map((c: Check) => c.category));
+    return Array.from(unique).sort();
+  }, [data]);
+
+  // Filter and search logic
+  const filteredChecks = useMemo(() => {
+    if (!data) return [];
+
+    return data.checks.filter((check: Check) => {
+      // Category filter
+      if (categoryFilter !== 'all' && check.category !== categoryFilter) {
+        return false;
+      }
+
+      // Status filter
+      if (statusFilter === 'passed' && check.status !== 'pass') {
+        return false;
+      }
+      if (statusFilter === 'failed' && check.status !== 'fail') {
+        return false;
+      }
+
+      // Search filter
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        const matchesDescription = check.description.toLowerCase().includes(term);
+        const matchesCCID = check.ccid.toString().includes(term);
+        if (!matchesDescription && !matchesCCID) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [data, categoryFilter, statusFilter, searchTerm]);
+
+  // Toggle row expansion
+  const toggleRow = (ccid: number) => {
+    setExpandedRows(prev => {
+      const next = new Set(prev);
+      if (next.has(ccid)) {
+        next.delete(ccid);
+      } else {
+        next.add(ccid);
+      }
+      return next;
+    });
+  };
 
   if (loading) return <div className="bg-white border rounded-xl p-5">Loading cross-checks...</div>;
   if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
@@ -71,11 +132,86 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
         </div>
       </div>
 
-      {/* Checks Table */}
+      {/* Failure Count Visualization (Top 10 Failed Checks) */}
+      {data.summary.failed > 0 && (
+        <div className="bg-slate-50 border rounded-lg p-4">
+          <h3 className="font-semibold text-sm mb-3">Top Failed Checks</h3>
+          <div className="space-y-2">
+            {data.checks
+              .filter((c: Check) => c.failureCount > 0)
+              .sort((a: Check, b: Check) => b.failureCount - a.failureCount)
+              .slice(0, 10)
+              .map((check: Check) => {
+                const maxFailures = Math.max(...data.checks.map((c: Check) => c.failureCount));
+                const widthPercent = (check.failureCount / maxFailures) * 100;
+                return (
+                  <div key={check.ccid} className="flex items-center gap-2 text-xs">
+                    <span className="w-16 text-slate-600 font-medium">CC-{check.ccid}</span>
+                    <div className="flex-1 bg-white rounded-full h-5 overflow-hidden border">
+                      <div
+                        className="bg-rose-500 h-full flex items-center justify-end pr-2 text-white font-medium transition-all"
+                        style={{ width: `${widthPercent}%`, minWidth: '30px' }}
+                      >
+                        {check.failureCount}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      )}
+
+      {/* Filters and Search */}
+      <div className="flex gap-3 items-center flex-wrap">
+        <div className="flex items-center gap-2">
+          <label className="text-sm text-slate-600">Category:</label>
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="border rounded px-2 py-1 text-sm"
+          >
+            <option value="all">All Categories</option>
+            {categories.map(cat => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label className="text-sm text-slate-600">Status:</label>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="border rounded px-2 py-1 text-sm"
+          >
+            <option value="all">All</option>
+            <option value="passed">Passed</option>
+            <option value="failed">Failed</option>
+          </select>
+        </div>
+
+        <div className="flex-1 min-w-[200px]">
+          <input
+            type="text"
+            placeholder="Search by CCID or description..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="border rounded px-3 py-1 text-sm w-full"
+          />
+        </div>
+
+        <div className="text-xs text-slate-500">
+          Showing {filteredChecks.length} of {data.checks.length} checks
+        </div>
+      </div>
+
+      {/* Checks Table with Expandable Rows */}
       <div className="overflow-auto max-h-96 border rounded">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 sticky top-0">
             <tr className="border-b">
+              <th className="text-left p-2 w-8"></th>
               <th className="text-left p-2">CCID</th>
               <th className="text-left p-2">Description</th>
               <th className="text-left p-2">Category</th>
@@ -84,25 +220,83 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
             </tr>
           </thead>
           <tbody>
-            {data.checks.map((check: Check) => (
-              <tr key={check.ccid} className="border-b hover:bg-slate-50">
-                <td className="p-2 font-medium">{check.ccid}</td>
-                <td className="p-2 text-xs">{check.description}</td>
-                <td className="p-2 text-xs text-slate-600">{check.category}</td>
-                <td className="p-2 text-center">
-                  <span className={`px-2 py-1 rounded text-xs font-medium ${
-                    check.status === 'pass' ? 'bg-green-100 text-green-700' :
-                    check.status === 'fail' ? 'bg-rose-100 text-rose-700' :
-                    'bg-gray-100 text-gray-700'
-                  }`}>
-                    {check.status}
-                  </span>
-                </td>
-                <td className="p-2 text-right font-medium">{check.failureCount}</td>
-              </tr>
-            ))}
+            {filteredChecks.map((check: Check) => {
+              const isExpanded = expandedRows.has(check.ccid);
+              const hasFailures = check.failures && check.failures.length > 0;
+
+              return (
+                <React.Fragment key={check.ccid}>
+                  <tr
+                    className={`border-b hover:bg-slate-50 ${hasFailures ? 'cursor-pointer' : ''}`}
+                    onClick={() => hasFailures && toggleRow(check.ccid)}
+                  >
+                    <td className="p-2">
+                      {hasFailures && (
+                        <svg
+                          className={`w-4 h-4 text-slate-400 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      )}
+                    </td>
+                    <td className="p-2 font-medium">{check.ccid}</td>
+                    <td className="p-2 text-xs">{check.description}</td>
+                    <td className="p-2 text-xs text-slate-600">{check.category}</td>
+                    <td className="p-2 text-center">
+                      <span className={`px-2 py-1 rounded text-xs font-medium ${
+                        check.status === 'pass' ? 'bg-green-100 text-green-700' :
+                        check.status === 'fail' ? 'bg-rose-100 text-rose-700' :
+                        'bg-gray-100 text-gray-700'
+                      }`}>
+                        {check.status}
+                      </span>
+                    </td>
+                    <td className="p-2 text-right font-medium">{check.failureCount}</td>
+                  </tr>
+
+                  {/* Expanded Failure Details */}
+                  {isExpanded && hasFailures && (
+                    <tr className="bg-slate-50">
+                      <td colSpan={6} className="p-4">
+                        <div className="text-xs space-y-2">
+                          <div className="font-semibold text-slate-700 mb-2">
+                            Failure Details ({check.failures.length} record{check.failures.length !== 1 ? 's' : ''})
+                          </div>
+                          <div className="space-y-3 max-h-48 overflow-y-auto">
+                            {check.failures.slice(0, 10).map((failure: any, idx: number) => (
+                              <div key={idx} className="bg-white border rounded p-2">
+                                {Object.entries(failure).map(([key, value]) => (
+                                  <div key={key} className="flex gap-2">
+                                    <span className="text-slate-500 font-medium min-w-[100px]">{key}:</span>
+                                    <span className="text-slate-800">{String(value)}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            ))}
+                            {check.failures.length > 10 && (
+                              <div className="text-slate-500 italic text-center">
+                                Showing first 10 of {check.failures.length} failures
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              );
+            })}
           </tbody>
         </table>
+
+        {filteredChecks.length === 0 && (
+          <div className="text-center py-8 text-slate-500 text-sm">
+            No checks match the current filters
+          </div>
+        )}
       </div>
     </div>
   );
