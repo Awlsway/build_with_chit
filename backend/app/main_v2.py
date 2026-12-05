@@ -27,6 +27,7 @@ from .services.reach import calculate_reach
 from .api.data_sources import router as data_sources_router
 from .api.data_sources_status import router as data_sources_status_router
 from .api.calculations import router as calculations_router
+from .api.config_api import router as config_router
 from .services.data_sources import get_data_loader, get_state_manager
 from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
 
@@ -584,10 +585,11 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     # Legacy Phase 1/2 /api/data handler removed - replaced by Phase 5 calculations router
     # Phase 5 calculations_router (line 615) provides complete clinical data with all 98 KPIs
 
-    # Include API routers (Phase 4)
+    # Include API routers (Phase 4, Phase 6)
     app.include_router(data_sources_router, prefix='/api', tags=['data-sources'])
     app.include_router(data_sources_status_router, prefix='/api', tags=['data-sources'])
     app.include_router(calculations_router, prefix='/api', tags=['calculations'])
+    app.include_router(config_router, prefix='/api/config', tags=['config'])
 
     if service_control is not None:
         app.include_router(service_control)
