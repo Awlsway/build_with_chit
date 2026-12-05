@@ -2,7 +2,10 @@
  * Progress Bar Component
  *
  * Displays target achievement as a colored progress bar.
- * Color-coded: green (>100%), blue (80-100%), yellow (50-80%), red (<50%)
+ * Color-coded based on achievement percentage:
+ * - Green: >= 100% (above target)
+ * - Yellow: 80-99% (on target)
+ * - Red: < 80% (below target)
  */
 
 import React from 'react';
@@ -27,19 +30,17 @@ export const ProgressBar = React.memo(({ value, target, showPercentage = true, c
   const percentage = Math.min((value / target) * 100, 100);
   const displayPercentage = (value / target) * 100; // Can exceed 100% for display
 
-  // Determine color based on achievement
+  // Determine color based on achievement (3-level spec: green >= 100%, yellow 80-99%, red < 80%)
   const getColor = () => {
-    if (displayPercentage >= 100) return 'bg-green-500';
-    if (displayPercentage >= 80) return 'bg-blue-500';
-    if (displayPercentage >= 50) return 'bg-yellow-500';
-    return 'bg-red-500';
+    if (displayPercentage >= 100) return 'bg-emerald-500';
+    if (displayPercentage >= 80) return 'bg-amber-500';
+    return 'bg-rose-500';
   };
 
   const getTextColor = () => {
-    if (displayPercentage >= 100) return 'text-green-700';
-    if (displayPercentage >= 80) return 'text-blue-700';
-    if (displayPercentage >= 50) return 'text-yellow-700';
-    return 'text-red-700';
+    if (displayPercentage >= 100) return 'text-emerald-700';
+    if (displayPercentage >= 80) return 'text-amber-700';
+    return 'text-rose-700';
   };
 
   if (compact) {
