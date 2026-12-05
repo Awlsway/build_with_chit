@@ -3,12 +3,16 @@
  *
  * Displays all 98 clinical KPI indicators with:
  * - Key KPI summary cards
- * - Full KPI table with targets and achievement
+ * - Full KPI table with targets and achievement (progress bars)
+ * - Expandable rows showing breakdown visualizations
  * - Automatic refresh when data changes
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
+import { ProgressBar } from '../charts/ProgressBar';
+import { PieChart } from '../charts/PieChart';
+import { BarChart } from '../charts/BarChart';
 import type { KPI } from '../../types';
 
 interface ClinicalReportProps {
@@ -16,11 +20,143 @@ interface ClinicalReportProps {
   year: number | null;
 }
 
+interface KPIRowProps {
+  kpi: KPI;
+  isExpanded: boolean;
+  onToggle: () => void;
+}
+
+// Memoized KPI row component for performance
+const KPIRow = React.memo(({ kpi, isExpanded, onToggle }: KPIRowProps) => {
+  const hasBreakdowns = useMemo(() => {
+    if (!kpi.breakdown) return false;
+    return Object.values(kpi.breakdown).some(
+      breakdown => breakdown && Object.keys(breakdown).length > 0
+    );
+  }, [kpi.breakdown]);
+
+  return (
+    <>
+      <tr
+        className={`border-b hover:bg-slate-50 transition-colors ${hasBreakdowns ? 'cursor-pointer' : ''}`}
+        onClick={hasBreakdowns ? onToggle : undefined}
+      >
+        <td className="p-2 text-center">
+          {hasBreakdowns && (
+            <span className="inline-block transition-transform" style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}>
+              ▶
+            </span>
+          )}
+        </td>
+        <td className="p-2">{kpi.r_no}</td>
+        <td className="p-2 text-xs">{kpi.indicator}</td>
+        <td className="p-2 text-right font-medium">{kpi.value?.toLocaleString() ?? '-'}</td>
+        <td className="p-2">
+          <ProgressBar value={kpi.value} target={kpi.target} compact />
+        </td>
+      </tr>
+      {isExpanded && hasBreakdowns && (
+        <tr className="border-b bg-slate-50">
+          <td colSpan={5} className="p-4">
+            <BreakdownView breakdown={kpi.breakdown} indicator={kpi.indicator} />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+});
+
+KPIRow.displayName = 'KPIRow';
+
+// Memoized breakdown visualization component
+const BreakdownView = React.memo(({ breakdown, indicator }: { breakdown: Record<string, Record<string, number>>; indicator: string }) => {
+  const charts = useMemo(() => {
+    const result = [];
+
+    // Gender breakdown (Pie Chart)
+    if (breakdown.gender && Object.keys(breakdown.gender).length > 0) {
+      result.push(
+        <div key="gender" className="flex-1 min-w-[300px]">
+          <PieChart
+            data={breakdown.gender}
+            title="Gender Breakdown"
+            colors={['#3b82f6', '#ec4899']} // blue for M, pink for F
+          />
+        </div>
+      );
+    }
+
+    // Age groups breakdown (Bar Chart)
+    if (breakdown.age && Object.keys(breakdown.age).length > 0) {
+      result.push(
+        <div key="age" className="flex-1 min-w-[300px]">
+          <BarChart
+            data={breakdown.age}
+            title="Age Group Breakdown"
+            color="#8b5cf6"
+            valueLabel="Count"
+          />
+        </div>
+      );
+    }
+
+    // Service point breakdown (Bar Chart)
+    if (breakdown['service-point'] && Object.keys(breakdown['service-point']).length > 0) {
+      result.push(
+        <div key="service-point" className="flex-1 min-w-[300px]">
+          <BarChart
+            data={breakdown['service-point']}
+            title="Service Point Breakdown"
+            color="#10b981"
+            valueLabel="Count"
+          />
+        </div>
+      );
+    }
+
+    // Risk group breakdown (Pie Chart)
+    if (breakdown['risk-group'] && Object.keys(breakdown['risk-group']).length > 0) {
+      result.push(
+        <div key="risk-group" className="flex-1 min-w-[300px]">
+          <PieChart
+            data={breakdown['risk-group']}
+            title="Risk Group Breakdown"
+          />
+        </div>
+      );
+    }
+
+    return result;
+  }, [breakdown]);
+
+  if (charts.length === 0) {
+    return (
+      <div className="text-sm text-slate-500 text-center py-4">
+        No breakdown data available for this indicator
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="text-sm font-medium text-slate-700">
+        Breakdown Details: {indicator}
+      </div>
+      <div className="flex flex-wrap gap-4">
+        {charts}
+      </div>
+    </div>
+  );
+});
+
+BreakdownView.displayName = 'BreakdownView';
+
 export function ClinicalReport({ period, year }: ClinicalReportProps) {
   const version = useSnapshotVersion();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     if (year === null) return; // Wait for year to load
@@ -45,6 +181,28 @@ export function ClinicalReport({ period, year }: ClinicalReportProps) {
     loadData();
   }, [version, period, year]); // Reload when snapshot version, period, or year changes
 
+  const toggleRow = useCallback((rNo: number) => {
+    setExpandedRows(prev => {
+      const next = new Set(prev);
+      if (next.has(rNo)) {
+        next.delete(rNo);
+      } else {
+        next.add(rNo);
+      }
+      return next;
+    });
+  }, []);
+
+  // Memoize key KPI values for summary cards
+  const keyKpis = useMemo(() => {
+    if (!data?.kpis) return { prevention: '-', testing: '-', positive: '-' };
+    return {
+      prevention: data.kpis[0]?.value?.toLocaleString() ?? '-',
+      testing: data.kpis[5]?.value?.toLocaleString() ?? '-',
+      positive: data.kpis[10]?.value?.toLocaleString() ?? '-',
+    };
+  }, [data?.kpis]);
+
   if (loading) return <div className="bg-white border rounded-xl p-5">Loading clinical data...</div>;
   if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
   if (!data) return null;
@@ -60,41 +218,43 @@ export function ClinicalReport({ period, year }: ClinicalReportProps) {
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
           <p className="text-xs text-indigo-600 font-medium mb-1">Prevention Reach</p>
-          <p className="text-2xl font-bold text-indigo-900">{data.kpis[0]?.value ?? '-'}</p>
+          <p className="text-2xl font-bold text-indigo-900">{keyKpis.prevention}</p>
         </div>
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <p className="text-xs text-blue-600 font-medium mb-1">HIV Testing</p>
-          <p className="text-2xl font-bold text-blue-900">{data.kpis[5]?.value ?? '-'}</p>
+          <p className="text-2xl font-bold text-blue-900">{keyKpis.testing}</p>
         </div>
         <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
           <p className="text-xs text-purple-600 font-medium mb-1">HIV Positive</p>
-          <p className="text-2xl font-bold text-purple-900">{data.kpis[10]?.value ?? '-'}</p>
+          <p className="text-2xl font-bold text-purple-900">{keyKpis.positive}</p>
         </div>
       </div>
 
+      {/* Instructions */}
+      <div className="text-xs text-slate-500 italic">
+        Click on any row with ▶ to view detailed breakdowns
+      </div>
+
       {/* All KPIs Table */}
-      <div className="overflow-auto max-h-96 border rounded">
+      <div className="overflow-auto max-h-[600px] border rounded">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 sticky top-0">
+          <thead className="bg-slate-50 sticky top-0 z-10">
             <tr className="border-b">
-              <th className="text-left p-2">R.No</th>
+              <th className="text-center p-2 w-8"></th>
+              <th className="text-left p-2 w-16">R.No</th>
               <th className="text-left p-2">Indicator</th>
-              <th className="text-right p-2">Value</th>
-              <th className="text-right p-2">Target</th>
-              <th className="text-right p-2">Achievement</th>
+              <th className="text-right p-2 w-24">Value</th>
+              <th className="text-left p-2 w-48">Achievement</th>
             </tr>
           </thead>
           <tbody>
             {data.kpis.map((kpi: KPI) => (
-              <tr key={kpi.r_no} className="border-b hover:bg-slate-50">
-                <td className="p-2">{kpi.r_no}</td>
-                <td className="p-2 text-xs">{kpi.indicator}</td>
-                <td className="p-2 text-right font-medium">{kpi.value ?? '-'}</td>
-                <td className="p-2 text-right text-slate-600">{kpi.target ?? '-'}</td>
-                <td className="p-2 text-right">
-                  {kpi.achievement_pct ? `${kpi.achievement_pct.toFixed(1)}%` : '-'}
-                </td>
-              </tr>
+              <KPIRow
+                key={kpi.r_no}
+                kpi={kpi}
+                isExpanded={expandedRows.has(kpi.r_no)}
+                onToggle={() => toggleRow(kpi.r_no)}
+              />
             ))}
           </tbody>
         </table>
