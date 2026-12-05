@@ -1,8 +1,43 @@
 # LAN Dashboard Rebuild — Progress
 
-**Last Updated:** 3 December 2026  
-**Current Phase:** Phase 5 - Calculation Services  
-**Status:** ✅ **PHASE 5 COMPLETE** - Owner UAT passed. All 4 work packages complete, automatic cutoff detection verified.
+**Last Updated:** 5 December 2026  
+**Current Phase:** Phase 6 - Enhanced UI and Reports  
+**Status:** 🔄 **IN PROGRESS** - Execution plan approved. Ready to begin WP-06A (Reporting-Year Setup + Component Extraction).
+
+---
+
+## Phase 6 Progress Summary
+
+**Current Work Package:** WP-06A - Reporting-Year Setup + Component Extraction (Part 1 & 2)  
+**Status:** 🔄 Ready to start  
+**Branch:** `phase-06/integration` (created from master)  
+**Execution Plan:** docs/execution/PHASE_06.md (approved 5 December 2026)
+
+### Phase 6 Overview
+
+**Goal:** Complete UI enhancements and reporting features to achieve feature parity with legacy system.
+
+**Timeline:** 12-14 weeks (12 weeks development + UAT/fixes)  
+**Approach:** Sequential execution with smart batching (single developer)
+
+### Work Package Status
+
+| Work Package | Status | Estimated Duration | Evidence |
+|--------------|--------|-------------------|----------|
+| WP-06A: Reporting-Year Setup + Component Extraction | 🔄 Ready to start | 1.5 weeks | - |
+| WP-06B: Enhanced Clinical KPIs | ⏳ Not started | 2 weeks | - |
+| WP-06C: Enhanced Logistics | ⏳ Not started | 1.5 weeks | - |
+| WP-06D: Enhanced Cross-Checks/SOH | ⏳ Not started | 1 week | - |
+| WP-06E: Targets/Mx-ID View | ⏳ Not started | 1 week | - |
+| WP-06F: Print Layouts | ⏳ Not started | 1 week | - |
+| WP-06G: Export Functionality | ⏳ Not started | 1.5 weeks | - |
+| WP-06H: Mobile & Polish | ⏳ Not started | 1.5 weeks | - |
+| WP-06I: Integration Testing & UAT | ⏳ Not started | 1 week | - |
+
+**Next Action:** Begin WP-06A implementation in new session
+
+**Prerequisites:** ✅ Phase 5 complete and merged to master  
+**Integration Branch:** `phase-06/integration`
 
 ---
 
@@ -467,8 +502,9 @@ records below are superseded for these affected checks, not deleted.
 | 2 | ✅ **COMPLETE - MERGED TO MASTER** | 26 Nov 2026 | 26 Nov 2026 | Shared foundations and reusable base |
 | 3 | ✅ **COMPLETE - MERGED TO MASTER** | 26 Nov 2026 | 26 Nov 2026 | Identity, session and authorization module |
 | 4 | ✅ **COMPLETE** | 26 Nov 2026 | 25 Jan 2026 | Data access and loading with Phase 1 proof integration |
-| 5 | ✅ **COMPLETE** | Nov 2026 | 3 Dec 2026 | Calculation services (Clinical, Logistics, Cross-Checks, Targets) |
-| 6-12 | ⏳ Not started | TBD | TBD | Per 04 Roadmap |
+| 5 | ✅ **COMPLETE - MERGED TO MASTER** | Nov 2026 | 3 Dec 2026 | Calculation services (Clinical, Logistics, Cross-Checks, Targets) |
+| 6 | 🔄 **IN PROGRESS** | 5 Dec 2026 | TBD | Enhanced UI and Reports (9 work packages, 12-14 weeks) |
+| 7-12 | ⏳ Not started | TBD | TBD | Per 04 Roadmap |
 
 ---
 
