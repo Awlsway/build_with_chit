@@ -118,6 +118,26 @@ function App() {
           )}
         </div>
 
+        {/* Pilot Review Export Button */}
+        <button
+          onClick={() => {
+            const url = `/api/export/pilot-review.xlsx?year=${year || 2026}&period=${period}`;
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `pilot_review_${year || 2026}_${period}_${new Date().toISOString().split('T')[0]}.xlsx`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }}
+          className="flex items-center gap-2 px-3 py-2 text-sm bg-purple-600 text-white rounded hover:bg-purple-700 transition-colors"
+          title="Download combined review report (all data)"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Main Review Export</span>
+        </button>
+
         <button onClick={async()=>{try{await request('/api/logout',{method:'POST'});setAuthenticated(false);}catch(e){setError(String(e));}}} className="text-sm text-indigo-600 underline ml-auto">Sign out</button>
       </div>
 

@@ -9,10 +9,13 @@
  * - Combined vs separate store view toggle
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import { PrintButton } from '../ui/PrintButton';
 import { PrintHeader } from '../ui/PrintHeader';
+import { ExportButtons } from '../ui/ExportButtons';
+import { exportSohToExcel } from '../../utils/exportToExcel';
+import { exportToPdf } from '../../utils/exportToPdf';
 import type { SohItem, LotDetail } from '../../types';
 
 export function SohReport() {
@@ -107,6 +110,19 @@ export function SohReport() {
     });
   };
 
+  // Export handlers
+  const handleExportExcel = useCallback(() => {
+    if (data) {
+      const year = new Date().getFullYear();
+      exportSohToExcel(data, year, data.referenceDate);
+    }
+  }, [data]);
+
+  const handleExportPdf = useCallback(() => {
+    const year = new Date().getFullYear();
+    exportToPdf('soh_report', year);
+  }, []);
+
   // Get severity badge styling
   const getSeverityStyle = (severity: string | null) => {
     if (severity === 'critical') {
@@ -149,6 +165,11 @@ export function SohReport() {
           <p className="text-xs text-slate-500">Reference date: {data.referenceDate}</p>
         </div>
         <div className="flex items-center gap-4">
+          <ExportButtons
+            onExportExcel={handleExportExcel}
+            onExportPdf={handleExportPdf}
+            disabled={loading || !data}
+          />
           <PrintButton />
           <div className="flex items-center gap-2">
             <label className="text-xs text-slate-600">Store View:</label>

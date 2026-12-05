@@ -10,11 +10,14 @@
  * - Summary cards
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import { ProgressBar } from '../charts/ProgressBar';
 import { PrintButton } from '../ui/PrintButton';
 import { PrintHeader } from '../ui/PrintHeader';
+import { ExportButtons } from '../ui/ExportButtons';
+import { exportTargetsToExcel } from '../../utils/exportToExcel';
+import { exportToPdf } from '../../utils/exportToPdf';
 import type { KPI } from '../../types';
 
 interface TargetsViewProps {
@@ -61,6 +64,19 @@ export function TargetsView({ period, year }: TargetsViewProps) {
     }
     loadData();
   }, [version, period, year]);
+
+  // Export handlers
+  const handleExportExcel = useCallback(() => {
+    if (data && year !== null) {
+      exportTargetsToExcel(data, year, period);
+    }
+  }, [data, year, period]);
+
+  const handleExportPdf = useCallback(() => {
+    if (year !== null) {
+      exportToPdf('targets_comparison', year);
+    }
+  }, [year]);
 
   if (loading) return <div className="bg-white border rounded-xl p-5">Loading targets data...</div>;
   if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
@@ -170,6 +186,11 @@ export function TargetsView({ period, year }: TargetsViewProps) {
         <h2 className="font-bold text-lg">Targets Comparison ({sortedKpis.length} of {totalTargets} KPIs shown)</h2>
         <div className="flex items-center gap-4">
           <span className="text-xs text-slate-500">Reporting year: {data.reportingYear} · Period: {data.period}</span>
+          <ExportButtons
+            onExportExcel={handleExportExcel}
+            onExportPdf={handleExportPdf}
+            disabled={loading || !data}
+          />
           <PrintButton />
         </div>
       </div>

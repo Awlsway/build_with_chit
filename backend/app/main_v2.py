@@ -28,6 +28,7 @@ from .api.data_sources import router as data_sources_router
 from .api.data_sources_status import router as data_sources_status_router
 from .api.calculations import router as calculations_router
 from .api.config_api import router as config_router
+from .api.exports import router as exports_router
 from .services.data_sources import get_data_loader, get_state_manager
 from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
 
@@ -590,6 +591,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     app.include_router(data_sources_status_router, prefix='/api', tags=['data-sources'])
     app.include_router(calculations_router, prefix='/api', tags=['calculations'])
     app.include_router(config_router, prefix='/api/config', tags=['config'])
+    app.include_router(exports_router, tags=['exports'])  # Phase 6 WP-06G: Export functionality
 
     if service_control is not None:
         app.include_router(service_control)

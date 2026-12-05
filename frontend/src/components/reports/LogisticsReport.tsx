@@ -8,10 +8,13 @@
  * - Expiry timeline
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import { PrintButton } from '../ui/PrintButton';
 import { PrintHeader } from '../ui/PrintHeader';
+import { ExportButtons } from '../ui/ExportButtons';
+import { exportLogisticsToExcel } from '../../utils/exportToExcel';
+import { exportToPdf } from '../../utils/exportToPdf';
 import type { LogisticsItem, Alert } from '../../types';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
@@ -92,6 +95,19 @@ export function LogisticsReport() {
     });
   };
 
+  // Export handlers
+  const handleExportExcel = useCallback(() => {
+    if (data) {
+      const year = new Date().getFullYear();
+      exportLogisticsToExcel(data, year, 'Current');
+    }
+  }, [data]);
+
+  const handleExportPdf = useCallback(() => {
+    const year = new Date().getFullYear();
+    exportToPdf('logistics_dashboard', year);
+  }, []);
+
   if (loading) return <div className="bg-white border rounded-xl p-5">Loading logistics data...</div>;
   if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
   if (!data) return null;
@@ -167,7 +183,14 @@ export function LogisticsReport() {
       {/* Screen Header */}
       <div className="flex justify-between items-center print:hidden">
         <h2 className="font-bold text-lg">Logistics Dashboard</h2>
-        <PrintButton />
+        <div className="flex items-center gap-4">
+          <ExportButtons
+            onExportExcel={handleExportExcel}
+            onExportPdf={handleExportPdf}
+            disabled={loading || !data}
+          />
+          <PrintButton />
+        </div>
       </div>
 
       {/* Summary Cards */}

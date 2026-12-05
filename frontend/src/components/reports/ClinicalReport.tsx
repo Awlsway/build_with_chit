@@ -15,6 +15,9 @@ import { PieChart } from '../charts/PieChart';
 import { BarChart } from '../charts/BarChart';
 import { PrintButton } from '../ui/PrintButton';
 import { PrintHeader } from '../ui/PrintHeader';
+import { ExportButtons } from '../ui/ExportButtons';
+import { exportClinicalToExcel } from '../../utils/exportToExcel';
+import { exportToPdf } from '../../utils/exportToPdf';
 import type { KPI } from '../../types';
 
 interface ClinicalReportProps {
@@ -195,6 +198,19 @@ export function ClinicalReport({ period, year }: ClinicalReportProps) {
     });
   }, []);
 
+  // Export handlers
+  const handleExportExcel = useCallback(() => {
+    if (data && year !== null) {
+      exportClinicalToExcel(data, year, period);
+    }
+  }, [data, year, period]);
+
+  const handleExportPdf = useCallback(() => {
+    if (year !== null) {
+      exportToPdf('clinical_kpis', year);
+    }
+  }, [year]);
+
   // Memoize key KPI values for summary cards
   const keyKpis = useMemo(() => {
     if (!data?.kpis) return { prevention: '-', testing: '-', positive: '-' };
@@ -224,6 +240,11 @@ export function ClinicalReport({ period, year }: ClinicalReportProps) {
         <h2 className="font-bold text-lg">Clinical KPIs ({data.kpis.length} indicators)</h2>
         <div className="flex items-center gap-4">
           <span className="text-xs text-slate-500">Reporting year: {data.reportingYear} · Period: {data.period}</span>
+          <ExportButtons
+            onExportExcel={handleExportExcel}
+            onExportPdf={handleExportPdf}
+            disabled={loading || !data}
+          />
           <PrintButton />
         </div>
       </div>
