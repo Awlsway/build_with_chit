@@ -7,6 +7,7 @@ import {ClinicalReport} from './components/reports/ClinicalReport';
 import {LogisticsReport} from './components/reports/LogisticsReport';
 import {CrossChecksReport} from './components/reports/CrossChecksReport';
 import {SohReport} from './components/reports/SohReport';
+import {TargetsView} from './components/reports/TargetsView';
 
 // Main App with Authentication and Tabs
 function App() {
@@ -163,6 +164,16 @@ function App() {
         >
           SOH Report
         </button>
+        <button
+          onClick={() => setActiveTab('targets')}
+          className={`px-4 py-2 font-medium text-sm border-b-2 transition ${
+            activeTab === 'targets'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          Targets
+        </button>
       </div>
 
       {/* Tab Content */}
@@ -170,6 +181,7 @@ function App() {
       {activeTab === 'logistics' && <LogisticsReport />}
       {activeTab === 'crosschecks' && <CrossChecksReport year={year} />}
       {activeTab === 'soh' && <SohReport />}
+      {activeTab === 'targets' && <TargetsView year={year} />}
     </>}
   </main>;
 }
