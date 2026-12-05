@@ -27,12 +27,101 @@
 | WP-06A: Reporting-Year Setup + Component Extraction | ✅ **COMPLETE** | 1.5 weeks | Branch `claude/wp-06a-f11e84` - 16 files changed |
 | WP-06B: Enhanced Clinical KPIs | ⏳ Not started | 2 weeks | - |
 | WP-06C: Enhanced Logistics | ⏳ Not started | 1.5 weeks | - |
-| WP-06D: Enhanced Cross-Checks/SOH | ⏳ Not started | 1 week | - |
+| WP-06D: Enhanced Cross-Checks/SOH | ✅ **COMPLETE** | 1 week | Branch `phase-06/claude/wp-06d` - 3 files changed |
 | WP-06E: Targets/Mx-ID View | ⏳ Not started | 1 week | - |
 | WP-06F: Print Layouts | ⏳ Not started | 1 week | - |
 | WP-06G: Export Functionality | ⏳ Not started | 1.5 weeks | - |
 | WP-06H: Mobile & Polish | ⏳ Not started | 1.5 weeks | - |
 | WP-06I: Integration Testing & UAT | ⏳ Not started | 1 week | - |
+
+**Next Action:** Review WP-06A PR, then begin WP-06B (Enhanced Clinical KPIs)
+
+---
+
+## WP-06D: Enhanced Cross-Checks & SOH Views - ✅ COMPLETE
+
+**Completion Date:** 5 December 2026  
+**Branch:** `phase-06/claude/wp-06d`  
+**Commit:** db9b6cd  
+**Status:** ✅ Implementation complete, ready for review
+
+### Cross-Checks Enhancements
+
+**Expandable Rows:**
+- ✅ Click to expand rows showing failure details and clues
+- ✅ Displays all failure records with diagnostic information
+- ✅ Smooth expand/collapse animations
+
+**Filtering & Search:**
+- ✅ Category filter (all MIS-LMIS reconciliation types)
+- ✅ Status filter (All/Passed/Failed)
+- ✅ Search by CCID or description
+- ✅ Real-time table updates with client-side filtering
+- ✅ Shows filtered count vs total
+
+**Visualization:**
+- ✅ Top 10 failed checks bar chart
+- ✅ Proportional bar widths based on failure counts
+- ✅ Clear visual hierarchy
+
+### SOH Report Enhancements
+
+**Expandable Lot Details:**
+- ✅ Click to expand items showing lot-level breakdown
+- ✅ Lot number, expiry date, quantities by store
+- ✅ Nested table with proper formatting
+
+**Expiry Severity Color-Coding:**
+- ✅ Red: Expired or expiring within 3 months (critical)
+- ✅ Yellow: Expiring within 3-6 months (warning)
+- ✅ Green: Expiring after 6 months (ok)
+- ✅ Visual badges with clear labels
+
+**Filtering & Search:**
+- ✅ Essential/non-essential filter
+- ✅ Expiry severity filter (All/Red/Yellow/Green)
+- ✅ Search by item description or ID
+- ✅ Real-time table updates
+
+**Store Comparison:**
+- ✅ Combined vs separate store view toggle
+- ✅ Shows main store and sub store quantities separately
+- ✅ Dynamic column headers based on view mode
+
+### Type Updates
+
+**Files Changed:**
+- ✅ `frontend/src/types.ts` - Added LotDetail type, updated Check and SohItem types
+- ✅ `frontend/src/components/reports/CrossChecksReport.tsx` - Enhanced with filters and expandable rows
+- ✅ `frontend/src/components/reports/SohReport.tsx` - Enhanced with lot details and severity coding
+
+**Type Definitions:**
+- ✅ Added `LotDetail` type with expiry_severity field
+- ✅ Added `failures` field to `Check` type
+- ✅ Updated `SohItem` type with store-level fields (mainStoreSoh, subStoreSoh)
+
+### Acceptance Criteria Status
+
+| ID | Criterion | Status |
+|----|-----------|--------|
+| AC-1 | Cross-check rows expandable to show failure clues | ✅ Implemented |
+| AC-2 | Category and status filters functional | ✅ Implemented |
+| AC-3 | Failure visualization clear and actionable | ✅ Bar chart + summary |
+| AC-4 | SOH lot details accessible and readable | ✅ Expandable rows |
+| AC-5 | Expiry severity color-coded (red/yellow/green) | ✅ Color-coded badges |
+| AC-6 | Filters and search update tables in real-time | ✅ Client-side filtering |
+
+**Testing Notes:**
+- Build verified: Frontend compiles successfully (vite build passed)
+- Components maintain existing functionality with new enhancements
+- useMemo used for filtered data to optimize performance
+- Expandable row state managed with Set for efficient lookups
+- Color-coding based on backend expiry_severity field
+
+**Next Steps:**
+1. Code review and testing
+2. Merge to `phase-06/integration`
+3. Continue with other Phase 6 work packages
 
 **Next Action:** Review WP-06A PR, then begin WP-06B (Enhanced Clinical KPIs)
 
