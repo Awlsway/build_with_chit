@@ -11,6 +11,8 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
+import { PrintButton } from '../ui/PrintButton';
+import { PrintHeader } from '../ui/PrintHeader';
 import type { Check } from '../../types';
 
 interface CrossChecksReportProps {
@@ -110,23 +112,35 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
 
   return (
     <div className="bg-white border rounded-xl p-5 space-y-4">
-      <h2 className="font-bold text-lg">Cross-Checks ({data.checks.length} rules)</h2>
+      {/* Print Header (visible only in print) */}
+      <PrintHeader
+        reportTitle="Cross-Checks Report"
+        reportingYear={year || new Date().getFullYear()}
+        period="Annual"
+        snapshotVersion={version}
+      />
+
+      {/* Screen Header */}
+      <div className="flex justify-between items-center print:hidden">
+        <h2 className="font-bold text-lg">Cross-Checks ({data.checks.length} rules)</h2>
+        <PrintButton />
+      </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-4 gap-4">
-        <div className="bg-slate-50 border rounded-lg p-4">
+      <div className="grid grid-cols-4 gap-4 print:break-inside-avoid">
+        <div className="bg-slate-50 border rounded-lg p-4 summary-card">
           <p className="text-xs text-slate-600 mb-1">Total Checks</p>
           <p className="text-2xl font-bold">{data.summary.totalChecks}</p>
         </div>
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-green-600 mb-1">Passed</p>
           <p className="text-2xl font-bold text-green-900">{data.summary.passed}</p>
         </div>
-        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4">
+        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-rose-600 mb-1">Failed</p>
           <p className="text-2xl font-bold text-rose-900">{data.summary.failed}</p>
         </div>
-        <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+        <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-orange-600 mb-1">Total Failures</p>
           <p className="text-2xl font-bold text-orange-900">{data.summary.totalFailures || 0}</p>
         </div>
@@ -134,7 +148,7 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
 
       {/* Failure Count Visualization (Top 10 Failed Checks) */}
       {data.summary.failed > 0 && (
-        <div className="bg-slate-50 border rounded-lg p-4">
+        <div className="bg-slate-50 border rounded-lg p-4 print:break-inside-avoid">
           <h3 className="font-semibold text-sm mb-3">Top Failed Checks</h3>
           <div className="space-y-2">
             {data.checks
@@ -162,8 +176,8 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
         </div>
       )}
 
-      {/* Filters and Search */}
-      <div className="flex gap-3 items-center flex-wrap">
+      {/* Filters and Search - hidden in print */}
+      <div className="flex gap-3 items-center flex-wrap print:hidden">
         <div className="flex items-center gap-2">
           <label className="text-sm text-slate-600">Category:</label>
           <select
@@ -211,7 +225,7 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 sticky top-0">
             <tr className="border-b">
-              <th className="text-left p-2 w-8"></th>
+              <th className="text-left p-2 w-8 print:hidden"></th>
               <th className="text-left p-2">CCID</th>
               <th className="text-left p-2">Description</th>
               <th className="text-left p-2">Category</th>
@@ -227,10 +241,10 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
               return (
                 <React.Fragment key={check.ccid}>
                   <tr
-                    className={`border-b hover:bg-slate-50 ${hasFailures ? 'cursor-pointer' : ''}`}
+                    className={`border-b hover:bg-slate-50 print:break-inside-avoid ${hasFailures ? 'cursor-pointer' : ''}`}
                     onClick={() => hasFailures && toggleRow(check.ccid)}
                   >
-                    <td className="p-2">
+                    <td className="p-2 print:hidden">
                       {hasFailures && (
                         <svg
                           className={`w-4 h-4 text-slate-400 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
@@ -257,9 +271,9 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
                     <td className="p-2 text-right font-medium">{check.failureCount}</td>
                   </tr>
 
-                  {/* Expanded Failure Details */}
-                  {isExpanded && hasFailures && (
-                    <tr className="bg-slate-50">
+                  {/* Expanded Failure Details - always visible in print */}
+                  {hasFailures && (
+                    <tr className={`bg-slate-50 ${isExpanded ? 'table-row' : 'hidden'} print:table-row print:break-inside-avoid`}>
                       <td colSpan={6} className="p-4">
                         <div className="text-xs space-y-2">
                           <div className="font-semibold text-slate-700 mb-2">

@@ -13,6 +13,8 @@
 import React, { useState, useEffect } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import { ProgressBar } from '../charts/ProgressBar';
+import { PrintButton } from '../ui/PrintButton';
+import { PrintHeader } from '../ui/PrintHeader';
 import type { KPI } from '../../types';
 
 interface TargetsViewProps {
@@ -155,36 +157,48 @@ export function TargetsView({ period, year }: TargetsViewProps) {
 
   return (
     <div className="bg-white border rounded-xl p-5 space-y-4">
-      <div className="flex justify-between items-center">
+      {/* Print Header (visible only in print) */}
+      <PrintHeader
+        reportTitle="Targets Comparison Report"
+        reportingYear={data.reportingYear}
+        period={data.period}
+        snapshotVersion={version}
+      />
+
+      {/* Screen Header */}
+      <div className="flex justify-between items-center print:hidden">
         <h2 className="font-bold text-lg">Targets Comparison ({sortedKpis.length} of {totalTargets} KPIs shown)</h2>
-        <span className="text-xs text-slate-500">Reporting year: {data.reportingYear} · Period: {data.period}</span>
+        <div className="flex items-center gap-4">
+          <span className="text-xs text-slate-500">Reporting year: {data.reportingYear} · Period: {data.period}</span>
+          <PrintButton />
+        </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-4 gap-4">
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+      <div className="grid grid-cols-4 gap-4 print:break-inside-avoid">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-slate-600 font-medium mb-1">Total Targets</p>
           <p className="text-2xl font-bold text-slate-900">{totalTargets}</p>
         </div>
-        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-emerald-600 font-medium mb-1">Above Target</p>
           <p className="text-2xl font-bold text-emerald-900">{achievedCount}</p>
           <p className="text-xs text-emerald-600 mt-1">{totalTargets > 0 ? ((achievedCount / totalTargets) * 100).toFixed(0) : 0}%</p>
         </div>
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-amber-600 font-medium mb-1">On Target</p>
           <p className="text-2xl font-bold text-amber-900">{onTargetCount}</p>
           <p className="text-xs text-amber-600 mt-1">{totalTargets > 0 ? ((onTargetCount / totalTargets) * 100).toFixed(0) : 0}%</p>
         </div>
-        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4">
+        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-rose-600 font-medium mb-1">Below Target</p>
           <p className="text-2xl font-bold text-rose-900">{belowCount}</p>
           <p className="text-xs text-rose-600 mt-1">{totalTargets > 0 ? ((belowCount / totalTargets) * 100).toFixed(0) : 0}%</p>
         </div>
       </div>
 
-      {/* Filter Buttons */}
-      <div className="flex gap-2">
+      {/* Filter Buttons - hidden in print */}
+      <div className="flex gap-2 print:hidden">
         <span className="text-sm font-medium text-slate-700 my-auto">Filter:</span>
         <button
           onClick={() => setStatusFilter('all')}
@@ -234,51 +248,51 @@ export function TargetsView({ period, year }: TargetsViewProps) {
           <thead className="bg-slate-50 sticky top-0">
             <tr className="border-b">
               <th
-                className="text-left p-2 cursor-pointer hover:bg-slate-100 transition"
+                className="text-left p-2 cursor-pointer hover:bg-slate-100 transition print:cursor-auto"
                 onClick={() => handleSort('r_no')}
               >
                 <span className="flex items-center gap-1">
-                  R.No <SortIcon field="r_no" />
+                  R.No <span className="print:hidden"><SortIcon field="r_no" /></span>
                 </span>
               </th>
               <th
-                className="text-left p-2 cursor-pointer hover:bg-slate-100 transition"
+                className="text-left p-2 cursor-pointer hover:bg-slate-100 transition print:cursor-auto"
                 onClick={() => handleSort('indicator')}
               >
                 <span className="flex items-center gap-1">
-                  Indicator <SortIcon field="indicator" />
+                  Indicator <span className="print:hidden"><SortIcon field="indicator" /></span>
                 </span>
               </th>
               <th
-                className="text-right p-2 cursor-pointer hover:bg-slate-100 transition"
+                className="text-right p-2 cursor-pointer hover:bg-slate-100 transition print:cursor-auto"
                 onClick={() => handleSort('target')}
               >
                 <span className="flex items-center justify-end gap-1">
-                  Target <SortIcon field="target" />
+                  Target <span className="print:hidden"><SortIcon field="target" /></span>
                 </span>
               </th>
               <th
-                className="text-right p-2 cursor-pointer hover:bg-slate-100 transition"
+                className="text-right p-2 cursor-pointer hover:bg-slate-100 transition print:cursor-auto"
                 onClick={() => handleSort('value')}
               >
                 <span className="flex items-center justify-end gap-1">
-                  Actual <SortIcon field="value" />
+                  Actual <span className="print:hidden"><SortIcon field="value" /></span>
                 </span>
               </th>
               <th
-                className="text-right p-2 cursor-pointer hover:bg-slate-100 transition"
+                className="text-right p-2 cursor-pointer hover:bg-slate-100 transition print:cursor-auto"
                 onClick={() => handleSort('achievement_pct')}
               >
                 <span className="flex items-center justify-end gap-1">
-                  Achievement <SortIcon field="achievement_pct" />
+                  Achievement <span className="print:hidden"><SortIcon field="achievement_pct" /></span>
                 </span>
               </th>
               <th
-                className="text-right p-2 cursor-pointer hover:bg-slate-100 transition"
+                className="text-right p-2 cursor-pointer hover:bg-slate-100 transition print:cursor-auto"
                 onClick={() => handleSort('remaining')}
               >
                 <span className="flex items-center justify-end gap-1">
-                  Remaining <SortIcon field="remaining" />
+                  Remaining <span className="print:hidden"><SortIcon field="remaining" /></span>
                 </span>
               </th>
               <th className="text-left p-2">Status</th>
@@ -287,7 +301,7 @@ export function TargetsView({ period, year }: TargetsViewProps) {
           </thead>
           <tbody>
             {sortedKpis.map((kpi) => (
-              <tr key={kpi.r_no} className="border-b hover:bg-slate-50">
+              <tr key={kpi.r_no} className="border-b hover:bg-slate-50 print:break-inside-avoid">
                 <td className="p-2 font-medium">{kpi.r_no}</td>
                 <td className="p-2 text-xs">{kpi.indicator}</td>
                 <td className="p-2 text-right font-medium">{kpi.target?.toLocaleString() ?? '-'}</td>

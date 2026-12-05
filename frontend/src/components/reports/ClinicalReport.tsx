@@ -13,6 +13,8 @@ import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import { ProgressBar } from '../charts/ProgressBar';
 import { PieChart } from '../charts/PieChart';
 import { BarChart } from '../charts/BarChart';
+import { PrintButton } from '../ui/PrintButton';
+import { PrintHeader } from '../ui/PrintHeader';
 import type { KPI } from '../../types';
 
 interface ClinicalReportProps {
@@ -41,7 +43,7 @@ const KPIRow = React.memo(({ kpi, isExpanded, onToggle }: KPIRowProps) => {
         className={`border-b hover:bg-slate-50 transition-colors ${hasBreakdowns ? 'cursor-pointer' : ''}`}
         onClick={hasBreakdowns ? onToggle : undefined}
       >
-        <td className="p-2 text-center">
+        <td className="p-2 text-center print:hidden">
           {hasBreakdowns && (
             <span className="inline-block transition-transform" style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}>
               ▶
@@ -209,29 +211,41 @@ export function ClinicalReport({ period, year }: ClinicalReportProps) {
 
   return (
     <div className="bg-white border rounded-xl p-5 space-y-4">
-      <div className="flex justify-between items-center">
+      {/* Print Header (visible only in print) */}
+      <PrintHeader
+        reportTitle="Clinical KPIs Report"
+        reportingYear={data.reportingYear}
+        period={data.period}
+        snapshotVersion={version}
+      />
+
+      {/* Screen Header (hidden in print) */}
+      <div className="flex justify-between items-center print:hidden">
         <h2 className="font-bold text-lg">Clinical KPIs ({data.kpis.length} indicators)</h2>
-        <span className="text-xs text-slate-500">Reporting year: {data.reportingYear} · Period: {data.period}</span>
+        <div className="flex items-center gap-4">
+          <span className="text-xs text-slate-500">Reporting year: {data.reportingYear} · Period: {data.period}</span>
+          <PrintButton />
+        </div>
       </div>
 
       {/* Key KPI Cards */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+      <div className="grid grid-cols-3 gap-4 print:break-inside-avoid">
+        <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-indigo-600 font-medium mb-1">Prevention Reach</p>
           <p className="text-2xl font-bold text-indigo-900">{keyKpis.prevention}</p>
         </div>
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-blue-600 font-medium mb-1">HIV Testing</p>
           <p className="text-2xl font-bold text-blue-900">{keyKpis.testing}</p>
         </div>
-        <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+        <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-purple-600 font-medium mb-1">HIV Positive</p>
           <p className="text-2xl font-bold text-purple-900">{keyKpis.positive}</p>
         </div>
       </div>
 
-      {/* Instructions */}
-      <div className="text-xs text-slate-500 italic">
+      {/* Instructions (hidden in print) */}
+      <div className="text-xs text-slate-500 italic print:hidden">
         Click on any row with ▶ to view detailed breakdowns
       </div>
 
@@ -240,7 +254,7 @@ export function ClinicalReport({ period, year }: ClinicalReportProps) {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 sticky top-0 z-10">
             <tr className="border-b">
-              <th className="text-center p-2 w-8"></th>
+              <th className="text-center p-2 w-8 print:hidden"></th>
               <th className="text-left p-2 w-16">R.No</th>
               <th className="text-left p-2">Indicator</th>
               <th className="text-right p-2 w-24">Value</th>

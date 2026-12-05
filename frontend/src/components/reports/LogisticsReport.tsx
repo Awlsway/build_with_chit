@@ -10,6 +10,8 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
+import { PrintButton } from '../ui/PrintButton';
+import { PrintHeader } from '../ui/PrintHeader';
 import type { LogisticsItem, Alert } from '../../types';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
@@ -154,32 +156,44 @@ export function LogisticsReport() {
 
   return (
     <div className="bg-white border rounded-xl p-5 space-y-6">
-      <h2 className="font-bold text-lg">Logistics Dashboard</h2>
+      {/* Print Header (visible only in print) */}
+      <PrintHeader
+        reportTitle="Logistics Dashboard"
+        reportingYear={new Date().getFullYear()}
+        period="Current"
+        snapshotVersion={version}
+      />
+
+      {/* Screen Header */}
+      <div className="flex justify-between items-center print:hidden">
+        <h2 className="font-bold text-lg">Logistics Dashboard</h2>
+        <PrintButton />
+      </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-4 gap-4">
-        <div className="bg-slate-50 border rounded-lg p-4">
+      <div className="grid grid-cols-4 gap-4 print:break-inside-avoid">
+        <div className="bg-slate-50 border rounded-lg p-4 summary-card">
           <p className="text-xs text-slate-600 mb-1">Total Items</p>
           <p className="text-2xl font-bold">{data.summary.totalItems || data.items.length}</p>
         </div>
-        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4">
+        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-rose-600 mb-1">Critical Stock</p>
           <p className="text-2xl font-bold text-rose-900">{criticalItems.length}</p>
         </div>
-        <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+        <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-orange-600 mb-1">Warning Stock</p>
           <p className="text-2xl font-bold text-orange-900">{warningItems.length}</p>
         </div>
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4 summary-card">
           <p className="text-xs text-green-600 mb-1">Adequate Stock</p>
           <p className="text-2xl font-bold text-green-900">{adequateItems.length}</p>
         </div>
       </div>
 
       {/* Charts Section */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4 print:break-inside-avoid">
         {/* SOH Bar Chart */}
-        <div className="border rounded-lg p-4">
+        <div className="border rounded-lg p-4 print:break-inside-avoid">
           <h3 className="font-semibold mb-3 text-sm">Top 20 Items by Stock Level</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={top20StockData} margin={{ top: 5, right: 10, left: 10, bottom: 60 }}>
@@ -210,7 +224,7 @@ export function LogisticsReport() {
         </div>
 
         {/* MOS Distribution */}
-        <div className="border rounded-lg p-4">
+        <div className="border rounded-lg p-4 print:break-inside-avoid">
           <h3 className="font-semibold mb-3 text-sm">Stock Status Distribution</h3>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
@@ -238,7 +252,7 @@ export function LogisticsReport() {
       {(expiryTimeline.within3Months.length > 0 ||
         expiryTimeline.within6Months.length > 0 ||
         expiryTimeline.within12Months.length > 0) && (
-        <div className="border rounded-lg p-4">
+        <div className="border rounded-lg p-4 print:break-inside-avoid">
           <h3 className="font-semibold mb-3">Expiry Timeline</h3>
           <div className="grid grid-cols-3 gap-4">
             <div className="bg-rose-50 border border-rose-200 rounded p-3">
@@ -262,7 +276,7 @@ export function LogisticsReport() {
 
       {/* Prioritized Alerts */}
       {sortedAlerts.length > 0 && (
-        <div>
+        <div className="print:break-inside-avoid">
           <h3 className="font-semibold mb-2">Alerts ({sortedAlerts.length})</h3>
           <div className="space-y-2">
             {sortedAlerts.map((alert: Alert, i: number) => {
@@ -281,10 +295,10 @@ export function LogisticsReport() {
               return (
                 <div
                   key={i}
-                  className={`border rounded ${severityColors[alert.severity as keyof typeof severityColors] || 'bg-gray-50 border-gray-300 text-gray-800'}`}
+                  className={`border rounded print:break-inside-avoid ${severityColors[alert.severity as keyof typeof severityColors] || 'bg-gray-50 border-gray-300 text-gray-800'}`}
                 >
                   <div
-                    className="p-3 flex items-start gap-2 cursor-pointer hover:bg-opacity-80"
+                    className="p-3 flex items-start gap-2 cursor-pointer hover:bg-opacity-80 print:cursor-auto"
                     onClick={() => toggleAlert(i)}
                   >
                     <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${badgeColors[alert.severity as keyof typeof badgeColors] || 'bg-gray-500 text-white'}`}>
@@ -292,15 +306,14 @@ export function LogisticsReport() {
                     </span>
                     <div className="flex-1">
                       <p className="text-sm font-medium">{alert.message}</p>
-                      {isExpanded && (
-                        <div className="mt-2 pt-2 border-t border-current border-opacity-20 text-xs space-y-1">
+                      {/* Show all alert details in print, expandable on screen */}
+                      <div className={`${isExpanded ? 'block' : 'hidden'} print:block mt-2 pt-2 border-t border-current border-opacity-20 text-xs space-y-1`}>
                           <p><span className="font-semibold">Item ID:</span> {alert.desID}</p>
                           <p><span className="font-semibold">Description:</span> {alert.description}</p>
                           <p><span className="font-semibold">Type:</span> {alert.type}</p>
                         </div>
-                      )}
                     </div>
-                    <span className="text-xs">{isExpanded ? '▼' : '▶'}</span>
+                    <span className="text-xs print:hidden">{isExpanded ? '▼' : '▶'}</span>
                   </div>
                 </div>
               );
@@ -309,8 +322,8 @@ export function LogisticsReport() {
         </div>
       )}
 
-      {/* Filter Controls */}
-      <div className="flex gap-4 items-center border-t pt-4">
+      {/* Filter Controls - hidden in print */}
+      <div className="flex gap-4 items-center border-t pt-4 print:hidden">
         <div className="flex gap-2">
           <button
             onClick={() => setStatusFilter('all')}

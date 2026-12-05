@@ -11,6 +11,8 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
+import { PrintButton } from '../ui/PrintButton';
+import { PrintHeader } from '../ui/PrintHeader';
 import type { SohItem, LotDetail } from '../../types';
 
 export function SohReport() {
@@ -132,28 +134,45 @@ export function SohReport() {
 
   return (
     <div className="bg-white border rounded-xl p-5 space-y-4">
-      <div className="flex items-center justify-between">
+      {/* Print Header (visible only in print) */}
+      <PrintHeader
+        reportTitle="Stock on Hand (SOH) Report"
+        reportingYear={new Date().getFullYear()}
+        period="Current"
+        snapshotVersion={version}
+      />
+
+      {/* Screen Header */}
+      <div className="flex items-center justify-between print:hidden">
         <div>
           <h2 className="font-bold text-lg">Stock on Hand (SOH) Report</h2>
           <p className="text-xs text-slate-500">Reference date: {data.referenceDate}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <label className="text-xs text-slate-600">Store View:</label>
-          <button
-            onClick={() => setShowSeparateStores(!showSeparateStores)}
-            className={`px-3 py-1 text-xs rounded border ${
-              showSeparateStores
-                ? 'bg-blue-50 border-blue-300 text-blue-700'
-                : 'bg-slate-50 border-slate-300 text-slate-700'
-            }`}
-          >
-            {showSeparateStores ? 'Separate Stores' : 'Combined'}
-          </button>
+        <div className="flex items-center gap-4">
+          <PrintButton />
+          <div className="flex items-center gap-2">
+            <label className="text-xs text-slate-600">Store View:</label>
+            <button
+              onClick={() => setShowSeparateStores(!showSeparateStores)}
+              className={`px-3 py-1 text-xs rounded border ${
+                showSeparateStores
+                  ? 'bg-blue-50 border-blue-300 text-blue-700'
+                  : 'bg-slate-50 border-slate-300 text-slate-700'
+              }`}
+            >
+              {showSeparateStores ? 'Separate Stores' : 'Combined'}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Filters and Search */}
-      <div className="flex gap-3 items-center flex-wrap">
+      {/* Print-only header showing reference date */}
+      <div className="hidden print:block text-sm text-slate-600 mb-2">
+        Reference date: {data.referenceDate}
+      </div>
+
+      {/* Filters and Search - hidden in print */}
+      <div className="flex gap-3 items-center flex-wrap print:hidden">
         <div className="flex items-center gap-2">
           <label className="text-sm text-slate-600">Type:</label>
           <select
@@ -201,7 +220,7 @@ export function SohReport() {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 sticky top-0">
             <tr className="border-b">
-              <th className="text-left p-2 w-8"></th>
+              <th className="text-left p-2 w-8 print:hidden"></th>
               <th className="text-left p-2">Item</th>
               <th className="text-left p-2">Type</th>
               {showSeparateStores ? (
@@ -223,10 +242,10 @@ export function SohReport() {
               return (
                 <React.Fragment key={item.desID}>
                   <tr
-                    className={`border-b hover:bg-slate-50 ${hasLots ? 'cursor-pointer' : ''}`}
+                    className={`border-b hover:bg-slate-50 print:break-inside-avoid ${hasLots ? 'cursor-pointer' : ''}`}
                     onClick={() => hasLots && toggleRow(item.desID)}
                   >
-                    <td className="p-2">
+                    <td className="p-2 print:hidden">
                       {hasLots && (
                         <svg
                           className={`w-4 h-4 text-slate-400 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
@@ -262,9 +281,9 @@ export function SohReport() {
                     <td className="p-2 text-right text-slate-600">{item.lotCount}</td>
                   </tr>
 
-                  {/* Expanded Lot Details */}
-                  {isExpanded && hasLots && (
-                    <tr className="bg-slate-50">
+                  {/* Expanded Lot Details - always visible in print */}
+                  {hasLots && (
+                    <tr className={`bg-slate-50 ${isExpanded ? 'table-row' : 'hidden'} print:table-row print:break-inside-avoid`}>
                       <td colSpan={showSeparateStores ? 6 : 5} className="p-4">
                         <div className="text-xs">
                           <div className="font-semibold text-slate-700 mb-2">

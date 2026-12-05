@@ -1,6 +1,7 @@
 import React, {useState, useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
+import './styles/print.css';
 import {useReportingYear} from './hooks/useReportingYear';
 import {SourceStatusCard} from './components/ui/SourceStatusCard';
 import {ClinicalReport} from './components/reports/ClinicalReport';
@@ -64,21 +65,23 @@ function App() {
   }
 
   return <main className="max-w-6xl mx-auto p-6 space-y-6">
-    <header>
+    <header className="print:hidden">
       <h1 className="text-2xl font-bold text-slate-900">KSC Clinical &amp; Logistics Dashboard</h1>
       <p className="text-slate-500">Phase 6 WP-06A · Reporting year {yearLoading ? '...' : year || '2026'}</p>
     </header>
 
-    {!authenticated ? <form className="bg-white border border-slate-200 rounded-xl p-6 space-y-4" onSubmit={async e=>{e.preventDefault();setError('');try {await request('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user,password})});setAuthenticated(true);setPassword('');}catch(e){setError(String(e));}}}>
+    {!authenticated ? <form className="bg-white border border-slate-200 rounded-xl p-6 space-y-4 print:hidden" onSubmit={async e=>{e.preventDefault();setError('');try {await request('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user,password})});setAuthenticated(true);setPassword('');}catch(e){setError(String(e));}}}>
       <h2 className="font-bold">Sign in</h2>
       <label className="block">Username<input className="block border rounded p-2 w-full" autoComplete="username" value={user} onChange={e=>setUser(e.target.value)} required /></label>
       <label className="block">Password<input className="block border rounded p-2 w-full" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required /></label>
       <button className="bg-indigo-600 text-white rounded px-4 py-2">Sign in</button>
       {error && <p role="alert" className="text-rose-700 text-sm">{error}</p>}
     </form> : <>
-      <SourceStatusCard />
+      <div className="print:hidden">
+        <SourceStatusCard />
+      </div>
 
-      <div className="flex flex-wrap gap-4 items-center">
+      <div className="flex flex-wrap gap-4 items-center print:hidden">
         <label>Reporting period
           <select className="border rounded p-2 ml-2" value={period} onChange={e=>setPeriod(e.target.value)}>
             <option value="annual">Annual</option>
@@ -119,11 +122,11 @@ function App() {
       </div>
 
       {yearChangeError && (
-        <p className="text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded p-2">{yearChangeError}</p>
+        <p className="text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 print:hidden">{yearChangeError}</p>
       )}
 
       {/* Tab Navigation */}
-      <div className="flex gap-2 border-b border-slate-200">
+      <div className="flex gap-2 border-b border-slate-200 print:hidden">
         <button
           onClick={() => setActiveTab('clinical')}
           className={`px-4 py-2 font-medium text-sm border-b-2 transition ${
