@@ -64,13 +64,65 @@ Located in `D:\LAN\docs\REBUILD_WITH_LOVE\`:
 
 **Key Decision:** Owner accepted continuing with Python ADO/ACE reader despite documented limitations. Four-layer architecture retained: React → FastAPI → Python services → repositories.
 
-### Phase 2 — STARTING
+### Phase 2 — COMPLETE (26 November 2026)
 
-**Goal:** Establish shared foundations (project structure, configuration, storage conventions, API/errors, logs, build checks).
+**Status:** ✅ Complete and merged to master
 
-**Status:** Planning required. Execution plan must be prepared and approved before implementation.
+**Deliverables:**
+- Core configuration system (TOML + env variables)
+- Storage initialization with schema versioning
+- Error handling (ErrorCode enum)
+- Authentication guards
+- Diagnostic logging with secret redaction
 
-**Prerequisites Met:** Phase 1 proceed decision obtained.
+**Evidence:** Git commit a48cae9
+
+### Phase 3 — COMPLETE (26 November 2026)
+
+**Status:** ✅ Complete and merged to master
+
+**Deliverables:**
+- Complete identity, session and authorization module
+- First-admin setup with self-disable
+- User administration with roles and permissions
+- Audit logging for identity events
+
+**Evidence:** Git commit 63ac4ec
+
+### Phase 4 — COMPLETE (25 January 2026)
+
+**Status:** ✅ Complete
+
+**Deliverables:**
+- Read-only MIS/LMIS adapters with schema validation
+- Automatic startup loading with background worker thread
+- Immutable snapshots with lock-free reads
+- Discovery and status API endpoints
+
+**Evidence:** Git commits through b7f0334
+
+### Phase 5 — COMPLETE (3 December 2026)
+
+**Status:** ✅ Complete - Owner UAT approved
+
+**Deliverables:**
+- Clinical KPIs: All 98 indicators (221 tests passing)
+- Logistics: LMIS pipeline with SOH, consumption, MOS (124 tests passing)
+- Cross-Checks: 60 MIS-LMIS reconciliation rules (75 tests passing)
+- Targets: Achievement and comparison services (41 tests passing)
+- **Automatic Cutoff Detection: MIS data filtering with month-end cutoffs**
+
+**UAT:** 8/8 acceptance criteria passed, 461/461 unit tests passing
+
+**Evidence:** Branch phase-05/integration, commit 35d149d, UAT reports in repository root
+
+### Phase 6 — NEXT
+
+**Status:** Planning required
+
+**Goal:** Per 04_Migration_Roadmap.md
+
+**Prerequisites Met:** Phase 5 complete and accepted
 
 ---
 

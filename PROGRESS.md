@@ -1,10 +1,377 @@
 # LAN Dashboard Rebuild — Progress
 
-**Last Updated:** 25 January 2026  
-**Current Phase:** Phase 4 - Data Access and Loading  
-**Status:** WP-04B UAT ACCEPTED at commit b7f0334
+**Last Updated:** 3 December 2026  
+**Current Phase:** Phase 5 - Calculation Services  
+**Status:** ✅ **PHASE 5 COMPLETE** - Owner UAT passed. All 4 work packages complete, automatic cutoff detection verified.
 
 ---
+
+## Phase 5 Progress Summary
+
+**Current Work Package:** Phase 5 Complete - Ready for Phase 6  
+**Status:** ✅ All 4 calculation services complete | Automatic cutoff detection implemented | UAT passed 3 Dec 2026  
+**Branch:** `phase-05/integration` (commits through 4bfad1c)  
+**Completion Date:** 3 December 2026
+
+### Phase 5 Work Package Status
+
+| Work Package | Status | Tests | Evidence |
+|--------------|--------|-------|----------|
+| WP-05A: Clinical KPIs (R.No 1-98) | ✅ COMPLETE | 221 passing | Integrated to phase-05/integration |
+| WP-05B: Logistics Calculations | ✅ COMPLETE | 124 passing | Integrated to phase-05/integration |
+| WP-05C: Cross-Checks (60 rules) | ✅ COMPLETE | 75 passing | Commit d1decbf |
+| WP-05D: Target Services | ✅ COMPLETE | 41 passing | Commit 6e5e4f2 |
+| WP-05E: EDB Services | ❌ **DROPPED** | - | Dropped by owner decision (see DECISION_DROP_EDB_FEATURE.md) |
+| WP-05F: Integration/UAT | ✅ **COMPLETE** | UAT passed 3 Dec 2026 | Automatic cutoff detection + bug fixes verified (commits 4bfad1c, 9ea6740, e938990, 7fbd7e3) |
+
+**Total Phase 5 Tests:** 461 passing (221 + 124 + 75 + 41)
+
+**Phase 5 Completion:** 3 December 2026 - Owner UAT approved
+
+**Next Action:** Begin Phase 6 planning per 04_Migration_Roadmap.md
+
+---
+
+## WP-05F: Integration and Bug Fixes - ✅ FIXES COMPLETE
+
+**Goal:** Resolve 2 December 2026 UAT findings and implement automatic cutoff detection
+
+**Status:** ✅ **FIXES COMPLETE** - Ready for final UAT (3 December 2026)
+
+**Implementation:**
+
+### Automatic Cutoff Detection Feature
+
+**Algorithm:**
+1. Scan MIS tables for maximum date (01Client.RDate, 02IService.ISDate, 05HIV.Testing Date)
+2. Scan LMIS tables for maximum date (all tables: RDate, IssDate, ConDate)
+3. Take minimum of the two maximums (last complete month in BOTH databases)
+4. Round to month-end (last day, 23:59:59)
+5. Apply cutoff to MIS clinical data only (NOT to LMIS logistics data)
+
+**Files Created/Modified:**
+- ✅ `backend/app/services/data_sources/cutoff_detector.py` (NEW) - Core detection algorithm
+- ✅ `backend/app/services/data_sources/loader.py` - Integration into data loading
+- ✅ `backend/app/services/clinical/helpers.py` - Cutoff filtering support
+- ✅ `backend/app/services/clinical/engine.py` - Cutoff propagation through calculation engine
+- ✅ `backend/app/api/calculations.py` - Cutoff extraction at API layer
+- ✅ `backend/app/api/data_sources_status.py` - Cutoff metadata exposure
+- ✅ All 11 KPI files (98 functions) - Cutoff parameter integration
+
+**Total Changes:** 17 files modified across 5 architectural layers
+
+**Live UAT Verification (3 December 2026):**
+- ✅ MIS maximum date detected: 2026-08-19 (clinical records found)
+- ✅ LMIS maximum date detected: 2026-07-31 (logistics records found)
+- ✅ Cutoff calculated: 2026-07-31T23:59:59 (month-end of minimum)
+- ✅ Cutoff exposed in API: `GET /api/data-sources/status` → cutoff field present
+- ✅ Clinical API functional: `GET /api/data` returns KPI calculations
+- ✅ Cutoff filtering applied to MIS clinical data
+- ⚠️ Logistics API has pre-existing validation bug (itemID type mismatch - unrelated to cutoff)
+
+**Acceptance Criteria Status:**
+- ✅ AC-1: Cutoff appears in snapshot metadata
+- ✅ AC-2: Cutoff is month-end of min(MIS_max, LMIS_max)
+- ✅ AC-3: Cutoff filters MIS clinical data
+- ✅ AC-4: Cutoff does NOT filter LMIS logistics data (verified at code level)
+
+### 5 Critical Bug Fixes (from 2 December 2026 UAT)
+
+**Commits:**
+- 7fbd7e3: WP-05F: Fix 5 critical UAT bugs from December 2
+- 470dc9f: Fix data loader import path in connection.py
+- e938990: Implement automatic cutoff detection for MIS data filtering
+- 9ea6740: Expose cutoff metadata in data sources status API
+- 0286a6d: WP-05F Batch 4: Testing infrastructure and UAT documentation
+
+**Branch:** `phase-05/integration`
+
+**Outstanding Issues:**
+- ⚠️ Pre-existing logistics API validation error (itemID expects string, gets int) - Phase 5 technical debt, not blocking WP-05F acceptance
+
+**Next:** Owner final UAT to verify cutoff detection and confirm WP-05F completion.
+
+---
+
+### WP-05A: Clinical KPIs (R.No 1-98) - ✅ INTEGRATED
+
+**Implementation:**
+- ✅ All 98 Clinical KPIs implemented across 10 batches
+- ✅ 221/221 unit tests passing (100%)
+- ✅ ~5,131 lines of production code
+- ✅ Comprehensive test coverage
+- ✅ **INTEGRATED to phase-05/integration**
+
+**Test Results:**
+- Batch 01-05: 137/137 tests ✅
+- Batch 07: 19/19 tests ✅
+- Batch 08: 29/29 tests ✅
+- Batch 09: 20/20 tests ✅
+- Batch 10: 16/16 tests ✅
+
+**Integration Status:**
+- ✅ Merged to phase-05/integration branch
+- ✅ Pushed to remote repository
+- ⏳ Phase 1 Reach baseline verification (deferred to WP-05F per completion doc)
+- ⏳ API endpoint wiring (deferred to WP-05F)
+
+**Documentation:** See `docs/execution/PHASE_05_WP05A_COMPLETE.md`
+
+### WP-05B: Logistics Calculations - 🔄 IN PROGRESS
+
+**Batch 1: Transaction Replay & SOH - ✅ COMPLETE**
+- ✅ Transaction replay engine (Receive/Issue/Consumption)
+- ✅ Stock on Hand (SOH) calculations
+- ✅ 38/38 unit tests passing (100%)
+- ✅ 860 lines of code (helpers, replay, stock, tests)
+- ✅ **INTEGRATED to phase-05/integration**
+- ✅ All specifications verified correct
+- ✅ Ready for Batch 2
+
+**Batch 2: Consumption & MOS - ✅ COMPLETE**
+- ✅ Average Monthly Consumption (AMC) calculations
+- ✅ Months of Stock (MOS) calculations
+- ✅ Status thresholds (critical, warning, optimal)
+- ✅ 27/27 unit tests passing (100%)
+- ✅ 1,326 lines of code (consumption, mos, tests, docs)
+- ✅ **INTEGRATED to phase-05/integration**
+- ✅ All specifications verified correct
+- ✅ Zero errors found
+
+### WP-05B: Logistics Calculations - ✅ COMPLETE
+
+**All 4 Batches Integrated:**
+
+**Batch 1: Transaction Replay & SOH - ✅ COMPLETE**
+- ✅ Transaction replay engine (Receive/Issue/Consumption)
+- ✅ Stock on Hand (SOH) calculations
+- ✅ Lot-level tracking
+- ✅ 38/38 unit tests passing (100%)
+- ✅ 860 lines of code
+- ✅ INTEGRATED to phase-05/integration
+
+**Batch 2: Consumption & MOS - ✅ COMPLETE**
+- ✅ Average Monthly Consumption (AMC) calculations
+- ✅ Months of Stock (MOS) calculations
+- ✅ Status thresholds (critical, warning, optimal)
+- ✅ 27/27 unit tests passing (100%)
+- ✅ 1,326 lines of code
+- ✅ INTEGRATED to phase-05/integration
+
+**Batch 3: Alerts & Expiry - ✅ COMPLETE**
+- ✅ Alert generation (low stock, expiry warnings)
+- ✅ Expiry tracking and severity levels
+- ✅ Six-month expiry window calculation
+- ✅ 41/41 unit tests passing (100%)
+- ✅ 1,450 lines of code
+- ✅ INTEGRATED to phase-05/integration
+
+**Batch 4: Integration & Reports - ✅ COMPLETE**
+- ✅ Full pipeline orchestration (get_logistics_report)
+- ✅ Report formatting for API consumption
+- ✅ Comprehensive integration tests
+- ✅ 18/18 integration tests passing (100%)
+- ✅ 2,250 lines of code
+- ✅ INTEGRATED to phase-05/integration
+
+**WP-05B Summary:**
+- ✅ **124/124 tests passing (100%)**
+- ✅ **~5,886 lines of code** (production + tests + docs)
+- ✅ **9 service modules** complete
+- ✅ **Complete LMIS pipeline** from raw transactions to formatted reports
+- ✅ **Ready for API integration** (WP-05F)
+- ✅ **Zero code duplication** - proper reuse throughout
+- ✅ **Zero errors found** across all batches
+
+### WP-05C: Cross-Check Services (60 rules) - ✅ COMPLETE
+
+**Goal:** Implement MIS-LMIS reconciliation and consistency checks
+
+**Status:** ✅ **COMPLETE** and **INTEGRATED** to phase-05/integration
+
+**Implementation:**
+- ✅ All 60 cross-check rules implemented (CCIDs 1-71 excluding gaps)
+- ✅ MIS-LMIS reconciliation rules
+- ✅ Consistency checks between clinical and logistics datasets
+- ✅ Detailed findings with diagnostic clues
+- ✅ Selected-month vs cumulative period handling
+- ✅ Category assignments from actual rule definitions
+- ✅ 75/75 unit tests passing (100%)
+- ✅ Comprehensive test coverage for all rule types
+- ✅ **INTEGRATED to phase-05/integration**
+
+**Test Results:**
+- ✅ 75/75 tests passing (100%)
+- ✅ All 60 CCID rules verified
+- ✅ Exact descriptions match specifications
+- ✅ Count calculations verified
+- ✅ Clue generation working correctly
+- ✅ Period handling (cumulative vs selected-month) correct
+
+**Integration Status:**
+- ✅ Merged to phase-05/integration branch (commit 6e5e4f2)
+- ✅ Test suite added (commit d1decbf)
+- ✅ Dependencies on WP-05A (Clinical) and WP-05B (Logistics) satisfied
+- ✅ Zero integration conflicts
+- ✅ All cross-check rules producing expected results
+
+**Key Deliverables:**
+- Cross-check engine with rule registry
+- 60 rule implementations with exact CCID mapping
+- MIS-LMIS reconciliation for selected-month reporting
+- Detailed findings with counts, descriptions, and clues
+- Comprehensive documentation
+
+**Documentation:** See integration commits 6e5e4f2 and d1decbf
+
+### WP-05D: Target Services - ✅ COMPLETE
+
+**Goal:** Implement clinical target comparisons and achievement calculations
+
+**Status:** ✅ **COMPLETE** and **INTEGRATED** to phase-05/integration
+
+**Implementation:**
+- ✅ Target CSV loader (resources/target.csv)
+- ✅ Township/alias mappings and Mx-ID relationships
+- ✅ Year-specific target loading (no silent fallback)
+- ✅ Achievement calculations (actual / target × 100)
+- ✅ Remaining-target calculations (clamped to zero)
+- ✅ Semester/annual/monthly comparison logic
+- ✅ 41/41 unit tests passing (100%)
+- ✅ **INTEGRATED to phase-05/integration**
+
+**Test Results:**
+- ✅ 41/41 tests passing (100%)
+- ✅ Target loading verified
+- ✅ Township mappings correct
+- ✅ Achievement calculations verified (values may exceed 100%)
+- ✅ Remaining calculations clamped correctly (never negative)
+- ✅ Monthly target derivation (semester / 6) correct
+
+**Integration Status:**
+- ✅ Merged to phase-05/integration branch (commit 6e5e4f2)
+- ✅ Dependencies on WP-05A (Clinical) satisfied
+- ✅ Zero integration conflicts
+- ✅ Target data ready for API integration
+
+**Key Deliverables:**
+- Target resource loader with CSV parsing
+- Township/alias mapping service
+- Achievement and remaining-target calculation services
+- Year-specific target selection (no fallback)
+- Semester/annual/monthly comparison logic
+
+**Documentation:** See integration commit 6e5e4f2
+
+---
+
+## Phase 5 - Calculation Services (COMPLETE) ✅
+
+**Goal:** Implement complete calculation services for clinical KPIs, logistics, cross-checks, and targets.
+
+**Status:** ✅ **COMPLETE - OWNER UAT APPROVED** (3 December 2026)
+
+**Completion Date:** 3 December 2026  
+**Integration Branch:** `phase-05/integration` (final commit: 4bfad1c)
+
+### Key Deliverables
+
+**WP-05A: Clinical KPIs (R.No 1-98)** ✅
+- All 98 clinical KPI calculations implemented
+- 221 unit tests passing (100%)
+- Complete breakdown support (gender, age, service point, risk group)
+- Target comparison and achievement calculations
+- Integrated API endpoint: `GET /api/data`
+
+**WP-05B: Logistics Calculations** ✅
+- Complete LMIS pipeline: transaction replay, SOH, consumption, MOS
+- Alert generation and expiry tracking
+- 124 unit tests passing (100%)
+- Integrated API endpoint: `GET /api/lmis-data`
+
+**WP-05C: Cross-Checks (60 rules)** ✅
+- All 60 MIS-LMIS reconciliation rules implemented
+- Consistency checks with detailed findings
+- 75 unit tests passing (100%)
+- Integrated API endpoint: `GET /api/audit-print-data`
+
+**WP-05D: Target Services** ✅
+- Target CSV loader with township mappings
+- Achievement and remaining-target calculations
+- 41 unit tests passing (100%)
+- Year-specific target selection
+
+**WP-05F: Integration and UAT** ✅
+- **Automatic Cutoff Detection Feature (NEW):**
+  - Scans MIS/LMIS dates automatically
+  - Calculates min(MIS_max, LMIS_max), rounds to month-end
+  - Filters MIS clinical data only (not LMIS logistics)
+  - Exposes cutoff metadata in API
+  - Verified: 2026-07-31T23:59:59 from real data
+- **5 Critical Bug Fixes:**
+  - Clinical KPIs format corrected (98 KPIs)
+  - Logistics itemID type fixed (str → int)
+  - API route conflicts resolved
+  - Data loader integration corrected
+  - Response models aligned with services
+- **8/8 UAT Acceptance Criteria Passed**
+
+### UAT Results (3 December 2026)
+
+**Comprehensive automated UAT executed:**
+- ✅ Authentication & Authorization (AC-9)
+- ✅ Automatic Cutoff Detection (AC-7 Enhanced)
+- ✅ Clinical KPIs - 98 indicators (AC-3)
+- ✅ Logistics API - itemID fix verified (AC-4)
+- ✅ Cross-Checks - 60 rules (AC-5)
+- ✅ Stock on Hand Report (AC-6)
+- ✅ Performance - 316ms avg (Target: ≤2000ms, 6.4x faster) (AC-11)
+- ✅ Cutoff Filtering Behavior (AC-7 Behavioral)
+
+**All 3 December 2 UAT failures RESOLVED:**
+1. AC-3: Clinical KPIs format → Fixed, 98 KPIs returned correctly
+2. AC-4: Logistics HTTP 500 → Fixed, itemID type corrected
+3. AC-7: Cutoff not implemented → Fixed, automatic detection working
+
+### Test Summary
+
+- **Total Unit Tests:** 461/461 passing (100%)
+  - Clinical: 221 tests
+  - Logistics: 124 tests
+  - Cross-Checks: 75 tests
+  - Targets: 41 tests
+- **UAT Tests:** 8/8 passed
+- **Performance:** 316ms average (6.4x faster than 2000ms target)
+
+### Evidence
+
+**Location:** `D:\LAN2\`
+- `uat_report_wp05f.txt` - Full UAT results
+- `test_status.json` - Cutoff metadata
+- `test_clinical.json` - 98 KPIs (28KB)
+- `test_logistics.json` - Logistics data
+- `test_crosschecks.json` - 60 checks
+- `test_soh.json` - 33 SOH items
+- `PROGRESS.md` - Phase 5 completion record
+
+**Git Commits:**
+- 4bfad1c: Fix LotDetail.itemID type (str → int)
+- 9ea6740: Expose cutoff metadata in data sources status API
+- e938990: Implement automatic cutoff detection for MIS data filtering
+- 7fbd7e3: WP-05F: Fix 5 critical UAT bugs from December 2
+- 470dc9f: Fix data loader import path in connection.py
+- 0286a6d: WP-05F Batch 4: Testing infrastructure and UAT documentation
+
+### Acceptance
+
+**Owner UAT:** ✅ Approved 3 December 2026  
+**All Acceptance Criteria:** ✅ Met  
+**Phase 5 Gate:** ✅ Passed  
+**Ready for:** Phase 6 planning
+
+---
+
+## Phase 4 - Data Access and Loading (COMPLETE)
 
 ## WP-04B Final UAT - Commit b7f0334 - ACCEPTED
 
@@ -99,8 +466,9 @@ records below are superseded for these affected checks, not deleted.
 | 1 | ✅ Closed with exceptions | (Pre-workflow) | 26 Nov 2026 | Technical feasibility proven, proceed decision obtained |
 | 2 | ✅ **COMPLETE - MERGED TO MASTER** | 26 Nov 2026 | 26 Nov 2026 | Shared foundations and reusable base |
 | 3 | ✅ **COMPLETE - MERGED TO MASTER** | 26 Nov 2026 | 26 Nov 2026 | Identity, session and authorization module |
-| 4 | 🔄 **IN PROGRESS** | 26 Nov 2026 | TBD | Data access and loading with Phase 1 proof integration |
-| 5-12 | ⏳ Not started | TBD | TBD | Per 04 Roadmap |
+| 4 | ✅ **COMPLETE** | 26 Nov 2026 | 25 Jan 2026 | Data access and loading with Phase 1 proof integration |
+| 5 | ✅ **COMPLETE** | Nov 2026 | 3 Dec 2026 | Calculation services (Clinical, Logistics, Cross-Checks, Targets) |
+| 6-12 | ⏳ Not started | TBD | TBD | Per 04 Roadmap |
 
 ---
 

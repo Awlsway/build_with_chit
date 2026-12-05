@@ -1,0 +1,3708 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-23",
+  "scope": "Static inventory only; no application imports, server startup, database connections or behavior tests",
+  "head": "945ed94d1ca618d844cd3e70e9569a00d2e18f1a",
+  "sources": [
+    {
+      "path": "server.ts",
+      "sha256": "f0f4fd9e434041abe4c1ce1625e28cc017d4302d49809d72cc81f53971e94fa8",
+      "lines": 138
+    },
+    {
+      "path": "server/auth-db.ts",
+      "sha256": "491ef5d7112756193299f76e2dec549f2f680048cde3f5efd1aa1324fdf6af09",
+      "lines": 723
+    },
+    {
+      "path": "server/browser-session.ts",
+      "sha256": "03a6512cfd8482e63630e2eddcc40725c7d0fe716be5ef4bbb4ac43bd2c945f0",
+      "lines": 34
+    },
+    {
+      "path": "server/browser-transport.ts",
+      "sha256": "f33caa6f3297fec169d86d0eb2efe3ba744e3501ec73a2d8cc86117137dbd3c9",
+      "lines": 172
+    },
+    {
+      "path": "server/data-source-config.ts",
+      "sha256": "7cf3ab66242fe9f1c5758af98a17dc8558434d43e48b9323a5bcf512cab122ab",
+      "lines": 24
+    },
+    {
+      "path": "server/data-source-service.ts",
+      "sha256": "445e1faf46c85218e883c02129bf7afed8b2b3bfdc5a53b8d6f9aecf17adfce7",
+      "lines": 253
+    },
+    {
+      "path": "server/edb-verifier.ts",
+      "sha256": "5833aba14faf82e42ed7bd7bbf3ed2fa367e5dd67e771d3e115451345d8de21d",
+      "lines": 674
+    },
+    {
+      "path": "server/lan-backup/diagnostics.ts",
+      "sha256": "e4d56319ff476bea9acdc81af4ea1bbd720a7cc77fd052f0991a8b00a0883dc1",
+      "lines": 78
+    },
+    {
+      "path": "server/lan-backup/engine.ts",
+      "sha256": "a4ac9420704937d1b0a7faa8252acb0e210e4c077cc9c0b291e7a7849dd25210",
+      "lines": 582
+    },
+    {
+      "path": "server/lan-backup/installation-verification.ts",
+      "sha256": "a8f6f99196b326c90aa5ce377dce51d020a196f093f3d8662bab7d1c14e41217",
+      "lines": 68
+    },
+    {
+      "path": "server/lan-backup/installed-provider.ts",
+      "sha256": "7e916ff485d8a53cb0298dc13476028475c904f3082e441983b6150331cf9a76",
+      "lines": 65
+    },
+    {
+      "path": "server/lan-backup/installer-channel.ts",
+      "sha256": "8e75df37d4d6d40ca1e9e07765324aa6a535cc17d686e7519292fe486be4ec3e",
+      "lines": 146
+    },
+    {
+      "path": "server/lan-backup/restore-data.ts",
+      "sha256": "ec61e364d50e237a007f0a4329354a1c7634ed2d531eb8b3fd3eb5b42aac964d",
+      "lines": 212
+    },
+    {
+      "path": "server/lan-backup/restore-native.ts",
+      "sha256": "5b7abe2cb4028a1a03e1a3311800b02f7fcea6c995439e1dd1febe6a9b73c22a",
+      "lines": 203
+    },
+    {
+      "path": "server/lan-backup/restore.ts",
+      "sha256": "2af2ef35e8763991e2b4d158e4ea89c433dbd0a02f1c286d2a6c26db3098a40c",
+      "lines": 316
+    },
+    {
+      "path": "server/lan-backup/router.ts",
+      "sha256": "ca3ee8e324f126a5e9a637d225f4f3d546944442627807144463f10788afbaaf",
+      "lines": 16
+    },
+    {
+      "path": "server/lan-backup/security.ts",
+      "sha256": "c128311fc0279da1726d8527fd3beb36641d83c91ead28b802e1517a7123aaa2",
+      "lines": 164
+    },
+    {
+      "path": "server/lan-backup/service.ts",
+      "sha256": "7aea09b319c4fc1bda7016e7226c14601d170f816b6df8a0698788c368f081a5",
+      "lines": 286
+    },
+    {
+      "path": "server/lan-backup/settings.mjs",
+      "sha256": "01af29a621f4b121d4ca715dacd7a9087011cf3b07b6222a4d6ba05c16c20661",
+      "lines": 61
+    },
+    {
+      "path": "server/lan-backup/write-barrier.ts",
+      "sha256": "5a9181f84e0b176fe7af538f5f145610c33f1be395bb46bf310f82f0fc120f64",
+      "lines": 39
+    },
+    {
+      "path": "server/metrics-clinical.ts",
+      "sha256": "54f9ec89dede49aa19607ae4a558415aef1d032522a0fd41612111e5cb558457",
+      "lines": 1658
+    },
+    {
+      "path": "server/metrics-lmis.ts",
+      "sha256": "043ab8a177c67b450e33dfec95ad4484b6f2c80bfdf2a1fdabe288dce56168c7",
+      "lines": 687
+    },
+    {
+      "path": "server/middleware/auth.ts",
+      "sha256": "f1e73f1fb8d6473e4d92f6808c39018c3d81b76ebc2b592dc8ba69bf1b004285",
+      "lines": 155
+    },
+    {
+      "path": "server/migrations/001-role-permission-system.mjs",
+      "sha256": "fc0277f16de1b18844104a1b0bf7ffe02216bbc5092e0b5bfc2e4ca2f16e0d5f",
+      "lines": 366
+    },
+    {
+      "path": "server/outreach/backup-service.ts",
+      "sha256": "211cfe55140712ec5c914b6e01ee9392b8c0902381b8d2ed4a6a9660d9c35af5",
+      "lines": 400
+    },
+    {
+      "path": "server/outreach/browser-router.ts",
+      "sha256": "1d3d950b4922d223459f210320a5e0b3c35c2f51ba25fb89f68f8de070291d3d",
+      "lines": 310
+    },
+    {
+      "path": "server/outreach/canonical-json.ts",
+      "sha256": "0513e5f0aac78bba0455c99f1e1225bd01ecddb30d3924e2b8b89032011c7d61",
+      "lines": 13
+    },
+    {
+      "path": "server/outreach/certificate-renewal-service.ts",
+      "sha256": "7e870e8b0635028eaa3a4b10b40eba16c20adc50af1ca65214c6d086db424566",
+      "lines": 403
+    },
+    {
+      "path": "server/outreach/certificate-trust-service.ts",
+      "sha256": "fbfd3f7d9bb19b0041a105a09e63f5c10497fd4b3d523b96f6c967af491fb72e",
+      "lines": 253
+    },
+    {
+      "path": "server/outreach/certificate-trust-validation.ts",
+      "sha256": "fb8ec277edb27f3d1eb3d4c0655230b3614295d9cefdd2de3e30e983c11596b9",
+      "lines": 113
+    },
+    {
+      "path": "server/outreach/config.ts",
+      "sha256": "a5f1956dbfe66e558d5d635e715cf4a9277e6469bd9209e50c37c3cdb4709350",
+      "lines": 112
+    },
+    {
+      "path": "server/outreach/device-app.ts",
+      "sha256": "640492b62721e091d5777ac7f85201372714ca1150309563344500feec3d0f95",
+      "lines": 266
+    },
+    {
+      "path": "server/outreach/device-auth.ts",
+      "sha256": "744df5001b98f39b6bdfea42a0640ebe3c61746041f535968b08aeb5260c2492",
+      "lines": 77
+    },
+    {
+      "path": "server/outreach/device-server.ts",
+      "sha256": "b235f55a8fc09be273237e148d8beeeab0a1b261281c093119e5c98a75ee13ca",
+      "lines": 182
+    },
+    {
+      "path": "server/outreach/errors.ts",
+      "sha256": "e049a076e2f1683aad4a8d5b2dade1efd2cbdef1d342b495dd3de521c557dba2",
+      "lines": 33
+    },
+    {
+      "path": "server/outreach/operational-status.ts",
+      "sha256": "2998130cfd9b4063f9714059280539df69b40f73b91d4ee18da8ba312a014453",
+      "lines": 90
+    },
+    {
+      "path": "server/outreach/pairing-service.ts",
+      "sha256": "c5321d0998e4e303244c0d2ba4037855f95ccc578931a26d09b73bfd8b01c300",
+      "lines": 246
+    },
+    {
+      "path": "server/outreach/pairing-validation.ts",
+      "sha256": "c8c7c8ae00332a1dc6872af8f9697ac525f1434e99e0663895ce83f105cad28d",
+      "lines": 118
+    },
+    {
+      "path": "server/outreach/qr-pairing.ts",
+      "sha256": "bbcebcb12b29f13c63d366d581b007a2ebaf005ce15b96a47f18267b4e64a40c",
+      "lines": 58
+    },
+    {
+      "path": "server/outreach/rate-limit.ts",
+      "sha256": "3d960bac94b17fa7c61466b46a3e0ebfd4cee7b6c0f389989ec8e315343c35e1",
+      "lines": 116
+    },
+    {
+      "path": "server/outreach/renewal-authority.mjs",
+      "sha256": "f27b0fe2525776ec717555dba74f83e774760999dff7a931b224f3d4830b1d04",
+      "lines": 130
+    },
+    {
+      "path": "server/outreach/reporting-service.ts",
+      "sha256": "f2be090c5c616b77f62b0ca445ba49895b27ec0f1ea80d301364cc7d5a578463",
+      "lines": 269
+    },
+    {
+      "path": "server/outreach/request-context.ts",
+      "sha256": "c54ab5e1a89791e832dc8cdc03afdf798bb6c0a4d2862d41e3623af88686dfdf",
+      "lines": 37
+    },
+    {
+      "path": "server/outreach/runtime.ts",
+      "sha256": "78a699e94cc85b81e5c4368aae52b6a8cc1b5eac3106aa8608056ea6f108081c",
+      "lines": 59
+    },
+    {
+      "path": "server/outreach/storage/database.ts",
+      "sha256": "79c1b8b0c8741701b5bf69307f97bacca66538df26740aa14f32c7d79c4b72b2",
+      "lines": 147
+    },
+    {
+      "path": "server/outreach/storage/migrations.ts",
+      "sha256": "1f966622716e6828c032081f795b68154ddbeaf492d7a679b533441b0977fcd2",
+      "lines": 546
+    },
+    {
+      "path": "server/outreach/storage/pairing-repository.ts",
+      "sha256": "ac474de59f4988e6612c732f7a3453a2c886615de773cf2d3875c88dba03f370",
+      "lines": 430
+    },
+    {
+      "path": "server/outreach/storage/sync-repository.ts",
+      "sha256": "19ce0dd432409f4882f178df4b407eb97b13299a1f7926adc6cd5f94ea583f61",
+      "lines": 374
+    },
+    {
+      "path": "server/outreach/sync-service.ts",
+      "sha256": "75b7ac822995c3098106001f7f4601dd772955f1feb64482deb00e2cdb2c60a2",
+      "lines": 129
+    },
+    {
+      "path": "server/outreach/sync-validation.ts",
+      "sha256": "60eca8c89b87e76539ab1e869f2407b9a2506055faa3888b7073ecf3471c4a0d",
+      "lines": 275
+    },
+    {
+      "path": "server/outreach/utc-timestamp.ts",
+      "sha256": "726efcad73f98027a15f9ab0217379b3a68f1776700baf3254b40ad39d9035a1",
+      "lines": 3
+    },
+    {
+      "path": "server/routes.ts",
+      "sha256": "c5cb15c6454169bfdc02127083507f899965f025af1835841a361ebd7eecbc85",
+      "lines": 2375
+    },
+    {
+      "path": "server/routes/role-permission.ts",
+      "sha256": "54de62c424da0616ed963b6b106f4652e7d29c62050d5b8966617acfc32092ec",
+      "lines": 619
+    },
+    {
+      "path": "server/server-lifecycle.ts",
+      "sha256": "1285f44b028c607b69342e8f84632c3d8808e4dbc54bf07aecdc8bc382069f7e",
+      "lines": 29
+    },
+    {
+      "path": "server/soh-print.ts",
+      "sha256": "b54f9a705e56d80f95e93559968a6a51aa26af2d3d2193f763970e311670f13e",
+      "lines": 42
+    },
+    {
+      "path": "server/state.ts",
+      "sha256": "c4b594882a082beea579f5d9b6b292c2f3c4715aa13cd82ad12024949f45a5f9",
+      "lines": 136
+    },
+    {
+      "path": "server/supervision-findings.ts",
+      "sha256": "82001d0327e857637e7337d977a65b818ba2a5627b97145a1e4338a61a5e2beb",
+      "lines": 170
+    },
+    {
+      "path": "server/supervision-review-export.ts",
+      "sha256": "0da6e100c10b2b749a77ed9d820bf1205c10c36796b0dd95efa4c2536aabfedb",
+      "lines": 100
+    },
+    {
+      "path": "server/supervision-review-store.ts",
+      "sha256": "901801fcbbce32d14bd484fd54a3a1e8a61efd5322009b285e68ae90fdcb6fb7",
+      "lines": 129
+    },
+    {
+      "path": "server/supervision-reviews.ts",
+      "sha256": "f16d77237f9111292029b821be7785587aacfd914e68d6d17e9e733ce0373be4",
+      "lines": 96
+    },
+    {
+      "path": "server/targets.ts",
+      "sha256": "47dd63e1b840894f94192258dd48df4892150925cc5b59ef066b2d00bdec9fe7",
+      "lines": 123
+    },
+    {
+      "path": "server/xlsx-export.ts",
+      "sha256": "49f0db41d5d400573360b6f201941a6a727244ec16c6c68fa88936409ce1f738",
+      "lines": 425
+    },
+    {
+      "path": "src/App.tsx",
+      "sha256": "d1d0360512b2341f30a546dc52f5c923f7adc7ce4e0cef5997798b73438045a8",
+      "lines": 1572
+    },
+    {
+      "path": "src/components/AppErrorBoundary.tsx",
+      "sha256": "a6a555a5daaaba35a480faf84b32278c9bae5e10e99c157fbbcd3e6dd60b1600",
+      "lines": 69
+    },
+    {
+      "path": "src/components/AuditLogModal.tsx",
+      "sha256": "39667485912e83fe21d01812742eb10a1e8f116d716ad15c4562eb76f5102cea",
+      "lines": 302
+    },
+    {
+      "path": "src/components/CentralRepository.tsx",
+      "sha256": "6f5a237e2bf5afe92d792b684cac1308a65caf1c11af695d3f1e67a606a79ad1",
+      "lines": 574
+    },
+    {
+      "path": "src/components/CertificateRenewalManagement.tsx",
+      "sha256": "de2890ad30099874d1961afac66577e4c31a81095a1247bc4aadb28de7500998",
+      "lines": 202
+    },
+    {
+      "path": "src/components/ClientSearchTab.tsx",
+      "sha256": "d39a479c74fe074ed028e00a8c6df3739c6b151b0490dfc6d4e27e381df5f58d",
+      "lines": 854
+    },
+    {
+      "path": "src/components/ClinicalKPITab.tsx",
+      "sha256": "3d202022fc8fc517504719018b09aed482e417158c5c94a0931391170504f6ee",
+      "lines": 243
+    },
+    {
+      "path": "src/components/CompleteBackupModal.tsx",
+      "sha256": "41298b58b22f22462fd9193d99b53077a3a8a8a11d3974a78504318ba22b68ce",
+      "lines": 81
+    },
+    {
+      "path": "src/components/CrossChecksTab.tsx",
+      "sha256": "a6beac9adda4bfd537cf33764443325ab2f56e6de898b8967459c1f74d52154a",
+      "lines": 480
+    },
+    {
+      "path": "src/components/EdbVerifyTab.tsx",
+      "sha256": "d4f82560a9bf300ca32711f24a2a8e7df96c61a66c55757345bf643b5171444c",
+      "lines": 537
+    },
+    {
+      "path": "src/components/InactiveClientsView.tsx",
+      "sha256": "608ae712127210907c12f5e34e481757188786645ab3695eaf022e6dcd1419a0",
+      "lines": 793
+    },
+    {
+      "path": "src/components/LoginScreen.tsx",
+      "sha256": "b95478e88dd17ce4433c3f7bc435f166c53d451097f1a0b81c5644fd2d0fbdaa",
+      "lines": 236
+    },
+    {
+      "path": "src/components/LogisticsDashboard.tsx",
+      "sha256": "8fda4c225088a66d860974a0841fe54e9f7c84ad7e8f5ed43c759f8fb906a8c7",
+      "lines": 1061
+    },
+    {
+      "path": "src/components/NsStatusView.tsx",
+      "sha256": "4add1221877e7d845d530c2ddcd6e5c4a4df0f4016cf323d1388b5e63296d4fa",
+      "lines": 193
+    },
+    {
+      "path": "src/components/OutreachNavigation.tsx",
+      "sha256": "289ffea3fa827dd389bb584089d2b01f80baf8e76359de551afaca0565bd15a2",
+      "lines": 22
+    },
+    {
+      "path": "src/components/OutreachRecords.tsx",
+      "sha256": "7042bae76de2310588077d1db0099ed4a468a90c61d6244ab1b729f0fc5ca6c2",
+      "lines": 239
+    },
+    {
+      "path": "src/components/OutreachSummary.tsx",
+      "sha256": "27c4e1bb25ce56fe1c9c09d7db9fcda5899283eeffc61ae2681e652c1382e94d",
+      "lines": 468
+    },
+    {
+      "path": "src/components/PhoneManagement.tsx",
+      "sha256": "83cd1548fdf7dbe8422bf62ae1565d520d504a8142308a5ec44af06d734cb5a0",
+      "lines": 168
+    },
+    {
+      "path": "src/components/RoleManagementModal.tsx",
+      "sha256": "0949db1bb680c06d5f45cbbf5a46132bbff81e7495356769f3fd5c48355b024d",
+      "lines": 486
+    },
+    {
+      "path": "src/components/SohPrintReport.tsx",
+      "sha256": "14bf567450331eb431d803c27074d285e8e6e2162eeb58e4c96e135a759afbeb",
+      "lines": 104
+    },
+    {
+      "path": "src/components/SupervisionReviewModal.tsx",
+      "sha256": "e6794988556751874c5a42fb753a029c6021bddbd0714c0b0f94c4ba6b026a68",
+      "lines": 155
+    },
+    {
+      "path": "src/components/TargetsTab.tsx",
+      "sha256": "42d2e3e61bcb8cccbbab8cd8680a7ea28f0fc0b0ac140129b13e2fe6346bb0e5",
+      "lines": 640
+    },
+    {
+      "path": "src/components/UntestedClientsView.tsx",
+      "sha256": "a0daacc22b18c310f9d23fff9869fa4fe1c36ff987f5a79151adc74284842ea9",
+      "lines": 446
+    },
+    {
+      "path": "src/components/UserManagementModal.tsx",
+      "sha256": "41931f3bdb8be79befcf9a16bb5f8febf4f6e5c7d6f81ea024114d660b94ee8c",
+      "lines": 529
+    },
+    {
+      "path": "src/components/shared.ts",
+      "sha256": "52f4873985c7fd288dc65212c3b62acff86776edf51d6491b4e14219b18a2740",
+      "lines": 42
+    },
+    {
+      "path": "src/contexts/AuthContext.tsx",
+      "sha256": "18000dc4c3dcff717d37d2e2c1788463ab10963d9fb45cb5a0a8bc92a370d747",
+      "lines": 172
+    },
+    {
+      "path": "src/main.tsx",
+      "sha256": "8615721d431e55eb011f5dd3be41811cdd2e83f5c94e89496d64c5b29422925e",
+      "lines": 17
+    },
+    {
+      "path": "src/types.ts",
+      "sha256": "dd2208d589cfcfb8a54d458975adbe73d8dbe0a153ac58e8465675378327ae70",
+      "lines": 318
+    },
+    {
+      "path": "src/utils/apiFetch.ts",
+      "sha256": "711f25434586b7d3eef24f3652f69821e3743175ec0f6672c0dd0521411f230b",
+      "lines": 21
+    },
+    {
+      "path": "src/utils/outreachRecords.ts",
+      "sha256": "8840bef740f1a8afaad37dd38a27c062c6fb1c451e4f57e040be80c6e4a42bad",
+      "lines": 77
+    },
+    {
+      "path": "src/utils/throttle.ts",
+      "sha256": "422856d376c2abadfd8cf95117d04bdf6966acc8ac945cccce0d6189848e66d2",
+      "lines": 11
+    }
+  ],
+  "routes": [
+    {
+      "file": "server.ts",
+      "line": 27,
+      "method": "GET",
+      "localPath": "/favicon.ico",
+      "surface": "browser",
+      "middleware": [],
+      "conditions": [],
+      "path": "/favicon.ico",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server.ts",
+      "line": 80,
+      "method": "GET",
+      "localPath": "*",
+      "surface": "browser",
+      "middleware": [],
+      "conditions": [
+        "process.env.NODE_ENV !== \"production\""
+      ],
+      "path": "*",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/lan-backup/router.ts",
+      "line": 9,
+      "method": "GET",
+      "localPath": "/status",
+      "surface": "browser",
+      "middleware": [],
+      "conditions": [],
+      "path": "/api/lan-backups/status",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/lan-backup/router.ts",
+      "line": 10,
+      "method": "POST",
+      "localPath": "/",
+      "surface": "browser",
+      "middleware": [],
+      "conditions": [],
+      "path": "/api/lan-backups",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 52,
+      "method": "GET",
+      "localPath": "/report/months",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/report/months",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 62,
+      "method": "GET",
+      "localPath": "/report/options",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/report/options",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 76,
+      "method": "GET",
+      "localPath": "/report/summary",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/report/summary",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 89,
+      "method": "GET",
+      "localPath": "/report/records",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/report/records",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 117,
+      "method": "GET",
+      "localPath": "/certificate-renewals/readiness",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/certificate-renewals/readiness",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 129,
+      "method": "POST",
+      "localPath": "/certificate-renewals/devices/:deviceId/grants",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/certificate-renewals/devices/:deviceId/grants",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 148,
+      "method": "GET",
+      "localPath": "/certificate-renewals/grants/:grantId",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/certificate-renewals/grants/:grantId",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 157,
+      "method": "POST",
+      "localPath": "/certificate-renewals/grants/:grantId/cancel",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/certificate-renewals/grants/:grantId/cancel",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 176,
+      "method": "POST",
+      "localPath": "/pairing-codes",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/pairing-codes",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 187,
+      "method": "GET",
+      "localPath": "/devices",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/devices",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 193,
+      "method": "POST",
+      "localPath": "/pairing-codes/:id/cancel",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/pairing-codes/:id/cancel",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 207,
+      "method": "GET",
+      "localPath": "/pairing-codes/:id",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/pairing-codes/:id",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 215,
+      "method": "POST",
+      "localPath": "/pairing-codes/:id/regenerate",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/pairing-codes/:id/regenerate",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 231,
+      "method": "POST",
+      "localPath": "`/devices/:id/${action}`",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"assistant\")"
+      ],
+      "conditions": [
+        "for const status of [\"revoked\", \"retired\"] as const"
+      ],
+      "path": "/api/outreach/devices/:id/revoke",
+      "expansion": "Source loop maps revoked/retired to revoke/retire"
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 231,
+      "method": "POST",
+      "localPath": "`/devices/:id/${action}`",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"assistant\")"
+      ],
+      "conditions": [
+        "for const status of [\"revoked\", \"retired\"] as const"
+      ],
+      "path": "/api/outreach/devices/:id/retire",
+      "expansion": "Source loop maps revoked/retired to revoke/retire"
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 258,
+      "method": "GET",
+      "localPath": "/audit",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/audit",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 268,
+      "method": "GET",
+      "localPath": "/status",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/status",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 278,
+      "method": "GET",
+      "localPath": "/backups/status",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/backups/status",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 288,
+      "method": "POST",
+      "localPath": "/backups",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/outreach/backups",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 60,
+      "method": "POST",
+      "localPath": "/api/v1/certificate-trust",
+      "surface": "device",
+      "middleware": [
+        "express.raw({ type: \"application/json\", limit: \"16kb\", inflate: false })",
+        "backupGate",
+        "requireDeviceAuthentication(dependencies.deviceAuthentication, dependencies.rateLimiter)"
+      ],
+      "conditions": [
+        "dependencies?.deviceAuthentication && dependencies?.certificateTrust"
+      ],
+      "path": "/api/v1/certificate-trust",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 83,
+      "method": "POST",
+      "localPath": "/api/v1/certificate-renewals/claim",
+      "surface": "device",
+      "middleware": [
+        "rawJson",
+        "requireDeviceAuthentication(dependencies.deviceAuthentication, dependencies.rateLimiter)"
+      ],
+      "conditions": [
+        "dependencies?.deviceAuthentication && dependencies?.certificateRenewals"
+      ],
+      "path": "/api/v1/certificate-renewals/claim",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 99,
+      "method": "POST",
+      "localPath": "/api/v1/certificate-renewals/confirm",
+      "surface": "device",
+      "middleware": [
+        "rawJson",
+        "requireDeviceAuthentication(dependencies.deviceAuthentication, dependencies.rateLimiter)"
+      ],
+      "conditions": [
+        "dependencies?.deviceAuthentication && dependencies?.certificateRenewals"
+      ],
+      "path": "/api/v1/certificate-renewals/confirm",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 120,
+      "method": "GET",
+      "localPath": "/api/v1/health",
+      "surface": "device",
+      "middleware": [],
+      "conditions": [
+        "dependencies?.operationalStatus"
+      ],
+      "path": "/api/v1/health",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 138,
+      "method": "POST",
+      "localPath": "/api/v1/pairing/requests",
+      "surface": "device",
+      "middleware": [],
+      "conditions": [
+        "dependencies?.pairingService"
+      ],
+      "path": "/api/v1/pairing/requests",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 172,
+      "method": "POST",
+      "localPath": "/api/v1/sync/batches",
+      "surface": "device",
+      "middleware": [
+        "requireDeviceAuthentication(dependencies.deviceAuthentication, dependencies.rateLimiter)"
+      ],
+      "conditions": [
+        "dependencies?.deviceAuthentication && dependencies?.syncService"
+      ],
+      "path": "/api/v1/sync/batches",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 204,
+      "method": "GET",
+      "localPath": "/api/v1/sync/status",
+      "surface": "device",
+      "middleware": [
+        "requireDeviceAuthentication(dependencies.deviceAuthentication, dependencies.rateLimiter)"
+      ],
+      "conditions": [
+        "dependencies?.deviceAuthentication && dependencies?.operationalStatus"
+      ],
+      "path": "/api/v1/sync/status",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1001,
+      "method": "GET",
+      "localPath": "/data",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/data",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1012,
+      "method": "GET",
+      "localPath": "/audit-print-data",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/audit-print-data",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1030,
+      "method": "GET",
+      "localPath": "/soh-print-data",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/soh-print-data",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1047,
+      "method": "GET",
+      "localPath": "/client-search",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/client-search",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1068,
+      "method": "GET",
+      "localPath": "/client-details",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/client-details",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1092,
+      "method": "GET",
+      "localPath": "/ns-status",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/ns-status",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1145,
+      "method": "GET",
+      "localPath": "/untested-clients",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/untested-clients",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1194,
+      "method": "GET",
+      "localPath": "/inactive-clients",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/inactive-clients",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1261,
+      "method": "POST",
+      "localPath": "/upload-inactive-clients",
+      "surface": "browser",
+      "middleware": [
+        "upload.single(\"file\")",
+        "requireRole(\"admin\", \"officer\")",
+        "browserBackupGate"
+      ],
+      "conditions": [],
+      "path": "/api/upload-inactive-clients",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1297,
+      "method": "POST",
+      "localPath": "/reload",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/reload",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1302,
+      "method": "POST",
+      "localPath": "/reset",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\")"
+      ],
+      "conditions": [],
+      "path": "/api/reset",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1312,
+      "method": "POST",
+      "localPath": "/upload",
+      "surface": "browser",
+      "middleware": [
+        "upload.single(\"file\")",
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/upload",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1377,
+      "method": "GET",
+      "localPath": "/lmis-data",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/lmis-data",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1388,
+      "method": "GET",
+      "localPath": "/data-sources",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/data-sources",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1396,
+      "method": "GET",
+      "localPath": "/coverage-cutoff",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/coverage-cutoff",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1410,
+      "method": "POST",
+      "localPath": "/coverage-cutoff",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/coverage-cutoff",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1434,
+      "method": "POST",
+      "localPath": "/data-sources/load-pair",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/data-sources/load-pair",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1470,
+      "method": "POST",
+      "localPath": "/data-sources/load",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/data-sources/load",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1544,
+      "method": "GET",
+      "localPath": "/supervision-reviews",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/supervision-reviews",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1555,
+      "method": "GET",
+      "localPath": "/supervision-reviews/:id",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/supervision-reviews/:id",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1567,
+      "method": "POST",
+      "localPath": "/supervision-reviews",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/supervision-reviews",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1598,
+      "method": "PUT",
+      "localPath": "/supervision-reviews/:id",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/supervision-reviews/:id",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1611,
+      "method": "POST",
+      "localPath": "/supervision-reviews/:id/issue",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/supervision-reviews/:id/issue",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1623,
+      "method": "GET",
+      "localPath": "/supervision-reviews/:id/export.xlsx",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/supervision-reviews/:id/export.xlsx",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1639,
+      "method": "GET",
+      "localPath": "/supervision-reviews/:id/print",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ],
+      "conditions": [],
+      "path": "/api/supervision-reviews/:id/print",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1653,
+      "method": "GET",
+      "localPath": "/export/pilot-review.xlsx",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/export/pilot-review.xlsx",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1682,
+      "method": "POST",
+      "localPath": "/upload-lmis",
+      "surface": "browser",
+      "middleware": [
+        "upload.single(\"file\")",
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/upload-lmis",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1764,
+      "method": "POST",
+      "localPath": "/edb-verify",
+      "surface": "browser",
+      "middleware": [
+        "upload.single(\"file\")",
+        "requireRole(\"admin\", \"officer\")"
+      ],
+      "conditions": [],
+      "path": "/api/edb-verify",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1831,
+      "method": "GET",
+      "localPath": "/repository",
+      "surface": "browser",
+      "middleware": [
+        "requireAuth"
+      ],
+      "conditions": [],
+      "path": "/api/repository",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1868,
+      "method": "POST",
+      "localPath": "/repository/upload",
+      "surface": "browser",
+      "middleware": [
+        "repositoryUpload.single(\"file\")",
+        "requireRole(\"admin\", \"officer\")",
+        "browserBackupGate"
+      ],
+      "conditions": [],
+      "path": "/api/repository/upload",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1931,
+      "method": "GET",
+      "localPath": "/repository/download/:id",
+      "surface": "browser",
+      "middleware": [
+        "requireAuth"
+      ],
+      "conditions": [],
+      "path": "/api/repository/download/:id",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 1960,
+      "method": "DELETE",
+      "localPath": "/repository/docs/:id",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\")"
+      ],
+      "conditions": [],
+      "path": "/api/repository/docs/:id",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 2016,
+      "method": "GET",
+      "localPath": "/setup-status",
+      "surface": "browser",
+      "middleware": [],
+      "conditions": [],
+      "path": "/api/setup-status",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 2022,
+      "method": "GET",
+      "localPath": "/me",
+      "surface": "browser",
+      "middleware": [],
+      "conditions": [],
+      "path": "/api/me",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 2031,
+      "method": "POST",
+      "localPath": "/setup-first-admin",
+      "surface": "browser",
+      "middleware": [
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/setup-first-admin",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 2096,
+      "method": "POST",
+      "localPath": "/login",
+      "surface": "browser",
+      "middleware": [
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/login",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 2200,
+      "method": "POST",
+      "localPath": "/logout",
+      "surface": "browser",
+      "middleware": [],
+      "conditions": [],
+      "path": "/api/logout",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 2210,
+      "method": "GET",
+      "localPath": "/users",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\")"
+      ],
+      "conditions": [],
+      "path": "/api/users",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 2227,
+      "method": "POST",
+      "localPath": "/users",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\")",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/users",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 2277,
+      "method": "PUT",
+      "localPath": "/users/:username",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\")",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/users/:username",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 2332,
+      "method": "DELETE",
+      "localPath": "/users/:username",
+      "surface": "browser",
+      "middleware": [
+        "requireRole(\"admin\")",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/users/:username",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes/role-permission.ts",
+      "line": 44,
+      "method": "GET",
+      "localPath": "/roles",
+      "surface": "browser",
+      "middleware": [
+        "requirePermission('view_users', 'manage_roles')",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/roles",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes/role-permission.ts",
+      "line": 82,
+      "method": "GET",
+      "localPath": "/roles/:id",
+      "surface": "browser",
+      "middleware": [
+        "requirePermission('view_users', 'manage_roles')",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/roles/:id",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes/role-permission.ts",
+      "line": 148,
+      "method": "POST",
+      "localPath": "/roles",
+      "surface": "browser",
+      "middleware": [
+        "requirePermission('manage_roles')",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/roles",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes/role-permission.ts",
+      "line": 214,
+      "method": "PUT",
+      "localPath": "/roles/:id",
+      "surface": "browser",
+      "middleware": [
+        "requirePermission('manage_roles')",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/roles/:id",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes/role-permission.ts",
+      "line": 282,
+      "method": "DELETE",
+      "localPath": "/roles/:id",
+      "surface": "browser",
+      "middleware": [
+        "requirePermission('manage_roles')",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/roles/:id",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes/role-permission.ts",
+      "line": 324,
+      "method": "GET",
+      "localPath": "/permissions",
+      "surface": "browser",
+      "middleware": [
+        "requirePermission('view_users', 'manage_roles')",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/permissions",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes/role-permission.ts",
+      "line": 348,
+      "method": "PUT",
+      "localPath": "/roles/:id/permissions",
+      "surface": "browser",
+      "middleware": [
+        "requirePermission('manage_roles')",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/roles/:id/permissions",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes/role-permission.ts",
+      "line": 409,
+      "method": "GET",
+      "localPath": "/users/:id",
+      "surface": "browser",
+      "middleware": [
+        "requirePermission('view_users')",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/users/:id",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes/role-permission.ts",
+      "line": 468,
+      "method": "PUT",
+      "localPath": "/users/:id/roles",
+      "surface": "browser",
+      "middleware": [
+        "requirePermission('edit_users')",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/users/:id/roles",
+      "unresolvedPath": false
+    },
+    {
+      "file": "server/routes/role-permission.ts",
+      "line": 558,
+      "method": "GET",
+      "localPath": "/audit-log",
+      "surface": "browser",
+      "middleware": [
+        "requirePermission('view_audit_log')",
+        "asyncHandler(...)"
+      ],
+      "conditions": [],
+      "path": "/api/audit-log",
+      "unresolvedPath": false
+    }
+  ],
+  "mounts": [
+    {
+      "file": "server.ts",
+      "line": 31,
+      "arguments": [
+        "express.json()"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 32,
+      "arguments": [
+        "cookieParser()"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 33,
+      "arguments": [
+        "normalizeBrowserSession"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 36,
+      "arguments": [
+        "\"/api\"",
+        "(inline handler)"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 40,
+      "arguments": [
+        "\"/api\"",
+        "browserBackupGate"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 46,
+      "arguments": [
+        "\"/api/outreach\"",
+        "outreachModule.default"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 47,
+      "arguments": [
+        "\"/api/lan-backups\"",
+        "completeBackupRouter(completeBackups)"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 48,
+      "arguments": [
+        "\"/api\"",
+        "routerModule.default"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 49,
+      "arguments": [
+        "(inline handler)"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 76,
+      "arguments": [
+        "viteServer.middlewares"
+      ]
+    },
+    {
+      "file": "server.ts",
+      "line": 79,
+      "arguments": [
+        "express.static(distPath)"
+      ]
+    },
+    {
+      "file": "server/lan-backup/router.ts",
+      "line": 7,
+      "arguments": [
+        "requireAuth",
+        "requireRole(\"admin\", \"officer\", \"assistant\")"
+      ]
+    },
+    {
+      "file": "server/lan-backup/router.ts",
+      "line": 8,
+      "arguments": [
+        "(inline handler)"
+      ]
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 12,
+      "arguments": [
+        "outreachRequestContext"
+      ]
+    },
+    {
+      "file": "server/outreach/browser-router.ts",
+      "line": 13,
+      "arguments": [
+        "(inline handler)"
+      ]
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 38,
+      "arguments": [
+        "outreachRequestContext"
+      ]
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 39,
+      "arguments": [
+        "outreachRequestLog"
+      ]
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 40,
+      "arguments": [
+        "(inline handler)"
+      ]
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 49,
+      "arguments": [
+        "(inline handler)"
+      ]
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 116,
+      "arguments": [
+        "express.json({ limit: JSON_BODY_LIMIT, strict: true })"
+      ]
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 117,
+      "arguments": [
+        "backupGate"
+      ]
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 230,
+      "arguments": [
+        "(inline handler)"
+      ]
+    },
+    {
+      "file": "server/outreach/device-app.ts",
+      "line": 262,
+      "arguments": [
+        "errorHandler"
+      ]
+    },
+    {
+      "file": "server/routes.ts",
+      "line": 2370,
+      "arguments": [
+        "rolePermissionRouter"
+      ]
+    }
+  ],
+  "uiStateValues": [
+    {
+      "file": "src/App.tsx",
+      "line": 89,
+      "binding": "[currentSystem, setCurrentSystem]",
+      "values": [
+        "clinical",
+        "logistics",
+        "client-search",
+        "repository",
+        "phones",
+        "outreach"
+      ]
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 92,
+      "binding": "[activeTab, setActiveTab]",
+      "values": [
+        "kpis",
+        "crosschecks",
+        "targets",
+        "edb-verify"
+      ]
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 114,
+      "binding": "[edbSemester, setEdbSemester]",
+      "values": [
+        "jan-jun",
+        "jul-dec"
+      ]
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 117,
+      "binding": "[clientSearchTab, setClientSearchTab]",
+      "values": [
+        "client-lookup",
+        "untested-clients",
+        "inactive-clients",
+        "ns-status"
+      ]
+    },
+    {
+      "file": "src/components/CentralRepository.tsx",
+      "line": 65,
+      "binding": "[uploadCategory, setUploadCategory]",
+      "values": [
+        "SOP",
+        "Guideline",
+        "Format"
+      ]
+    },
+    {
+      "file": "src/components/InactiveClientsView.tsx",
+      "line": 69,
+      "binding": "[sortField, setSortField]",
+      "values": [
+        "code",
+        "age"
+      ]
+    },
+    {
+      "file": "src/components/InactiveClientsView.tsx",
+      "line": 70,
+      "binding": "[sortDirection, setSortDirection]",
+      "values": [
+        "asc",
+        "desc"
+      ]
+    },
+    {
+      "file": "src/components/LogisticsDashboard.tsx",
+      "line": 58,
+      "binding": "[txTypeFilter, setTxTypeFilter]",
+      "values": [
+        "ALL",
+        "RECEIVE",
+        "ISSUE",
+        "CONSUMPTION"
+      ]
+    },
+    {
+      "file": "src/components/LogisticsDashboard.tsx",
+      "line": 61,
+      "binding": "[mobileLmisTab, setMobileLmisTab]",
+      "values": [
+        "overview",
+        "expiry",
+        "soh"
+      ]
+    },
+    {
+      "file": "src/components/NsStatusView.tsx",
+      "line": 37,
+      "binding": "[activeView, setActiveView]",
+      "values": [
+        "summary",
+        "detail"
+      ]
+    },
+    {
+      "file": "src/components/OutreachSummary.tsx",
+      "line": 88,
+      "binding": "[activeTab, setActiveTab]",
+      "values": [
+        "summary",
+        "records"
+      ]
+    },
+    {
+      "file": "src/components/UntestedClientsView.tsx",
+      "line": 41,
+      "binding": "[sortField, setSortField]",
+      "values": [
+        "code",
+        "age",
+        "lastVisitedRaw"
+      ]
+    },
+    {
+      "file": "src/components/UntestedClientsView.tsx",
+      "line": 42,
+      "binding": "[sortDirection, setSortDirection]",
+      "values": [
+        "asc",
+        "desc"
+      ]
+    }
+  ],
+  "frontendModules": [
+    {
+      "file": "src/App.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useState, useEffect, useRef }",
+          "line": 2
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{\r\n  FileText,\r\n  LayoutDashboard,\r\n  TrendingUp,\r\n  ShieldAlert,\r\n  Users,\r\n  Activity,\r\n  FileSpreadsheet,\r\n  AlertCircle,\r\n  CheckCircle2,\r\n  ChevronDown,\r\n  Truck,\r\n  UserX,\r\n  UserMinus,\r\n  MapPinned,\r\n  LogOut,\r\n  User as UserIcon,\r\n  Key,\r\n  FolderOpen,\r\n  RefreshCw,\r\n  MoreHorizontal,\r\n  Smartphone,\r\n  Archive\r\n}",
+          "line": 3
+        },
+        {
+          "module": "./types",
+          "bindings": "{ DashboardData, KPIMetric, LmisDashboardData, SourceConsistencyResult, SourcePeriodConsistencyResult, User }",
+          "line": 27
+        },
+        {
+          "module": "./components/LogisticsDashboard",
+          "bindings": "LogisticsDashboard",
+          "line": 28
+        },
+        {
+          "module": "./components/SohPrintReport",
+          "bindings": "SohPrintReport",
+          "line": 29
+        },
+        {
+          "module": "./components/UntestedClientsView",
+          "bindings": "UntestedClientsView",
+          "line": 30
+        },
+        {
+          "module": "./components/InactiveClientsView",
+          "bindings": "InactiveClientsView",
+          "line": 31
+        },
+        {
+          "module": "./components/LoginScreen",
+          "bindings": "LoginScreen",
+          "line": 32
+        },
+        {
+          "module": "./components/UserManagementModal",
+          "bindings": "UserManagementModal",
+          "line": 33
+        },
+        {
+          "module": "./components/RoleManagementModal",
+          "bindings": "RoleManagementModal",
+          "line": 34
+        },
+        {
+          "module": "./components/AuditLogModal",
+          "bindings": "AuditLogModal",
+          "line": 35
+        },
+        {
+          "module": "./components/CompleteBackupModal",
+          "bindings": "CompleteBackupModal",
+          "line": 36
+        },
+        {
+          "module": "./components/ClinicalKPITab",
+          "bindings": "ClinicalKPITab",
+          "line": 37
+        },
+        {
+          "module": "./components/CrossChecksTab",
+          "bindings": "CrossChecksTab",
+          "line": 38
+        },
+        {
+          "module": "./components/TargetsTab",
+          "bindings": "TargetsTab",
+          "line": 39
+        },
+        {
+          "module": "./components/EdbVerifyTab",
+          "bindings": "EdbVerifyTab",
+          "line": 40
+        },
+        {
+          "module": "./components/ClientSearchTab",
+          "bindings": "ClientSearchTab",
+          "line": 41
+        },
+        {
+          "module": "./components/NsStatusView",
+          "bindings": "NsStatusView",
+          "line": 42
+        },
+        {
+          "module": "./components/CentralRepository",
+          "bindings": "CentralRepository",
+          "line": 43
+        },
+        {
+          "module": "./components/SupervisionReviewModal",
+          "bindings": "SupervisionReviewModal",
+          "line": 44
+        },
+        {
+          "module": "./components/PhoneManagement",
+          "bindings": "PhoneManagement",
+          "line": 45
+        },
+        {
+          "module": "./components/CertificateRenewalManagement",
+          "bindings": "CertificateRenewalManagement",
+          "line": 46
+        },
+        {
+          "module": "./components/OutreachSummary",
+          "bindings": "OutreachSummary",
+          "line": 47
+        },
+        {
+          "module": "./components/OutreachNavigation",
+          "bindings": "OutreachNavigation",
+          "line": 48
+        },
+        {
+          "module": "./components/shared",
+          "bindings": "{ kpisMap }",
+          "line": 49
+        },
+        {
+          "module": "./utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 50
+        },
+        {
+          "module": "./contexts/AuthContext",
+          "bindings": "{ useAuth }",
+          "line": 51
+        }
+      ],
+      "jsx": [
+        "Activity",
+        "AlertCircle",
+        "Archive",
+        "AuditLogModal",
+        "CentralRepository",
+        "CertificateRenewalManagement",
+        "CheckCircle2",
+        "ChevronDown",
+        "ClientSearchTab",
+        "ClinicalKPITab",
+        "CompleteBackupModal",
+        "CrossChecksTab",
+        "DatabaseSetupPanel",
+        "EdbVerifyTab",
+        "FileSpreadsheet",
+        "FileText",
+        "FolderOpen",
+        "InactiveClientsView",
+        "Key",
+        "LayoutDashboard",
+        "LogOut",
+        "LoginScreen",
+        "LogisticsDashboard",
+        "MapPinned",
+        "MoreHorizontal",
+        "NsStatusView",
+        "OutreachNavigation",
+        "OutreachSummary",
+        "PhoneManagement",
+        "RefreshCw",
+        "RoleManagementModal",
+        "ShieldAlert",
+        "Smartphone",
+        "SohPrintReport",
+        "SupervisionReviewModal",
+        "TargetsTab",
+        "TrendingUp",
+        "Truck",
+        "UntestedClientsView",
+        "UserIcon",
+        "UserManagementModal",
+        "UserMinus",
+        "UserX",
+        "Users"
+      ]
+    },
+    {
+      "file": "src/components/AppErrorBoundary.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ AlertTriangle, RefreshCw }",
+          "line": 2
+        }
+      ],
+      "jsx": [
+        "AlertTriangle",
+        "RefreshCw"
+      ]
+    },
+    {
+      "file": "src/components/AuditLogModal.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useState, useEffect }",
+          "line": 2
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{\r\n  ScrollText,\r\n  X,\r\n  AlertCircle,\r\n  Calendar,\r\n  User,\r\n  Filter,\r\n  ChevronLeft,\r\n  ChevronRight\r\n}",
+          "line": 4
+        },
+        {
+          "module": "motion/react",
+          "bindings": "{ motion }",
+          "line": 14
+        }
+      ],
+      "jsx": [
+        "AlertCircle",
+        "Calendar",
+        "ChevronLeft",
+        "ChevronRight",
+        "Filter",
+        "ScrollText",
+        "User",
+        "X"
+      ]
+    },
+    {
+      "file": "src/components/CentralRepository.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "{ useState, useEffect, useRef, useCallback }",
+          "line": 1
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{\r\n  FileText,\r\n  Upload,\r\n  Download,\r\n  Trash2,\r\n  Search,\r\n  X,\r\n  FolderOpen,\r\n  ChevronLeft,\r\n  ChevronRight,\r\n  AlertCircle,\r\n  CheckCircle2,\r\n  Loader2,\r\n}",
+          "line": 2
+        },
+        {
+          "module": "../types",
+          "bindings": "{ RepositoryDoc, RepositoryListResponse }",
+          "line": 16
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 17
+        }
+      ],
+      "jsx": [
+        "AlertCircle",
+        "CheckCircle2",
+        "ChevronLeft",
+        "ChevronRight",
+        "Download",
+        "FileText",
+        "FolderOpen",
+        "Loader2",
+        "Search",
+        "Trash2",
+        "Upload",
+        "X"
+      ]
+    },
+    {
+      "file": "src/components/CertificateRenewalManagement.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useCallback, useEffect, useState }",
+          "line": 2
+        },
+        {
+          "module": "qrcode",
+          "bindings": "QRCode",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ AlertTriangle, CheckCircle2, Clock3, QrCode, RefreshCw, ShieldCheck, X }",
+          "line": 4
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 5
+        }
+      ],
+      "jsx": [
+        "AlertTriangle",
+        "CheckCircle2",
+        "Clock3",
+        "QrCode",
+        "RefreshCw",
+        "X"
+      ]
+    },
+    {
+      "file": "src/components/ClientSearchTab.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "{ useState, useEffect, useRef }",
+          "line": 1
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 2
+        },
+        {
+          "module": "../types",
+          "bindings": "{ DashboardData, KPIMetric }",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{\r\n  Search,\r\n  Users,\r\n  Filter,\r\n  TrendingUp,\r\n  Layers,\r\n  Activity,\r\n  ClipboardCheck,\r\n  Calendar,\r\n  HeartPulse,\r\n  ShieldQuestion,\r\n  UserPlus,\r\n}",
+          "line": 4
+        }
+      ],
+      "jsx": [
+        "Activity",
+        "Calendar",
+        "ClipboardCheck",
+        "Filter",
+        "HeartPulse",
+        "Layers",
+        "Search",
+        "SelectedClientView",
+        "ShieldQuestion",
+        "TrendingUp",
+        "UserPlus",
+        "Users"
+      ]
+    },
+    {
+      "file": "src/components/ClinicalKPITab.tsx",
+      "imports": [
+        {
+          "module": "../types",
+          "bindings": "{ DashboardData, KPIMetric }",
+          "line": 1
+        },
+        {
+          "module": "./shared",
+          "bindings": "{ barColor, kpisMap }",
+          "line": 2
+        },
+        {
+          "module": "recharts",
+          "bindings": "{\r\n  ResponsiveContainer,\r\n  BarChart,\r\n  Bar,\r\n  XAxis,\r\n  YAxis,\r\n  CartesianGrid,\r\n  Tooltip,\r\n  Legend,\r\n}",
+          "line": 3
+        }
+      ],
+      "jsx": [
+        "Bar",
+        "BarChart",
+        "CartesianGrid",
+        "Legend",
+        "ResponsiveContainer",
+        "Tooltip",
+        "XAxis",
+        "YAxis"
+      ]
+    },
+    {
+      "file": "src/components/CompleteBackupModal.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "{ useEffect, useRef, useState }",
+          "line": 1
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ Archive, RefreshCw, X }",
+          "line": 2
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 3
+        }
+      ],
+      "jsx": [
+        "Archive",
+        "RefreshCw",
+        "X"
+      ]
+    },
+    {
+      "file": "src/components/CrossChecksTab.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "{ Fragment, useState, useMemo }",
+          "line": 1
+        },
+        {
+          "module": "react-dom",
+          "bindings": "{ createPortal, flushSync }",
+          "line": 2
+        },
+        {
+          "module": "../types",
+          "bindings": "{ CrossCheckResult, DashboardData }",
+          "line": 3
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 4
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{\r\n  Search,\r\n  AlertCircle,\r\n  Check,\r\n  ChevronDown,\n  ChevronUp,\n  MapPin,\n  Printer,\n}",
+          "line": 5
+        }
+      ],
+      "jsx": [
+        "AlertCircle",
+        "Check",
+        "ChevronDown",
+        "ChevronUp",
+        "Fragment",
+        "Printer",
+        "Search"
+      ]
+    },
+    {
+      "file": "src/components/EdbVerifyTab.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useState, useRef }",
+          "line": 2
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{\r\n  FileSpreadsheet,\r\n  RefreshCw,\r\n  FileUp,\r\n  Upload,\r\n  AlertCircle,\r\n  CheckCircle2,\r\n  Search,\r\n  Filter,\r\n  ClipboardCheck,\r\n}",
+          "line": 3
+        }
+      ],
+      "jsx": [
+        "AlertCircle",
+        "CheckCircle2",
+        "ClipboardCheck",
+        "FileSpreadsheet",
+        "FileUp",
+        "Filter",
+        "RefreshCw",
+        "Search",
+        "Upload"
+      ]
+    },
+    {
+      "file": "src/components/InactiveClientsView.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useState, useEffect }",
+          "line": 2
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ \r\n  Users, \r\n  Search, \r\n  Filter, \r\n  FileSpreadsheet, \r\n  Calendar, \r\n  Clock, \r\n  AlertTriangle, \r\n  ArrowUpDown, \r\n  UserMinus,\r\n  ClipboardList,\r\n  MapPin,\r\n  HeartPulse,\r\n  Activity,\r\n  UserX,\r\n  FileWarning,\r\n  Upload,\r\n  Download,\r\n  FileUp,\r\n  CheckCircle2,\r\n  XCircle,\r\n  ChevronDown,\r\n  ChevronUp,\r\n  Info\r\n}",
+          "line": 4
+        },
+        {
+          "module": "motion/react",
+          "bindings": "{ motion }",
+          "line": 29
+        }
+      ],
+      "jsx": [
+        "Activity",
+        "AlertTriangle",
+        "ArrowUpDown",
+        "CheckCircle2",
+        "ClipboardList",
+        "Clock",
+        "Download",
+        "FileSpreadsheet",
+        "FileUp",
+        "FileWarning",
+        "Filter",
+        "HeartPulse",
+        "Info",
+        "MapPin",
+        "Search",
+        "Upload",
+        "UserX",
+        "Users",
+        "XCircle"
+      ]
+    },
+    {
+      "file": "src/components/LoginScreen.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useEffect, useState }",
+          "line": 2
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ ShieldCheck, Mail, Lock, AlertCircle, Eye, EyeOff, User as UserIcon }",
+          "line": 4
+        },
+        {
+          "module": "motion/react",
+          "bindings": "{ motion }",
+          "line": 5
+        },
+        {
+          "module": "../types",
+          "bindings": "{ User }",
+          "line": 6
+        }
+      ],
+      "jsx": [
+        "AlertCircle",
+        "Eye",
+        "EyeOff",
+        "Lock",
+        "Mail",
+        "ShieldCheck",
+        "UserIcon"
+      ]
+    },
+    {
+      "file": "src/components/LogisticsDashboard.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useState }",
+          "line": 2
+        },
+        {
+          "module": "../types",
+          "bindings": "{ \r\n  LmisDashboardData, \r\n  LmisItemSummary, \r\n  LmisAlert, \r\n  LmisTransaction \r\n}",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ \r\n  Package, \r\n  AlertTriangle,\r\n  Search, \r\n  Filter, \r\n  ArrowDownLeft, \r\n  ArrowUpRight, \r\n  Activity,\r\n  Info,\r\n  AlertCircle,\r\n  Flag\r\n}",
+          "line": 9
+        },
+        {
+          "module": "recharts",
+          "bindings": "{ \r\n  ResponsiveContainer, \r\n  BarChart, \r\n  Bar, \r\n  XAxis, \r\n  YAxis, \r\n  CartesianGrid, \r\n  Tooltip, \r\n  Legend, \r\n  LabelList,\r\n  AreaChart, \r\n  Area,\r\n  Line,\r\n  ComposedChart\r\n}",
+          "line": 21
+        }
+      ],
+      "jsx": [
+        "Activity",
+        "AlertCircle",
+        "AlertTriangle",
+        "Area",
+        "ArrowDownLeft",
+        "ArrowUpRight",
+        "Bar",
+        "BarChart",
+        "CartesianGrid",
+        "ComposedChart",
+        "Filter",
+        "Flag",
+        "Icon",
+        "LabelList",
+        "Legend",
+        "Line",
+        "Package",
+        "ResponsiveContainer",
+        "Search",
+        "Tooltip",
+        "XAxis",
+        "YAxis"
+      ]
+    },
+    {
+      "file": "src/components/NsStatusView.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useState, useEffect }",
+          "line": 2
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{\r\n  Activity,\r\n  Filter,\r\n  AlertTriangle,\r\n  ArrowUpDown\r\n}",
+          "line": 4
+        }
+      ],
+      "jsx": [
+        "Activity",
+        "AlertTriangle",
+        "ArrowUpDown",
+        "Filter"
+      ]
+    },
+    {
+      "file": "src/components/OutreachNavigation.tsx",
+      "imports": [
+        {
+          "module": "lucide-react",
+          "bindings": "{ TrendingUp }",
+          "line": 1
+        }
+      ],
+      "jsx": [
+        "TrendingUp"
+      ]
+    },
+    {
+      "file": "src/components/OutreachRecords.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "{ Fragment, useEffect, useState }",
+          "line": 1
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ AlertCircle, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Search, X }",
+          "line": 2
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 3
+        },
+        {
+          "module": "../utils/outreachRecords",
+          "bindings": "{\r\n  outreachDistributionFields, outreachRecordDate, outreachReturnFields,\r\n  outreachServiceLabels, outreachTestFields, outreachTestResult,\r\n  type OutreachServiceRecord,\r\n}",
+          "line": 4
+        }
+      ],
+      "jsx": [
+        "AlertCircle",
+        "ChevronDown",
+        "ChevronLeft",
+        "ChevronRight",
+        "ChevronUp",
+        "Fragment",
+        "OutreachRecordDetails",
+        "RefreshCw",
+        "Search",
+        "X"
+      ]
+    },
+    {
+      "file": "src/components/OutreachSummary.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "{ Fragment, useEffect, useMemo, useState }",
+          "line": 1
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ AlertCircle, BarChart3, List, RefreshCw, X }",
+          "line": 2
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 3
+        },
+        {
+          "module": "./OutreachRecords",
+          "bindings": "OutreachRecords",
+          "line": 4
+        }
+      ],
+      "jsx": [
+        "AlertCircle",
+        "BarChart3",
+        "Fragment",
+        "List",
+        "OutreachRecords",
+        "RefreshCw",
+        "X"
+      ]
+    },
+    {
+      "file": "src/components/PhoneManagement.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useCallback, useEffect, useState }",
+          "line": 2
+        },
+        {
+          "module": "qrcode",
+          "bindings": "QRCode",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ CheckCircle2, Loader2, QrCode, RefreshCw, ShieldOff, Smartphone, X }",
+          "line": 4
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 5
+        }
+      ],
+      "jsx": [
+        "CheckCircle2",
+        "Loader2",
+        "QrCode",
+        "RefreshCw",
+        "ShieldOff",
+        "Smartphone",
+        "X"
+      ]
+    },
+    {
+      "file": "src/components/RoleManagementModal.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useState, useEffect }",
+          "line": 2
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{\r\n  Shield,\r\n  ShieldPlus,\r\n  Trash2,\r\n  X,\r\n  CheckCircle2,\r\n  AlertCircle,\r\n  Edit,\r\n  Save,\r\n  ShieldCheck\r\n}",
+          "line": 4
+        },
+        {
+          "module": "motion/react",
+          "bindings": "{ motion }",
+          "line": 15
+        }
+      ],
+      "jsx": [
+        "AlertCircle",
+        "CheckCircle2",
+        "Edit",
+        "Save",
+        "Shield",
+        "ShieldCheck",
+        "ShieldPlus",
+        "Trash2",
+        "X"
+      ]
+    },
+    {
+      "file": "src/components/SohPrintReport.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "{ Fragment, useState }",
+          "line": 1
+        },
+        {
+          "module": "react-dom",
+          "bindings": "{ createPortal, flushSync }",
+          "line": 2
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ Printer }",
+          "line": 3
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 4
+        },
+        {
+          "module": "../types",
+          "bindings": "type { SourceSiteInfo }",
+          "line": 5
+        }
+      ],
+      "jsx": [
+        "Fragment",
+        "Printer"
+      ]
+    },
+    {
+      "file": "src/components/SupervisionReviewModal.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useEffect, useMemo, useState }",
+          "line": 2
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ CheckCircle2, Download, Loader2, Printer, Save, X }",
+          "line": 3
+        },
+        {
+          "module": "../types",
+          "bindings": "{ SupervisionReview, User }",
+          "line": 4
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 5
+        }
+      ],
+      "jsx": [
+        "CheckCircle2",
+        "Download",
+        "Loader2",
+        "Printer",
+        "Save",
+        "X"
+      ]
+    },
+    {
+      "file": "src/components/TargetsTab.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "React",
+          "line": 1
+        },
+        {
+          "module": "react-dom",
+          "bindings": "{ createPortal }",
+          "line": 2
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ Printer }",
+          "line": 3
+        },
+        {
+          "module": "../types",
+          "bindings": "{ DashboardData, KPIMetric, ReportingPeriod }",
+          "line": 4
+        },
+        {
+          "module": "./shared",
+          "bindings": "{ badgeColor, barColor }",
+          "line": 5
+        }
+      ],
+      "jsx": [
+        "Printer"
+      ]
+    },
+    {
+      "file": "src/components/UntestedClientsView.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useState, useEffect }",
+          "line": 2
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{ \r\n  Users, \r\n  Search, \r\n  Filter, \r\n  FileSpreadsheet, \r\n  Calendar, \r\n  Clock, \r\n  AlertTriangle, \r\n  ArrowUpDown, \r\n  ChevronRight,\r\n  UserMinus,\r\n  ClipboardList\r\n}",
+          "line": 4
+        },
+        {
+          "module": "motion/react",
+          "bindings": "{ motion }",
+          "line": 17
+        }
+      ],
+      "jsx": [
+        "AlertTriangle",
+        "ArrowUpDown",
+        "Calendar",
+        "ClipboardList",
+        "Clock",
+        "FileSpreadsheet",
+        "Filter",
+        "Search",
+        "UserMinus",
+        "Users"
+      ]
+    },
+    {
+      "file": "src/components/UserManagementModal.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ useState, useEffect }",
+          "line": 2
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 3
+        },
+        {
+          "module": "lucide-react",
+          "bindings": "{\r\n  Users,\r\n  UserPlus,\r\n  Trash2,\r\n  ShieldAlert,\r\n  X,\r\n  UserCheck,\r\n  Mail,\r\n  Lock,\r\n  User as UserIcon,\r\n  CheckCircle2,\r\n  AlertCircle,\r\n  Shield\r\n}",
+          "line": 4
+        },
+        {
+          "module": "motion/react",
+          "bindings": "{ motion, AnimatePresence }",
+          "line": 18
+        },
+        {
+          "module": "../types",
+          "bindings": "{ User, UserRole }",
+          "line": 19
+        }
+      ],
+      "jsx": [
+        "AlertCircle",
+        "CheckCircle2",
+        "Lock",
+        "Mail",
+        "Shield",
+        "ShieldAlert",
+        "Trash2",
+        "UserIcon",
+        "UserPlus",
+        "Users",
+        "X"
+      ]
+    },
+    {
+      "file": "src/components/shared.ts",
+      "imports": [
+        {
+          "module": "../types",
+          "bindings": "{ KPIMetric, CrossCheckResult }",
+          "line": 1
+        }
+      ],
+      "jsx": []
+    },
+    {
+      "file": "src/contexts/AuthContext.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "* as React",
+          "line": 1
+        },
+        {
+          "module": "react",
+          "bindings": "{ createContext, useContext, useState, useEffect, useRef, ReactNode }",
+          "line": 2
+        },
+        {
+          "module": "../types",
+          "bindings": "{ User, UserRole }",
+          "line": 3
+        },
+        {
+          "module": "../utils/apiFetch",
+          "bindings": "{ apiFetch }",
+          "line": 4
+        },
+        {
+          "module": "../utils/throttle",
+          "bindings": "{ throttle }",
+          "line": 5
+        }
+      ],
+      "jsx": [
+        "AuthContext.Provider"
+      ]
+    },
+    {
+      "file": "src/main.tsx",
+      "imports": [
+        {
+          "module": "react",
+          "bindings": "{StrictMode}",
+          "line": 1
+        },
+        {
+          "module": "react-dom/client",
+          "bindings": "{createRoot}",
+          "line": 2
+        },
+        {
+          "module": "./App.tsx",
+          "bindings": "App",
+          "line": 3
+        },
+        {
+          "module": "./contexts/AuthContext.tsx",
+          "bindings": "{ AuthProvider }",
+          "line": 4
+        },
+        {
+          "module": "./components/AppErrorBoundary.tsx",
+          "bindings": "AppErrorBoundary",
+          "line": 5
+        },
+        {
+          "module": "./index.css",
+          "bindings": "",
+          "line": 6
+        }
+      ],
+      "jsx": [
+        "App",
+        "AppErrorBoundary",
+        "AuthProvider",
+        "StrictMode"
+      ]
+    },
+    {
+      "file": "src/types.ts",
+      "imports": [],
+      "jsx": []
+    },
+    {
+      "file": "src/utils/apiFetch.ts",
+      "imports": [],
+      "jsx": []
+    },
+    {
+      "file": "src/utils/outreachRecords.ts",
+      "imports": [],
+      "jsx": []
+    },
+    {
+      "file": "src/utils/throttle.ts",
+      "imports": [],
+      "jsx": []
+    }
+  ],
+  "clientRequests": [
+    {
+      "file": "src/App.tsx",
+      "line": 153,
+      "method": "GET",
+      "target": "/api/data"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 154,
+      "method": "GET",
+      "target": "/api/lmis-data"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 189,
+      "method": "GET",
+      "target": "/api/data-sources"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 259,
+      "method": "POST",
+      "target": "`/api/edb-verify?semester=${encodeURIComponent(edbSemester)}`"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 291,
+      "method": "POST",
+      "target": "/api/edb-verify"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 394,
+      "method": "POST",
+      "target": "kind === \"mis\" ? \"/api/upload\" : \"/api/upload-lmis\""
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 477,
+      "method": "POST",
+      "target": "/api/data-sources/load"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 527,
+      "method": "POST",
+      "target": "/api/data-sources/load-pair"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 554,
+      "method": "POST",
+      "target": "/api/coverage-cutoff"
+    },
+    {
+      "file": "src/components/AuditLogModal.tsx",
+      "line": 66,
+      "method": "GET",
+      "target": "`/api/audit-log?${params}`"
+    },
+    {
+      "file": "src/components/CentralRepository.tsx",
+      "line": 91,
+      "method": "GET",
+      "target": "\"/api/repository?\" + params.toString()"
+    },
+    {
+      "file": "src/components/CentralRepository.tsx",
+      "line": 136,
+      "method": "POST",
+      "target": "/api/repository/upload"
+    },
+    {
+      "file": "src/components/CentralRepository.tsx",
+      "line": 163,
+      "method": "DELETE",
+      "target": "`/api/repository/docs/${docId}`"
+    },
+    {
+      "file": "src/components/CertificateRenewalManagement.tsx",
+      "line": 33,
+      "method": "GET",
+      "target": "path"
+    },
+    {
+      "file": "src/components/ClientSearchTab.tsx",
+      "line": 76,
+      "method": "GET",
+      "target": "`/api/client-search?query=${encodeURIComponent(normalizedQuery)}`"
+    },
+    {
+      "file": "src/components/ClientSearchTab.tsx",
+      "line": 109,
+      "method": "GET",
+      "target": "`/api/client-details?ccode=${encodeURIComponent(summary.ccode)}`"
+    },
+    {
+      "file": "src/components/CompleteBackupModal.tsx",
+      "line": 26,
+      "method": "GET",
+      "target": "/api/lan-backups/status"
+    },
+    {
+      "file": "src/components/CompleteBackupModal.tsx",
+      "line": 40,
+      "method": "POST",
+      "target": "/api/lan-backups"
+    },
+    {
+      "file": "src/components/CrossChecksTab.tsx",
+      "line": 62,
+      "method": "GET",
+      "target": "/api/audit-print-data"
+    },
+    {
+      "file": "src/components/InactiveClientsView.tsx",
+      "line": 81,
+      "method": "GET",
+      "target": "/api/inactive-clients"
+    },
+    {
+      "file": "src/components/InactiveClientsView.tsx",
+      "line": 156,
+      "method": "POST",
+      "target": "/api/upload-inactive-clients"
+    },
+    {
+      "file": "src/components/LoginScreen.tsx",
+      "line": 23,
+      "method": "GET",
+      "target": "/api/setup-status"
+    },
+    {
+      "file": "src/components/LoginScreen.tsx",
+      "line": 54,
+      "method": "POST",
+      "target": "setupRequired ? \"/api/setup-first-admin\" : \"/api/login\""
+    },
+    {
+      "file": "src/components/NsStatusView.tsx",
+      "line": 41,
+      "method": "GET",
+      "target": "`/api/ns-status${params}`"
+    },
+    {
+      "file": "src/components/OutreachRecords.tsx",
+      "line": 110,
+      "method": "GET",
+      "target": "`/api/outreach/report/records?${params}`"
+    },
+    {
+      "file": "src/components/OutreachSummary.tsx",
+      "line": 107,
+      "method": "GET",
+      "target": "/api/outreach/report/months"
+    },
+    {
+      "file": "src/components/OutreachSummary.tsx",
+      "line": 144,
+      "method": "GET",
+      "target": "`/api/outreach/report/options?${params}`"
+    },
+    {
+      "file": "src/components/OutreachSummary.tsx",
+      "line": 212,
+      "method": "GET",
+      "target": "`/api/outreach/report/summary?${params}`"
+    },
+    {
+      "file": "src/components/PhoneManagement.tsx",
+      "line": 33,
+      "method": "GET",
+      "target": "url"
+    },
+    {
+      "file": "src/components/RoleManagementModal.tsx",
+      "line": 70,
+      "method": "GET",
+      "target": "/api/roles"
+    },
+    {
+      "file": "src/components/RoleManagementModal.tsx",
+      "line": 71,
+      "method": "GET",
+      "target": "/api/permissions"
+    },
+    {
+      "file": "src/components/RoleManagementModal.tsx",
+      "line": 110,
+      "method": "POST",
+      "target": "/api/roles"
+    },
+    {
+      "file": "src/components/RoleManagementModal.tsx",
+      "line": 135,
+      "method": "GET",
+      "target": "`/api/roles/${roleId}`"
+    },
+    {
+      "file": "src/components/RoleManagementModal.tsx",
+      "line": 162,
+      "method": "PUT",
+      "target": "`/api/roles/${editingRoleId}`"
+    },
+    {
+      "file": "src/components/RoleManagementModal.tsx",
+      "line": 175,
+      "method": "PUT",
+      "target": "`/api/roles/${editingRoleId}/permissions`"
+    },
+    {
+      "file": "src/components/RoleManagementModal.tsx",
+      "line": 201,
+      "method": "DELETE",
+      "target": "`/api/roles/${roleId}`"
+    },
+    {
+      "file": "src/components/SohPrintReport.tsx",
+      "line": 30,
+      "method": "GET",
+      "target": "/api/soh-print-data"
+    },
+    {
+      "file": "src/components/SupervisionReviewModal.tsx",
+      "line": 48,
+      "method": "GET",
+      "target": "/api/supervision-reviews"
+    },
+    {
+      "file": "src/components/SupervisionReviewModal.tsx",
+      "line": 51,
+      "method": "GET",
+      "target": "`/api/supervision-reviews/${latest.id}`"
+    },
+    {
+      "file": "src/components/SupervisionReviewModal.tsx",
+      "line": 53,
+      "method": "POST",
+      "target": "/api/supervision-reviews"
+    },
+    {
+      "file": "src/components/SupervisionReviewModal.tsx",
+      "line": 89,
+      "method": "PUT",
+      "target": "`/api/supervision-reviews/${review.id}`"
+    },
+    {
+      "file": "src/components/SupervisionReviewModal.tsx",
+      "line": 113,
+      "method": "POST",
+      "target": "`/api/supervision-reviews/${saved.id}/issue`"
+    },
+    {
+      "file": "src/components/UntestedClientsView.tsx",
+      "line": 45,
+      "method": "GET",
+      "target": "/api/untested-clients"
+    },
+    {
+      "file": "src/components/UserManagementModal.tsx",
+      "line": 62,
+      "method": "GET",
+      "target": "/api/users"
+    },
+    {
+      "file": "src/components/UserManagementModal.tsx",
+      "line": 63,
+      "method": "GET",
+      "target": "/api/roles"
+    },
+    {
+      "file": "src/components/UserManagementModal.tsx",
+      "line": 101,
+      "method": "POST",
+      "target": "/api/users"
+    },
+    {
+      "file": "src/components/UserManagementModal.tsx",
+      "line": 137,
+      "method": "PUT",
+      "target": "`/api/users/${userId}/roles`"
+    },
+    {
+      "file": "src/components/UserManagementModal.tsx",
+      "line": 167,
+      "method": "PUT",
+      "target": "`/api/users/${encodeURIComponent(username)}`"
+    },
+    {
+      "file": "src/components/UserManagementModal.tsx",
+      "line": 201,
+      "method": "DELETE",
+      "target": "`/api/users/${encodeURIComponent(username)}`"
+    },
+    {
+      "file": "src/contexts/AuthContext.tsx",
+      "line": 27,
+      "method": "GET",
+      "target": "/api/me"
+    },
+    {
+      "file": "src/contexts/AuthContext.tsx",
+      "line": 71,
+      "method": "POST",
+      "target": "/api/logout"
+    },
+    {
+      "file": "src/utils/apiFetch.ts",
+      "line": 3,
+      "method": "GET",
+      "target": "input"
+    }
+  ],
+  "environmentNames": [
+    "APPDATA",
+    "DISABLE_HMR",
+    "INACTIVE_CLIENTS_PATH",
+    "KSC_SERVICE_MODE",
+    "LAN_AUTH_DB_PATH",
+    "LAN_USERS_PATH",
+    "LMIS_DB_PATH",
+    "LMIS_SOURCE_DIR",
+    "LOCALAPPDATA",
+    "MIS_DB_PATH",
+    "MIS_SOURCE_DIR",
+    "NODE_ENV",
+    "OneDrive",
+    "OneDriveCommercial",
+    "OneDriveConsumer",
+    "PROGRAMDATA",
+    "ProgramData",
+    "ProgramFiles",
+    "REPOSITORY_PATH",
+    "REPOSITORY_QUOTA_MB",
+    "SUPERVISION_REVIEW_DIR",
+    "npm_package_version"
+  ],
+  "schemaTables": [
+    {
+      "file": "server/migrations/001-role-permission-system.mjs",
+      "table": "schema_version",
+      "line": 46
+    },
+    {
+      "file": "server/migrations/001-role-permission-system.mjs",
+      "table": "users",
+      "line": 55
+    },
+    {
+      "file": "server/migrations/001-role-permission-system.mjs",
+      "table": "roles",
+      "line": 73
+    },
+    {
+      "file": "server/migrations/001-role-permission-system.mjs",
+      "table": "permissions",
+      "line": 91
+    },
+    {
+      "file": "server/migrations/001-role-permission-system.mjs",
+      "table": "user_roles",
+      "line": 106
+    },
+    {
+      "file": "server/migrations/001-role-permission-system.mjs",
+      "table": "role_permissions",
+      "line": 125
+    },
+    {
+      "file": "server/migrations/001-role-permission-system.mjs",
+      "table": "audit_log",
+      "line": 144
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_schema_migrations",
+      "line": 17
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_workers",
+      "line": 23
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_devices",
+      "line": 34
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_pairing_codes",
+      "line": 64
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_sync_batches",
+      "line": 86
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_operations",
+      "line": 111
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_hotspots",
+      "line": 136
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_hotspot_peers",
+      "line": 155
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_encounters",
+      "line": 162
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_device_events",
+      "line": 204
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_pairing_attempt_limits",
+      "line": 232
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_backup_events",
+      "line": 261
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_certificate_state",
+      "line": 304
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_device_trust",
+      "line": 316
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_certificate_renewal_grants",
+      "line": 338
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_certificate_renewal_receipts",
+      "line": 369
+    },
+    {
+      "file": "server/outreach/storage/migrations.ts",
+      "table": "outreach_certificate_activation_history",
+      "line": 401
+    }
+  ],
+  "supportingFiles": [
+    {
+      "path": "package.json",
+      "sha256": "16042749c314f68740c9229c36c759c368a7d6bce1cfc781be64ceb71ebf57e5",
+      "size": 1730,
+      "tracked": true
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "6760489733fbe914eaadcf6a789e2c28394da4f64f42baf0854a38932e2f784a",
+      "size": 220104,
+      "tracked": true
+    },
+    {
+      "path": "index.html",
+      "sha256": "656ddbbaaff8d113bb51da34f797f2b62c9731575036079d126bd2f1f5f940e1",
+      "size": 301,
+      "tracked": true
+    },
+    {
+      "path": "vite.config.ts",
+      "sha256": "c692cfa93d15c4fa512531f1ebc429ec6c080237f8b97f56f3c12e8071428968",
+      "size": 755,
+      "tracked": true
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "2f9ae5b903f88c5b066486e16468d4911abb907668fbffe5e1a02f68745f2c4f",
+      "size": 726,
+      "tracked": true
+    },
+    {
+      "path": "vitest.config.ts",
+      "sha256": "270b55da070971c6af49c022f40545e2df5522af6765184beaa81eb46ffc1851",
+      "size": 399,
+      "tracked": true
+    },
+    {
+      "path": ".env.example",
+      "sha256": "a47f9b1fd48f4160d929c1a6e8f71b3259ade9f1caf2c4467ae01c54f93b4bef",
+      "size": 4230,
+      "tracked": true
+    },
+    {
+      "path": "resources/98formatKPI.csv",
+      "sha256": "fd13cfc1939908b9f57cc74be9c9af7c4f179c98c8320b40ada896d55bb98fdc",
+      "size": 26327,
+      "tracked": true
+    },
+    {
+      "path": "resources/target.csv",
+      "sha256": "cb40bdfb0462a6a008daf2ace70f4ebb4099917ac27194bed6bfc98313a6b497",
+      "size": 97038,
+      "tracked": true
+    },
+    {
+      "path": "resources/Cross-Check.xlsx",
+      "sha256": "4727bce3144cce150799d25c0b76da411d69f1b4c8d6b230c4bf230b38fe1c33",
+      "size": 11110,
+      "tracked": true
+    },
+    {
+      "path": "resources/office-deployment.json",
+      "sha256": "7c839ee2d5c46bd9c7991e0787d7ea1d716fcbd028e9414c16a13f80073d8fb9",
+      "size": 61,
+      "tracked": true
+    },
+    {
+      "path": "src/edb_column.csv",
+      "sha256": "5fcdfaa45d178bd3189e653c1d72e783f47be483ebf20999a658f16c5bb04678",
+      "size": 145,
+      "tracked": true
+    },
+    {
+      "path": "src/edb_logic.csv",
+      "sha256": "9d8291ebee4bbf75b40e381d64511e2d12973f5b5b74b9f5a73c60250c3de3ef",
+      "size": 32915,
+      "tracked": true
+    },
+    {
+      "path": "src/edb_output_format.csv",
+      "sha256": "b8d07f82cbb8002a9aae7c20013997e039016e37647fb494d9d330def30647fd",
+      "size": 40691,
+      "tracked": true
+    },
+    {
+      "path": "install.bat",
+      "sha256": "ee6ac7bd173c943b011da308dfae1ae38d6f7f912231f394eb5b93eaa63e3154",
+      "size": 917,
+      "tracked": true
+    },
+    {
+      "path": "prepare_usb.bat",
+      "sha256": "ab709391a02581ec55f2014ce81eb090ebd76a7a0fa55907fee9fc35c74b1b2b",
+      "size": 351,
+      "tracked": true
+    },
+    {
+      "path": "scripts/release-policy.mjs",
+      "sha256": "a8f42cb677651b27f1b4f1e0cc90e66010e693baf1c81c7b70b43eb21412895a",
+      "size": 6080,
+      "tracked": true
+    },
+    {
+      "path": "scripts/prepare-release.mjs",
+      "sha256": "abfdb68b287586c51fad6681e9f05b1b97321a663f7729a6a6b339b21c03c838",
+      "size": 8565,
+      "tracked": true
+    },
+    {
+      "path": "scripts/install-dashboard-service.ps1",
+      "sha256": "e7dc9091b77d3a601ddb4ee8a531a084224abae14c608147c1de5c89f0d7e221",
+      "size": 10542,
+      "tracked": true
+    },
+    {
+      "path": "scripts/service-functions.ps1",
+      "sha256": "7e4a08b9439566465af821bfaf829aa27733299de90c2043822c919754e13b91",
+      "size": 11434,
+      "tracked": true
+    },
+    {
+      "path": "scripts/configure-install-folders.ps1",
+      "sha256": "d27da46294b602641f68025d7e63f382628ff9383eeb882134e49688840a9f60",
+      "size": 3306,
+      "tracked": true
+    },
+    {
+      "path": "scripts/setup-lan-backup.ps1",
+      "sha256": "60f64126cfb1c7a776b72d2dc432d54f31d0a179c08fa28c0234e492815832a8",
+      "size": 2153,
+      "tracked": true
+    },
+    {
+      "path": "scripts/restore-lan-backup.ps1",
+      "sha256": "9fb3f4f86aa49f58aa16fd250197a90c1c36f97684e144ebaab00e702eee9ca5",
+      "size": 4440,
+      "tracked": true
+    },
+    {
+      "path": "scripts/lan-restore-cli.ts",
+      "sha256": "4b17f3871bf619d868563078618324abbf33a0f134ec39dd96c84aa391981933",
+      "size": 1590,
+      "tracked": true
+    },
+    {
+      "path": "scripts/run-migration.mjs",
+      "sha256": "dbcdac3fee12dc05d94cece507726165a433ec04255e879bc96f14439d666c61",
+      "size": 948,
+      "tracked": true
+    },
+    {
+      "path": "scripts/update-production.ps1",
+      "sha256": "5667b5344e6a6a40438ecdb34e514a9d06d16f05f861c8aec9933d4a71c08e78",
+      "size": 17439,
+      "tracked": false
+    },
+    {
+      "path": "scripts/update-functions.ps1",
+      "sha256": "453cf8f321c60ba83f016fde786e88ea4f89aca8a8b207d8f49ab71ca6dc8e68",
+      "size": 30124,
+      "tracked": false
+    },
+    {
+      "path": "scripts/rollback-update.ps1",
+      "sha256": "079bb1ad1ae75d7b81b05f256737ad9d4573e54c5f6858ed7e66b0f42d7c5647",
+      "size": 14076,
+      "tracked": false
+    },
+    {
+      "path": "scripts/build-update-package.ps1",
+      "sha256": "aafcf72838a68aa5483b47da2b0d8ff0fac49143ec42e55a04725a602f7ce123",
+      "size": 19553,
+      "tracked": false
+    },
+    {
+      "path": "src/index.css",
+      "sha256": "998837d5d93d8a661bd20c0446e50255d1bd35eec2551e64407907ba03e83c98",
+      "size": 486,
+      "tracked": true
+    }
+  ],
+  "workspaceDatabaseFiles": [
+    {
+      "path": "database/LMY6.accdb",
+      "size": 6266880,
+      "scope": "Workspace file only; contents and office deployment not validated"
+    },
+    {
+      "path": "database/LPB6.accdb",
+      "size": 5185536,
+      "scope": "Workspace file only; contents and office deployment not validated"
+    },
+    {
+      "path": "database/LTM6.accdb",
+      "size": 6266880,
+      "scope": "Workspace file only; contents and office deployment not validated"
+    },
+    {
+      "path": "database/MY6.accdb",
+      "size": 6164480,
+      "scope": "Workspace file only; contents and office deployment not validated"
+    },
+    {
+      "path": "database/PB6.accdb",
+      "size": 9306112,
+      "scope": "Workspace file only; contents and office deployment not validated"
+    },
+    {
+      "path": "database/TM6.accdb",
+      "size": 5111808,
+      "scope": "Workspace file only; contents and office deployment not validated"
+    },
+    {
+      "path": "server/data/auth.db",
+      "size": 131072,
+      "scope": "Workspace file only; contents and office deployment not validated"
+    }
+  ],
+  "counts": {
+    "applicationSourceFiles": 93,
+    "componentFiles": 23,
+    "browserApiRoutes": 72,
+    "deviceApiRoutes": 7,
+    "nonApiRoutes": 2,
+    "accountSchemaTableDeclarations": 7,
+    "outreachSchemaTableDeclarations": 17
+  },
+  "notes": [
+    "Endpoint count is method/path declarations after reviewed mount composition; availability is conditional.",
+    "The revoke/retire source loop is expanded into two endpoints.",
+    "Route-local guards are not an effective permission proof; inherited middleware and handler checks remain relevant.",
+    "SQLite table names come from migration declarations, not live database introspection.",
+    "Environment names only; no actual environment values or account records were captured.",
+    "Environment-name extraction covers direct process.env.NAME only; env-parameter/helper keys are not a complete config schema."
+  ],
+  "uiAssets": {
+    "stylesheet": "src/index.css",
+    "publicDirectoryPresent": false,
+    "fontFamilies": [
+      "Inter",
+      "Space Grotesk",
+      "JetBrains Mono"
+    ],
+    "fontSource": "External Google Fonts CSS import with local fallbacks; runtime/offline appearance untested"
+  }
+}

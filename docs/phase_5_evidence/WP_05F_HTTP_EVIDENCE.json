@@ -1,0 +1,409 @@
+{
+  "candidate": "0286a6ddacc6c57e1195938e3850bc8be82c2292",
+  "runId": "b5ea96e012f041298d792f2c9db20522",
+  "harnessSha256": "093a061dcb03ef4f1bd145e725ce5f41a0451cf9e7ed8b5c610a2a55e55e292d",
+  "inputHashes": {
+    "mis": "2bd8f3e5752c83da2a5305aeef6c6474ddd745fa4d9ac8a514892902b2524230",
+    "lmis": "962068a42b7b7e0fdba31be31b4a2c90d4d52d4a10d099b13ba06d4259eded36"
+  },
+  "beforeAfterHashesMatch": true,
+  "runs": [
+    {
+      "name": "valid-cold",
+      "pid": 14016,
+      "stopped": true,
+      "shutdown": "graceful"
+    }
+  ],
+  "port8000Before": {
+    "errorType": "ConnectError"
+  },
+  "port8000After": {
+    "errorType": "ConnectError"
+  },
+  "api": {
+    "anonymous": {
+      "/api/data": {
+        "status": 401,
+        "ms": 12.45,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "/api/lmis-data": {
+        "status": 401,
+        "ms": 3.86,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "/api/audit-print-data": {
+        "status": 401,
+        "ms": 2.07,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "/api/soh-print-data": {
+        "status": 401,
+        "ms": 2.66,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "cutoff": {
+        "status": 401,
+        "ms": 1.89,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      }
+    },
+    "guest": {
+      "/api/data": {
+        "status": 403,
+        "ms": 3.19,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "/api/lmis-data": {
+        "status": 403,
+        "ms": 3.98,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "/api/audit-print-data": {
+        "status": 403,
+        "ms": 4.09,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "/api/soh-print-data": {
+        "status": 403,
+        "ms": 3.48,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "cutoff": {
+        "status": 403,
+        "ms": 4.81,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      }
+    },
+    "officer": {
+      "/api/data": {
+        "status": 200,
+        "ms": 2318.4,
+        "keys": [
+          "kpis",
+          "reportingYear",
+          "period",
+          "source"
+        ],
+        "version": null,
+        "lists": {
+          "kpis": 1
+        },
+        "kpiCount": 1
+      },
+      "/api/lmis-data": {
+        "status": 500,
+        "ms": 72.63,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "/api/audit-print-data": {
+        "status": 500,
+        "ms": 89.92,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "/api/soh-print-data": {
+        "status": 200,
+        "ms": 12.97,
+        "keys": [
+          "items",
+          "summary",
+          "referenceDate",
+          "snapshotVersion",
+          "timestamp"
+        ],
+        "version": 1,
+        "lists": {
+          "items": 0
+        },
+        "kpiCount": 0
+      },
+      "cutoff": {
+        "status": 403,
+        "ms": 5.82,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      }
+    },
+    "admin": {
+      "/api/data": {
+        "status": 200,
+        "ms": 1179.24,
+        "keys": [
+          "kpis",
+          "reportingYear",
+          "period",
+          "source"
+        ],
+        "version": null,
+        "lists": {
+          "kpis": 1
+        },
+        "kpiCount": 1
+      },
+      "/api/lmis-data": {
+        "status": 500,
+        "ms": 24.72,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "/api/audit-print-data": {
+        "status": 500,
+        "ms": 102.31,
+        "keys": [
+          "detail"
+        ],
+        "version": null,
+        "lists": {},
+        "kpiCount": 0
+      },
+      "/api/soh-print-data": {
+        "status": 200,
+        "ms": 28.15,
+        "keys": [
+          "items",
+          "summary",
+          "referenceDate",
+          "snapshotVersion",
+          "timestamp"
+        ],
+        "version": 1,
+        "lists": {
+          "items": 0
+        },
+        "kpiCount": 0
+      }
+    }
+  },
+  "warm": {
+    "/api/data": {
+      "status": 200,
+      "ms": 1542.63,
+      "keys": [
+        "kpis",
+        "reportingYear",
+        "period",
+        "source"
+      ],
+      "version": null,
+      "lists": {
+        "kpis": 1
+      },
+      "kpiCount": 1
+    },
+    "/api/lmis-data": {
+      "status": 500,
+      "ms": 7.37,
+      "keys": [
+        "detail"
+      ],
+      "version": null,
+      "lists": {},
+      "kpiCount": 0
+    },
+    "/api/audit-print-data": {
+      "status": 500,
+      "ms": 21.59,
+      "keys": [
+        "detail"
+      ],
+      "version": null,
+      "lists": {},
+      "kpiCount": 0
+    },
+    "/api/soh-print-data": {
+      "status": 200,
+      "ms": 5.76,
+      "keys": [
+        "items",
+        "summary",
+        "referenceDate",
+        "snapshotVersion",
+        "timestamp"
+      ],
+      "version": 1,
+      "lists": {
+        "items": 0
+      },
+      "kpiCount": 0
+    }
+  },
+  "postCutoff": {
+    "/api/data": {
+      "status": 200,
+      "ms": 870.8,
+      "keys": [
+        "kpis",
+        "reportingYear",
+        "period",
+        "source"
+      ],
+      "version": null,
+      "lists": {
+        "kpis": 1
+      },
+      "kpiCount": 1
+    },
+    "/api/lmis-data": {
+      "status": 500,
+      "ms": 8.86,
+      "keys": [
+        "detail"
+      ],
+      "version": null,
+      "lists": {},
+      "kpiCount": 0
+    },
+    "/api/audit-print-data": {
+      "status": 500,
+      "ms": 20.08,
+      "keys": [
+        "detail"
+      ],
+      "version": null,
+      "lists": {},
+      "kpiCount": 0
+    },
+    "/api/soh-print-data": {
+      "status": 200,
+      "ms": 5.22,
+      "keys": [
+        "items",
+        "summary",
+        "referenceDate",
+        "snapshotVersion",
+        "timestamp"
+      ],
+      "version": 2,
+      "lists": {
+        "items": 0
+      },
+      "kpiCount": 0
+    }
+  },
+  "cutoff": {
+    "status": 200,
+    "ms": 2.03,
+    "keys": [
+      "success",
+      "version",
+      "message"
+    ],
+    "version": 2,
+    "lists": {},
+    "kpiCount": 0
+  },
+  "reach": {
+    "annual": {
+      "status": 200,
+      "value": 885
+    },
+    "jan-jun": {
+      "status": 200,
+      "value": 719
+    },
+    "jul-dec": {
+      "status": 200,
+      "value": 166
+    }
+  },
+  "reload": {
+    "before": 2,
+    "after": 3,
+    "sameIdentities": true,
+    "pair": true,
+    "errorType": null,
+    "healthSamples": 34,
+    "healthAll200": true
+  },
+  "failedReload": {
+    "before": 3,
+    "after": 3,
+    "sameIdentities": true,
+    "pair": true,
+    "errorType": "ComFailure",
+    "healthSamples": 2,
+    "healthAll200": true
+  },
+  "servedAssets": [
+    {
+      "path": "/assets/index-C-aLKnzL.js",
+      "phase5": false
+    }
+  ],
+  "postLoadRssBytes": 143192064,
+  "suites": {
+    "collected": 811,
+    "unitPassed": 451,
+    "focusedSetupErrors": 34,
+    "fullSuite": "incomplete after automatic approval review rejection"
+  }
+}

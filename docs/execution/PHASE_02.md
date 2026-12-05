@@ -52,7 +52,7 @@ before implementation. Do not invent a base commit, push destination or PR.
 | Browser/device boundaries | Separate credential policies; document setup/login exemptions and future guard attachment points | B |
 | Backup coordination interface | Define request/writer guard interface and ownership for Phase 8 Part 5 and Phase 9; no fake operational protection | B |
 | Logging/utilities | Useful bounded diagnostics, redaction and minimal reuse of existing security helpers | B |
-| Runtime resources and assets | Manifest for catalog, year targets, EDB CSVs, deployment policy, styling/fonts; record offline appearance | B |
+| Runtime resources and assets | Manifest for catalog, year targets, ~~EDB CSVs~~ (dropped), deployment policy, styling/fonts; record offline appearance | B |
 | Build/development checks | Independent dependency resolution, reproducible build/start and isolated portable/native checks | A starts; C completes |
 | Integrated example and handoff | Retained Reach slice uses the shared foundations, handles errors and documents the next module pattern | A starts; B extends; C verifies |
 
@@ -142,7 +142,7 @@ State ownership must explicitly cover:
 | Sessions and permission cache | Identity boundary; memory, invalidated on restart; full policy belongs to Phase 3 |
 | Accounts and later writable stores | Respective repositories; persist across restart; only necessary current schemas initialized |
 | Browser source-selection preferences | Frontend preference only, validated against server configuration; never authoritative data or client-record storage |
-| Immutable catalogs/targets/EDB/deployment policy | Versioned resource ownership/manifest; distinct from writable stores and executable KPI rules |
+| Immutable catalogs/targets/~~EDB~~ (dropped)/deployment policy | Versioned resource ownership/manifest; distinct from writable stores and executable KPI rules |
 
 Acceptance: changing year/paths requires no code edit; source failure leaves login
 available; invalid core settings fail safely; writable data survives restart while
@@ -188,14 +188,14 @@ Create a runtime-resource/asset manifest covering:
 - `resources/98formatKPI.csv` as catalog metadata, not executable formulas;
 - targets with explicit year identity (current `target.csv` is not automatically
   a later-year target source);
-- EDB column/logic/output CSVs, deployment policy and retained styling/assets;
+- ~~EDB column/logic/output CSVs~~ (dropped), deployment policy and retained styling/assets;
 - required/optional status, version/hash, owning module and resolved runtime path;
 - fonts, license/notices, packaging and expected offline behavior.
 
 Copy only reviewed non-sensitive reference assets as needed, without changing
 D:/LAN. Reference spreadsheets are not runtime calculation engines. Do not assume
 an existing `public/` directory or reuse generated Node server bundles as Python
-builds. Missing/unimplemented targets or EDB features remain unavailable, not zero.
+builds. Missing/unimplemented targets or ~~EDB~~ (dropped) features remain unavailable, not zero.
 
 Proposed font decision: use local copies of the retained Inter, Space Grotesk and
 JetBrains Mono families once their assets/notices are verified; eliminate a runtime

@@ -12,7 +12,7 @@ class StateOwner(Enum):
     IDENTITY = "identity"             # Sessions, permission cache
     ACCOUNTS_REPO = "accounts_repo"   # Account records
     FRONTEND = "frontend"             # Browser preferences (not authoritative)
-    RESOURCES = "resources"           # Immutable catalogs, targets, EDB
+    RESOURCES = "resources"           # Immutable catalogs, targets (EDB dropped)
 
 
 class StateLifecycle(NamedTuple):

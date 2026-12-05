@@ -21,11 +21,21 @@ class SourceInfo(BaseModel):
     fileName: Optional[str] = Field(None, description="Database filename (not full path)")
 
 
+class CutoffInfo(BaseModel):
+    """Automatic cutoff detection metadata."""
+    date: Optional[str] = Field(None, description="Cutoff date (ISO 8601 month-end)")
+    source: Optional[str] = Field(None, description="Cutoff source ('automatic' or 'none')")
+    mis_max: Optional[str] = Field(None, description="MIS maximum date found (ISO 8601)")
+    lmis_max: Optional[str] = Field(None, description="LMIS maximum date found (ISO 8601)")
+    cutoff_basis: Optional[str] = Field(None, description="How cutoff was determined")
+
+
 class SnapshotInfo(BaseModel):
     """Current snapshot information."""
     version: int = Field(..., description="Snapshot version number")
     mis: SourceInfo = Field(..., description="MIS source info")
     lmis: SourceInfo = Field(..., description="LMIS source info")
+    cutoff: Optional[CutoffInfo] = Field(None, description="Automatic cutoff detection metadata (Phase 5)")
 
 
 class LastLoadInfo(BaseModel):
@@ -133,7 +143,8 @@ def get_sources_status(
             lmis=SourceInfo(
                 loaded=snapshot.lmis_data is not None,
                 fileName=lmis_filename
-            )
+            ),
+            cutoff=CutoffInfo(**snapshot.cutoff) if snapshot.cutoff else None
         )
 
     # Build last load info

@@ -13,6 +13,7 @@ from .state_manager import StateManager, get_state_manager
 from .snapshot import DataSnapshot, create_empty_snapshot
 from .mis_reader import read_mis
 from .lmis_reader import read_lmis
+from .cutoff_detector import detect_cutoff_from_data
 
 
 logger = logging.getLogger(__name__)
@@ -310,14 +311,14 @@ class DataLoader:
             )
 
         # Create new snapshot with loaded data
-        # Preserve current cutoff (will be managed in WP-04D)
-        current_snapshot = self._state.get_snapshot()
+        # Detect cutoff from data (automatic detection from MIS/LMIS dates)
+        cutoff = detect_cutoff_from_data(mis_data, lmis_data)
         new_snapshot = self._state.create_next_snapshot(
             mis_data=mis_data,
             lmis_data=lmis_data,
             mis_evidence=mis_evidence,
             lmis_evidence=lmis_evidence,
-            cutoff=current_snapshot.cutoff  # Preserve cutoff
+            cutoff=cutoff
         )
 
         return new_snapshot
