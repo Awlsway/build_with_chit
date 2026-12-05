@@ -1,0 +1,212 @@
+/**
+ * Global Print Styles for LAN Dashboard Reports
+ *
+ * Applied when printing or generating PDF from browser print dialog.
+ * Optimizes layout for A4 paper, handles page breaks, and hides interactive elements.
+ */
+
+@media print {
+  /* Page setup */
+  @page {
+    size: A4 portrait;
+    margin: 1.5cm 1cm 1.5cm 1cm;
+  }
+
+  /* Root adjustments */
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Hide non-printable elements globally */
+  .print\\:hidden,
+  button:not(.print\\:block),
+  nav,
+  aside,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Show print-only elements */
+  .print\\:block {
+    display: block !important;
+  }
+
+  .print\\:inline-block {
+    display: inline-block !important;
+  }
+
+  /* Page break utilities */
+  .print\\:break-after-page {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print\\:break-before-page {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .print\\:break-inside-avoid {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Prevent table rows from breaking */
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+
+  /* Card and section break handling */
+  .print\\:break-inside-avoid,
+  .summary-card,
+  .kpi-card {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Optimize typography for print */
+  body {
+    font-size: 10pt;
+    line-height: 1.4;
+    color: #000;
+  }
+
+  h1 {
+    font-size: 18pt;
+    font-weight: bold;
+  }
+
+  h2 {
+    font-size: 14pt;
+    font-weight: bold;
+  }
+
+  h3 {
+    font-size: 12pt;
+    font-weight: bold;
+  }
+
+  /* Optimize colors for print */
+  * {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Preserve intentional background colors for summary cards */
+  .summary-card,
+  .kpi-card,
+  .status-badge {
+    background: #f8f9fa !important;
+    border: 1px solid #dee2e6 !important;
+  }
+
+  /* Table styling for print */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+
+  th {
+    background: #e9ecef !important;
+    border: 1px solid #000 !important;
+    padding: 4pt;
+    text-align: left;
+    font-weight: bold;
+  }
+
+  td {
+    border: 1px solid #dee2e6 !important;
+    padding: 3pt;
+  }
+
+  /* Progress bars in print */
+  .progress-bar-container {
+    border: 1px solid #000 !important;
+    height: 12pt;
+  }
+
+  .progress-bar-fill {
+    background: #000 !important;
+  }
+
+  /* Charts - try to preserve visibility */
+  svg,
+  canvas {
+    max-width: 100%;
+    page-break-inside: avoid;
+  }
+
+  /* Hide chart interactivity indicators */
+  .recharts-tooltip-wrapper,
+  .recharts-legend-wrapper {
+    display: none !important;
+  }
+
+  /* Expandable rows - show all in print */
+  .expandable-content {
+    display: block !important;
+    page-break-inside: avoid;
+  }
+
+  /* Remove hover effects and transitions */
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Optimize spacing */
+  .space-y-4 > * + * {
+    margin-top: 8pt;
+  }
+
+  .space-y-2 > * + * {
+    margin-top: 4pt;
+  }
+
+  /* Ensure content fills page width */
+  .container,
+  .max-w-7xl {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  /* Remove rounded corners for cleaner print */
+  * {
+    border-radius: 0 !important;
+  }
+
+  /* Links - show URL after text */
+  a[href]:after {
+    content: " (" attr(href) ")";
+    font-size: 8pt;
+    color: #666 !important;
+  }
+
+  /* Skip URL for internal links */
+  a[href^="#"]:after,
+  a[href^="javascript:"]:after {
+    content: "";
+  }
+}
+
+/* Landscape orientation for wide reports */
+@media print and (orientation: landscape) {
+  @page {
+    size: A4 landscape;
+  }
+}
