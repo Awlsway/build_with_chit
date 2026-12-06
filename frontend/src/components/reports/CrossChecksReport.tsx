@@ -361,7 +361,6 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
             No checks match the current filters
           </div>
         )}
-      </div>
     </div>
   );
 }
