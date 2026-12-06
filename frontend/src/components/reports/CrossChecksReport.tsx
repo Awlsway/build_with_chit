@@ -9,10 +9,13 @@
  * - Failure count visualization
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import { PrintButton } from '../ui/PrintButton';
 import { PrintHeader } from '../ui/PrintHeader';
+import { ExportButtons } from '../ui/ExportButtons';
+import { exportCrossChecksToExcel } from '../../utils/exportToExcel';
+import { exportToPdf } from '../../utils/exportToPdf';
 import type { Check } from '../../types';
 
 interface CrossChecksReportProps {
@@ -106,6 +109,19 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
     });
   };
 
+  // Export handlers
+  const handleExportExcel = useCallback(() => {
+    if (data && year !== null) {
+      exportCrossChecksToExcel(data, year, 'Annual');
+    }
+  }, [data, year]);
+
+  const handleExportPdf = useCallback(() => {
+    if (year !== null) {
+      exportToPdf('cross_checks', year);
+    }
+  }, [year]);
+
   if (loading) return <div className="bg-white border rounded-xl p-5">Loading cross-checks...</div>;
   if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
   if (!data) return null;
@@ -123,7 +139,14 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
       {/* Screen Header */}
       <div className="flex justify-between items-center print:hidden">
         <h2 className="font-bold text-lg">Cross-Checks ({data.checks.length} rules)</h2>
-        <PrintButton />
+        <div className="flex items-center gap-4">
+          <ExportButtons
+            onExportExcel={handleExportExcel}
+            onExportPdf={handleExportPdf}
+            disabled={loading || !data}
+          />
+          <PrintButton />
+        </div>
       </div>
 
       {/* Summary Cards */}
