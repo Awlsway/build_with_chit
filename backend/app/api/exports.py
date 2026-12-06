@@ -5,19 +5,22 @@ Provides endpoints for exporting combined reports in Excel format,
 particularly for supervisor/pilot review purposes.
 """
 
-from fastapi import APIRouter, Depends, Response
+from typing import Optional
+from fastapi import APIRouter, Depends, Response, Query
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from io import BytesIO
 from datetime import datetime
 
-from ..core.guards import require_authenticated
-from ..services.clinical.engine import calculate_clinical_kpis
-from ..services.logistics.integration import get_lmis_summary
-from ..services.cross_checks.engine import run_audit_checks
-from ..services.logistics.reports import get_soh_report
+from ..core.guards import get_current_user
+from ..services.clinical.engine import calculate_batch
+from ..services.logistics.integration import get_logistics_report
+from ..services.cross_checks.engine import run_all_checks
+from ..services.logistics.reports import format_soh_report
 from ..services.data_sources.state_manager import get_state_manager
+from ..services.targets.comparisons import compare_all_kpis_against_targets
+from ..api.config_api import get_reporting_year
 
 router = APIRouter(prefix="/api/export", tags=["exports"])
 
@@ -58,9 +61,9 @@ def auto_size_columns(ws):
 
 @router.get("/pilot-review.xlsx")
 async def export_pilot_review(
-    year: int,
-    period: str = "annual",
-    _auth = Depends(require_authenticated)
+    year: Optional[int] = Query(None, ge=2020, le=2030, description="Reporting year"),
+    period: str = Query("annual", description="Reporting period"),
+    _auth = Depends(get_current_user)
 ):
     """
     Export combined pilot/main review report in Excel format.
@@ -104,10 +107,41 @@ async def export_pilot_review(
         )
 
     # Fetch all data
-    clinical_data = calculate_clinical_kpis(snapshot, year, period)
-    logistics_data = get_lmis_summary(snapshot)
-    cross_checks_data = run_audit_checks(snapshot, year)
-    soh_data = get_soh_report(snapshot)
+    # Get reporting year and cutoff date
+    if year is None:
+        year = get_reporting_year()
+
+    cutoff_date = None
+    if snapshot.cutoff and 'date' in snapshot.cutoff:
+        from ..services.clinical.helpers import parse_date
+        cutoff_date = parse_date(snapshot.cutoff['date'])
+
+    # Calculate clinical KPIs (all 98 indicators)
+    r_nos = list(range(1, 99))
+    kpi_results = calculate_batch(r_nos, snapshot, period, year, cutoff_date)
+    target_results = compare_all_kpis_against_targets(snapshot, year, period)
+
+    # Merge KPI results with targets
+    target_lookup = {t['r_no']: t for t in target_results}
+    clinical_kpis = []
+    for r_no in r_nos:
+        kpi_data = kpi_results.get(r_no, {})
+        target_data = target_lookup.get(r_no, {})
+        clinical_kpis.append({
+            'r_no': r_no,
+            'indicator': kpi_data.get('indicator', f'KPI {r_no}'),
+            'value': kpi_data.get('value'),
+            'breakdown': kpi_data.get('breakdown', {}),
+            'target': target_data.get('target'),
+            'achievement_pct': target_data.get('achievement_pct'),
+            'remaining': target_data.get('remaining'),
+            'status': target_data.get('status')
+        })
+    clinical_data = {'kpis': clinical_kpis}
+
+    logistics_data = get_logistics_report(snapshot)
+    cross_checks_data = run_all_checks(snapshot, year)
+    soh_data = format_soh_report(snapshot)
 
     # Create workbook
     wb = create_styled_workbook()
