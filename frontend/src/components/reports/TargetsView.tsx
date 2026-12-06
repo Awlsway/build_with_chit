@@ -16,6 +16,8 @@ import { ProgressBar } from '../charts/ProgressBar';
 import { PrintButton } from '../ui/PrintButton';
 import { PrintHeader } from '../ui/PrintHeader';
 import { ExportButtons } from '../ui/ExportButtons';
+import { LoadingSpinner } from '../ui/LoadingSpinner';
+import { ErrorMessage } from '../ui/ErrorMessage';
 import { exportTargetsToExcel } from '../../utils/exportToExcel';
 import { exportToPdf } from '../../utils/exportToPdf';
 import type { KPI } from '../../types';
@@ -78,8 +80,26 @@ export function TargetsView({ period, year }: TargetsViewProps) {
     }
   }, [year]);
 
-  if (loading) return <div className="bg-white border rounded-xl p-5">Loading targets data...</div>;
-  if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
+  // Reload function for error retry
+  const reloadData = useCallback(() => {
+    if (year === null) return;
+    setLoading(true);
+    setError('');
+    fetch(`/api/data?period=${period}&year=${year}`, {credentials: 'same-origin'})
+      .then(async response => {
+        if (response.ok) {
+          setData(await response.json());
+        } else {
+          const result = await response.json();
+          setError(result.detail?.message || 'Failed to load targets data');
+        }
+      })
+      .catch(() => setError('Cannot connect to server'))
+      .finally(() => setLoading(false));
+  }, [period, year]);
+
+  if (loading) return <LoadingSpinner message="Loading targets data..." />;
+  if (error) return <ErrorMessage message={error} onRetry={reloadData} title="Failed to load targets data" />;
   if (!data) return null;
 
   // Filter to KPIs with targets only
@@ -182,38 +202,40 @@ export function TargetsView({ period, year }: TargetsViewProps) {
       />
 
       {/* Screen Header */}
-      <div className="flex justify-between items-center print:hidden">
-        <h2 className="font-bold text-lg">Targets Comparison ({sortedKpis.length} of {totalTargets} KPIs shown)</h2>
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 print:hidden">
+        <h2 className="font-bold text-lg sm:text-xl">Targets Comparison ({sortedKpis.length} of {totalTargets} KPIs shown)</h2>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           <span className="text-xs text-slate-500">Reporting year: {data.reportingYear} · Period: {data.period}</span>
-          <ExportButtons
-            onExportExcel={handleExportExcel}
-            onExportPdf={handleExportPdf}
-            disabled={loading || !data}
-          />
-          <PrintButton />
+          <div className="flex items-center gap-2">
+            <ExportButtons
+              onExportExcel={handleExportExcel}
+              onExportPdf={handleExportPdf}
+              disabled={loading || !data}
+            />
+            <PrintButton />
+          </div>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-4 gap-4 print:break-inside-avoid">
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 summary-card">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 print:break-inside-avoid">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-slate-600 font-medium mb-1">Total Targets</p>
-          <p className="text-2xl font-bold text-slate-900">{totalTargets}</p>
+          <p className="text-xl sm:text-2xl font-bold text-slate-900">{totalTargets}</p>
         </div>
-        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 summary-card">
+        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-emerald-600 font-medium mb-1">Above Target</p>
-          <p className="text-2xl font-bold text-emerald-900">{achievedCount}</p>
+          <p className="text-xl sm:text-2xl font-bold text-emerald-900">{achievedCount}</p>
           <p className="text-xs text-emerald-600 mt-1">{totalTargets > 0 ? ((achievedCount / totalTargets) * 100).toFixed(0) : 0}%</p>
         </div>
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 summary-card">
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-amber-600 font-medium mb-1">On Target</p>
-          <p className="text-2xl font-bold text-amber-900">{onTargetCount}</p>
+          <p className="text-xl sm:text-2xl font-bold text-amber-900">{onTargetCount}</p>
           <p className="text-xs text-amber-600 mt-1">{totalTargets > 0 ? ((onTargetCount / totalTargets) * 100).toFixed(0) : 0}%</p>
         </div>
-        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 summary-card">
+        <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-rose-600 font-medium mb-1">Below Target</p>
-          <p className="text-2xl font-bold text-rose-900">{belowCount}</p>
+          <p className="text-xl sm:text-2xl font-bold text-rose-900">{belowCount}</p>
           <p className="text-xs text-rose-600 mt-1">{totalTargets > 0 ? ((belowCount / totalTargets) * 100).toFixed(0) : 0}%</p>
         </div>
       </div>
@@ -264,8 +286,11 @@ export function TargetsView({ period, year }: TargetsViewProps) {
       </div>
 
       {/* Comparison Table */}
-      <div className="overflow-auto max-h-96 border rounded">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto -mx-5 sm:mx-0 print:mx-0">
+        <div className="inline-block min-w-full align-middle">
+          <div className="overflow-hidden border-x-0 sm:border-x sm:rounded">
+            <div className="overflow-y-auto max-h-[400px] sm:max-h-96">
+              <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-slate-50 sticky top-0">
             <tr className="border-b">
               <th
@@ -347,7 +372,10 @@ export function TargetsView({ period, year }: TargetsViewProps) {
             ))}
           </tbody>
         </table>
-      </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
       {sortedKpis.length === 0 && (
         <div className="text-center py-8 text-slate-500">

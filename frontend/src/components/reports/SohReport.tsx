@@ -14,6 +14,8 @@ import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import { PrintButton } from '../ui/PrintButton';
 import { PrintHeader } from '../ui/PrintHeader';
 import { ExportButtons } from '../ui/ExportButtons';
+import { LoadingSpinner } from '../ui/LoadingSpinner';
+import { ErrorMessage } from '../ui/ErrorMessage';
 import { exportSohToExcel } from '../../utils/exportToExcel';
 import { exportToPdf } from '../../utils/exportToPdf';
 import type { SohItem, LotDetail } from '../../types';
@@ -144,8 +146,25 @@ export function SohReport() {
     return 'Unknown';
   };
 
-  if (loading) return <div className="bg-white border rounded-xl p-5">Loading SOH report...</div>;
-  if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
+  // Reload function for error retry
+  const reloadData = useCallback(() => {
+    setLoading(true);
+    setError('');
+    fetch('/api/soh-print-data', {credentials: 'same-origin'})
+      .then(async response => {
+        if (response.ok) {
+          setData(await response.json());
+        } else {
+          const result = await response.json();
+          setError(result.detail?.message || 'Failed to load SOH report');
+        }
+      })
+      .catch(() => setError('Cannot connect to server'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <LoadingSpinner message="Loading SOH report..." />;
+  if (error) return <ErrorMessage message={error} onRetry={reloadData} title="Failed to load SOH report" />;
   if (!data) return null;
 
   return (
@@ -159,12 +178,12 @@ export function SohReport() {
       />
 
       {/* Screen Header */}
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 print:hidden">
         <div>
-          <h2 className="font-bold text-lg">Stock on Hand (SOH) Report</h2>
+          <h2 className="font-bold text-lg sm:text-xl">Stock on Hand (SOH) Report</h2>
           <p className="text-xs text-slate-500">Reference date: {data.referenceDate}</p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
           <ExportButtons
             onExportExcel={handleExportExcel}
             onExportPdf={handleExportPdf}
@@ -175,7 +194,7 @@ export function SohReport() {
             <label className="text-xs text-slate-600">Store View:</label>
             <button
               onClick={() => setShowSeparateStores(!showSeparateStores)}
-              className={`px-3 py-1 text-xs rounded border ${
+              className={`px-3 py-1 text-xs rounded border min-h-[44px] sm:min-h-0 ${
                 showSeparateStores
                   ? 'bg-blue-50 border-blue-300 text-blue-700'
                   : 'bg-slate-50 border-slate-300 text-slate-700'
@@ -237,8 +256,11 @@ export function SohReport() {
       </div>
 
       {/* Items Table with Expandable Lot Details */}
-      <div className="overflow-auto max-h-[600px] border rounded">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto -mx-5 sm:mx-0 print:mx-0">
+        <div className="inline-block min-w-full align-middle">
+          <div className="overflow-hidden border-x-0 sm:border-x sm:rounded">
+            <div className="overflow-y-auto max-h-[400px] sm:max-h-[600px]">
+              <table className="w-full text-sm min-w-[768px]">
           <thead className="bg-slate-50 sticky top-0">
             <tr className="border-b">
               <th className="text-left p-2 w-8 print:hidden"></th>
@@ -349,6 +371,10 @@ export function SohReport() {
             })}
           </tbody>
         </table>
+              </div>
+            </div>
+          </div>
+        </div>
 
         {filteredItems.length === 0 && (
           <div className="text-center py-8 text-slate-500 text-sm">

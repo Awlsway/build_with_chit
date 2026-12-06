@@ -16,6 +16,8 @@ import { BarChart } from '../charts/BarChart';
 import { PrintButton } from '../ui/PrintButton';
 import { PrintHeader } from '../ui/PrintHeader';
 import { ExportButtons } from '../ui/ExportButtons';
+import { LoadingSpinner } from '../ui/LoadingSpinner';
+import { ErrorMessage } from '../ui/ErrorMessage';
 import { exportClinicalToExcel } from '../../utils/exportToExcel';
 import { exportToPdf } from '../../utils/exportToPdf';
 import type { KPI } from '../../types';
@@ -221,8 +223,26 @@ export function ClinicalReport({ period, year }: ClinicalReportProps) {
     };
   }, [data?.kpis]);
 
-  if (loading) return <div className="bg-white border rounded-xl p-5">Loading clinical data...</div>;
-  if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
+  // Reload function for error retry
+  const reloadData = useCallback(() => {
+    if (year === null) return;
+    setLoading(true);
+    setError('');
+    fetch(`/api/data?period=${period}&year=${year}`, {credentials: 'same-origin'})
+      .then(async response => {
+        if (response.ok) {
+          setData(await response.json());
+        } else {
+          const result = await response.json();
+          setError(result.detail?.message || 'Failed to load clinical data');
+        }
+      })
+      .catch(() => setError('Cannot connect to server'))
+      .finally(() => setLoading(false));
+  }, [period, year]);
+
+  if (loading) return <LoadingSpinner message="Loading clinical data..." />;
+  if (error) return <ErrorMessage message={error} onRetry={reloadData} title="Failed to load clinical data" />;
   if (!data) return null;
 
   return (
@@ -236,43 +256,48 @@ export function ClinicalReport({ period, year }: ClinicalReportProps) {
       />
 
       {/* Screen Header (hidden in print) */}
-      <div className="flex justify-between items-center print:hidden">
-        <h2 className="font-bold text-lg">Clinical KPIs ({data.kpis.length} indicators)</h2>
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 print:hidden">
+        <h2 className="font-bold text-lg sm:text-xl">Clinical KPIs ({data.kpis.length} indicators)</h2>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <span className="text-xs text-slate-500">Reporting year: {data.reportingYear} · Period: {data.period}</span>
-          <ExportButtons
-            onExportExcel={handleExportExcel}
-            onExportPdf={handleExportPdf}
-            disabled={loading || !data}
-          />
-          <PrintButton />
+          <div className="flex items-center gap-2">
+            <ExportButtons
+              onExportExcel={handleExportExcel}
+              onExportPdf={handleExportPdf}
+              disabled={loading || !data}
+            />
+            <PrintButton />
+          </div>
         </div>
       </div>
 
       {/* Key KPI Cards */}
-      <div className="grid grid-cols-3 gap-4 print:break-inside-avoid">
-        <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4 summary-card">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 print:break-inside-avoid">
+        <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-indigo-600 font-medium mb-1">Prevention Reach</p>
-          <p className="text-2xl font-bold text-indigo-900">{keyKpis.prevention}</p>
+          <p className="text-xl sm:text-2xl font-bold text-indigo-900">{keyKpis.prevention}</p>
         </div>
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 summary-card">
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-blue-600 font-medium mb-1">HIV Testing</p>
-          <p className="text-2xl font-bold text-blue-900">{keyKpis.testing}</p>
+          <p className="text-xl sm:text-2xl font-bold text-blue-900">{keyKpis.testing}</p>
         </div>
-        <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 summary-card">
+        <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-purple-600 font-medium mb-1">HIV Positive</p>
-          <p className="text-2xl font-bold text-purple-900">{keyKpis.positive}</p>
+          <p className="text-xl sm:text-2xl font-bold text-purple-900">{keyKpis.positive}</p>
         </div>
       </div>
 
       {/* Instructions (hidden in print) */}
-      <div className="text-xs text-slate-500 italic print:hidden">
+      <div className="text-xs sm:text-sm text-slate-500 italic print:hidden">
         Click on any row with ▶ to view detailed breakdowns
       </div>
 
       {/* All KPIs Table */}
-      <div className="overflow-auto max-h-[600px] border rounded">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto -mx-5 sm:mx-0 print:mx-0">
+        <div className="inline-block min-w-full align-middle">
+          <div className="overflow-hidden border-x-0 sm:border-x sm:rounded">
+            <div className="overflow-y-auto max-h-[400px] sm:max-h-[600px]">
+              <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-slate-50 sticky top-0 z-10">
             <tr className="border-b">
               <th className="text-center p-2 w-8 print:hidden"></th>
@@ -293,6 +318,9 @@ export function ClinicalReport({ period, year }: ClinicalReportProps) {
             ))}
           </tbody>
         </table>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
