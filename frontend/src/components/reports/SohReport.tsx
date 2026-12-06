@@ -381,7 +381,6 @@ export function SohReport() {
             No items match the current filters
           </div>
         )}
-      </div>
     </div>
   );
 }
