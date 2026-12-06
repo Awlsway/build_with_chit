@@ -14,6 +14,8 @@ import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import { PrintButton } from '../ui/PrintButton';
 import { PrintHeader } from '../ui/PrintHeader';
 import { ExportButtons } from '../ui/ExportButtons';
+import { LoadingSpinner } from '../ui/LoadingSpinner';
+import { ErrorMessage } from '../ui/ErrorMessage';
 import { exportCrossChecksToExcel } from '../../utils/exportToExcel';
 import { exportToPdf } from '../../utils/exportToPdf';
 import type { Check } from '../../types';
@@ -122,8 +124,26 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
     }
   }, [year]);
 
-  if (loading) return <div className="bg-white border rounded-xl p-5">Loading cross-checks...</div>;
-  if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
+  // Reload function for error retry
+  const reloadData = useCallback(() => {
+    if (year === null) return;
+    setLoading(true);
+    setError('');
+    fetch(`/api/audit-print-data?year=${year}`, {credentials: 'same-origin'})
+      .then(async response => {
+        if (response.ok) {
+          setData(await response.json());
+        } else {
+          const result = await response.json();
+          setError(result.detail?.message || 'Failed to load cross-checks');
+        }
+      })
+      .catch(() => setError('Cannot connect to server'))
+      .finally(() => setLoading(false));
+  }, [year]);
+
+  if (loading) return <LoadingSpinner message="Loading cross-checks..." />;
+  if (error) return <ErrorMessage message={error} onRetry={reloadData} title="Failed to load cross-checks" />;
   if (!data) return null;
 
   return (
@@ -137,9 +157,9 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
       />
 
       {/* Screen Header */}
-      <div className="flex justify-between items-center print:hidden">
-        <h2 className="font-bold text-lg">Cross-Checks ({data.checks.length} rules)</h2>
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 print:hidden">
+        <h2 className="font-bold text-lg sm:text-xl">Cross-Checks ({data.checks.length} rules)</h2>
+        <div className="flex items-center gap-2">
           <ExportButtons
             onExportExcel={handleExportExcel}
             onExportPdf={handleExportPdf}
@@ -150,22 +170,22 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-4 gap-4 print:break-inside-avoid">
-        <div className="bg-slate-50 border rounded-lg p-4 summary-card">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 print:break-inside-avoid">
+        <div className="bg-slate-50 border rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-slate-600 mb-1">Total Checks</p>
-          <p className="text-2xl font-bold">{data.summary.totalChecks}</p>
+          <p className="text-xl sm:text-2xl font-bold">{data.summary.totalChecks}</p>
         </div>
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4 summary-card">
+        <div className="bg-green-50 border border-green-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-green-600 mb-1">Passed</p>
-          <p className="text-2xl font-bold text-green-900">{data.summary.passed}</p>
+          <p className="text-xl sm:text-2xl font-bold text-green-900">{data.summary.passed}</p>
         </div>
-        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 summary-card">
+        <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-rose-600 mb-1">Failed</p>
-          <p className="text-2xl font-bold text-rose-900">{data.summary.failed}</p>
+          <p className="text-xl sm:text-2xl font-bold text-rose-900">{data.summary.failed}</p>
         </div>
-        <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 summary-card">
+        <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-orange-600 mb-1">Total Failures</p>
-          <p className="text-2xl font-bold text-orange-900">{data.summary.totalFailures || 0}</p>
+          <p className="text-xl sm:text-2xl font-bold text-orange-900">{data.summary.totalFailures || 0}</p>
         </div>
       </div>
 
@@ -244,8 +264,11 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
       </div>
 
       {/* Checks Table with Expandable Rows */}
-      <div className="overflow-auto max-h-96 border rounded">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto -mx-5 sm:mx-0 print:mx-0">
+        <div className="inline-block min-w-full align-middle">
+          <div className="overflow-hidden border-x-0 sm:border-x sm:rounded">
+            <div className="overflow-y-auto max-h-[400px] sm:max-h-96">
+              <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-slate-50 sticky top-0">
             <tr className="border-b">
               <th className="text-left p-2 w-8 print:hidden"></th>
@@ -328,6 +351,10 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
             })}
           </tbody>
         </table>
+              </div>
+            </div>
+          </div>
+        </div>
 
         {filteredChecks.length === 0 && (
           <div className="text-center py-8 text-slate-500 text-sm">

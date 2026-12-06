@@ -13,6 +13,8 @@ import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import { PrintButton } from '../ui/PrintButton';
 import { PrintHeader } from '../ui/PrintHeader';
 import { ExportButtons } from '../ui/ExportButtons';
+import { LoadingSpinner } from '../ui/LoadingSpinner';
+import { ErrorMessage } from '../ui/ErrorMessage';
 import { exportLogisticsToExcel } from '../../utils/exportToExcel';
 import { exportToPdf } from '../../utils/exportToPdf';
 import type { LogisticsItem, Alert } from '../../types';
@@ -108,8 +110,25 @@ export function LogisticsReport() {
     exportToPdf('logistics_dashboard', year);
   }, []);
 
-  if (loading) return <div className="bg-white border rounded-xl p-5">Loading logistics data...</div>;
-  if (error) return <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700">{error}</div>;
+  // Reload function for error retry
+  const reloadData = useCallback(() => {
+    setLoading(true);
+    setError('');
+    fetch('/api/lmis-data', {credentials: 'same-origin'})
+      .then(async response => {
+        if (response.ok) {
+          setData(await response.json());
+        } else {
+          const result = await response.json();
+          setError(result.detail?.message || 'Failed to load logistics data');
+        }
+      })
+      .catch(() => setError('Cannot connect to server'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <LoadingSpinner message="Loading logistics data..." />;
+  if (error) return <ErrorMessage message={error} onRetry={reloadData} title="Failed to load logistics data" />;
   if (!data) return null;
 
   const criticalItems = data.items.filter((item: LogisticsItem) => item.status === 'critical');
@@ -181,9 +200,9 @@ export function LogisticsReport() {
       />
 
       {/* Screen Header */}
-      <div className="flex justify-between items-center print:hidden">
-        <h2 className="font-bold text-lg">Logistics Dashboard</h2>
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 print:hidden">
+        <h2 className="font-bold text-lg sm:text-xl">Logistics Dashboard</h2>
+        <div className="flex items-center gap-2">
           <ExportButtons
             onExportExcel={handleExportExcel}
             onExportPdf={handleExportPdf}
@@ -194,29 +213,29 @@ export function LogisticsReport() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-4 gap-4 print:break-inside-avoid">
-        <div className="bg-slate-50 border rounded-lg p-4 summary-card">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 print:break-inside-avoid">
+        <div className="bg-slate-50 border rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-slate-600 mb-1">Total Items</p>
-          <p className="text-2xl font-bold">{data.summary.totalItems || data.items.length}</p>
+          <p className="text-xl sm:text-2xl font-bold">{data.summary.totalItems || data.items.length}</p>
         </div>
-        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 summary-card">
+        <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-rose-600 mb-1">Critical Stock</p>
-          <p className="text-2xl font-bold text-rose-900">{criticalItems.length}</p>
+          <p className="text-xl sm:text-2xl font-bold text-rose-900">{criticalItems.length}</p>
         </div>
-        <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 summary-card">
+        <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-orange-600 mb-1">Warning Stock</p>
-          <p className="text-2xl font-bold text-orange-900">{warningItems.length}</p>
+          <p className="text-xl sm:text-2xl font-bold text-orange-900">{warningItems.length}</p>
         </div>
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4 summary-card">
+        <div className="bg-green-50 border border-green-200 rounded-lg p-3 sm:p-4 summary-card">
           <p className="text-xs text-green-600 mb-1">Adequate Stock</p>
-          <p className="text-2xl font-bold text-green-900">{adequateItems.length}</p>
+          <p className="text-xl sm:text-2xl font-bold text-green-900">{adequateItems.length}</p>
         </div>
       </div>
 
       {/* Charts Section */}
-      <div className="grid grid-cols-2 gap-4 print:break-inside-avoid">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 print:break-inside-avoid">
         {/* SOH Bar Chart */}
-        <div className="border rounded-lg p-4 print:break-inside-avoid">
+        <div className="border rounded-lg p-3 sm:p-4 print:break-inside-avoid">
           <h3 className="font-semibold mb-3 text-sm">Top 20 Items by Stock Level</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={top20StockData} margin={{ top: 5, right: 10, left: 10, bottom: 60 }}>
@@ -277,20 +296,20 @@ export function LogisticsReport() {
         expiryTimeline.within12Months.length > 0) && (
         <div className="border rounded-lg p-4 print:break-inside-avoid">
           <h3 className="font-semibold mb-3">Expiry Timeline</h3>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             <div className="bg-rose-50 border border-rose-200 rounded p-3">
               <p className="text-xs text-rose-700 font-medium mb-1">Within 3 Months</p>
-              <p className="text-2xl font-bold text-rose-900">{expiryTimeline.within3Months.length}</p>
+              <p className="text-xl sm:text-2xl font-bold text-rose-900">{expiryTimeline.within3Months.length}</p>
               <p className="text-xs text-rose-600 mt-1">Urgent attention needed</p>
             </div>
             <div className="bg-orange-50 border border-orange-200 rounded p-3">
               <p className="text-xs text-orange-700 font-medium mb-1">Within 6 Months</p>
-              <p className="text-2xl font-bold text-orange-900">{expiryTimeline.within6Months.length}</p>
+              <p className="text-xl sm:text-2xl font-bold text-orange-900">{expiryTimeline.within6Months.length}</p>
               <p className="text-xs text-orange-600 mt-1">Monitor closely</p>
             </div>
             <div className="bg-yellow-50 border border-yellow-200 rounded p-3">
               <p className="text-xs text-yellow-700 font-medium mb-1">Within 12 Months</p>
-              <p className="text-2xl font-bold text-yellow-900">{expiryTimeline.within12Months.length}</p>
+              <p className="text-xl sm:text-2xl font-bold text-yellow-900">{expiryTimeline.within12Months.length}</p>
               <p className="text-xs text-yellow-600 mt-1">Plan usage</p>
             </div>
           </div>
@@ -410,8 +429,11 @@ export function LogisticsReport() {
             </span>
           )}
         </h3>
-        <div className="overflow-auto max-h-96 border rounded">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto -mx-5 sm:mx-0 print:mx-0">
+          <div className="inline-block min-w-full align-middle">
+            <div className="overflow-hidden border-x-0 sm:border-x sm:rounded">
+              <div className="overflow-y-auto max-h-[400px] sm:max-h-96">
+                <table className="w-full text-sm min-w-[640px]">
             <thead className="bg-slate-50 sticky top-0">
               <tr className="border-b">
                 <th className="text-left p-2">Item</th>
@@ -449,6 +471,9 @@ export function LogisticsReport() {
               )}
             </tbody>
           </table>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
