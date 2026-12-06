@@ -51,7 +51,7 @@ export function TargetsView({ period, year }: TargetsViewProps) {
       setLoading(true);
       setError('');
       try {
-        const response = await fetch(`/api/data?period=${period}&year=${year}`, {credentials: 'same-origin'});
+        const response = await fetch(`/api/data?period=${period}&year=${year}`, {credentials: 'include'});
         if (response.ok) {
           setData(await response.json());
         } else {
@@ -85,7 +85,7 @@ export function TargetsView({ period, year }: TargetsViewProps) {
     if (year === null) return;
     setLoading(true);
     setError('');
-    fetch(`/api/data?period=${period}&year=${year}`, {credentials: 'same-origin'})
+    fetch(`/api/data?period=${period}&year=${year}`, {credentials: 'include'})
       .then(async response => {
         if (response.ok) {
           setData(await response.json());

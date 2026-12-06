@@ -19,7 +19,7 @@ export function SourceStatusCard() {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/data-sources/status', {credentials: 'same-origin'});
+      const response = await fetch('/api/data-sources/status', {credentials: 'include'});
       if (response.ok) {
         setStatus(await response.json());
       } else {

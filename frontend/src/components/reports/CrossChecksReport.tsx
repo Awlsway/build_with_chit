@@ -43,7 +43,7 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
       setLoading(true);
       setError('');
       try {
-        const response = await fetch(`/api/audit-print-data?year=${year}`, {credentials: 'same-origin'});
+        const response = await fetch(`/api/audit-print-data?year=${year}`, {credentials: 'include'});
         if (response.ok) {
           setData(await response.json());
         } else {
@@ -129,7 +129,7 @@ export function CrossChecksReport({ year }: CrossChecksReportProps) {
     if (year === null) return;
     setLoading(true);
     setError('');
-    fetch(`/api/audit-print-data?year=${year}`, {credentials: 'same-origin'})
+    fetch(`/api/audit-print-data?year=${year}`, {credentials: 'include'})
       .then(async response => {
         if (response.ok) {
           setData(await response.json());

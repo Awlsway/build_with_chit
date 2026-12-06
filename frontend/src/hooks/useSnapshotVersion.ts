@@ -14,7 +14,7 @@ export function useSnapshotVersion(): number {
   useEffect(() => {
     async function checkVersion() {
       try {
-        const response = await fetch('/api/data-sources/status', {credentials: 'same-origin'});
+        const response = await fetch('/api/data-sources/status', {credentials: 'include'});
         if (response.ok) {
           const status = await response.json();
           if (status.snapshot) {

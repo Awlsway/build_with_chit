@@ -38,7 +38,7 @@ export function SohReport() {
       setLoading(true);
       setError('');
       try {
-        const response = await fetch('/api/soh-print-data', {credentials: 'same-origin'});
+        const response = await fetch('/api/soh-print-data', {credentials: 'include'});
         if (response.ok) {
           setData(await response.json());
         } else {
@@ -150,7 +150,7 @@ export function SohReport() {
   const reloadData = useCallback(() => {
     setLoading(true);
     setError('');
-    fetch('/api/soh-print-data', {credentials: 'same-origin'})
+    fetch('/api/soh-print-data', {credentials: 'include'})
       .then(async response => {
         if (response.ok) {
           setData(await response.json());

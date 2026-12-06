@@ -47,7 +47,7 @@ export function useReportingYear(): UseReportingYearReturn {
 
     try {
       const response = await fetch('/api/config/reporting-year', {
-        credentials: 'same-origin'
+        credentials: 'include'
       });
 
       if (response.ok) {
@@ -103,7 +103,7 @@ export function useReportingYear(): UseReportingYearReturn {
     try {
       const response = await fetch('/api/config/reporting-year', {
         method: 'POST',
-        credentials: 'same-origin',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ year: newYear })
       });

@@ -36,7 +36,7 @@ export function LogisticsReport() {
       setLoading(true);
       setError('');
       try {
-        const response = await fetch('/api/lmis-data', {credentials: 'same-origin'});
+        const response = await fetch('/api/lmis-data', {credentials: 'include'});
         if (response.ok) {
           setData(await response.json());
         } else {
@@ -114,7 +114,7 @@ export function LogisticsReport() {
   const reloadData = useCallback(() => {
     setLoading(true);
     setError('');
-    fetch('/api/lmis-data', {credentials: 'same-origin'})
+    fetch('/api/lmis-data', {credentials: 'include'})
       .then(async response => {
         if (response.ok) {
           setData(await response.json());
