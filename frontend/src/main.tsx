@@ -27,7 +27,9 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   async function request(path:string,init?:RequestInit) {
-    const response=await fetch(path,{credentials:'same-origin',...init});
+    const baseURL = 'http://localhost:8000';
+    const url = path.startsWith('http') ? path : `${baseURL}${path}`;
+    const response=await fetch(url,{credentials:'include',...init});
     const result=await response.json();
     if (!response.ok) {
       if(response.status===401) {setAuthenticated(false);}

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite",
     "build": "vite build"
   },
   "dependencies": {
@@ -13,6 +14,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.2",
+    "@vitejs/plugin-react": "^5.2.0",
     "tailwindcss": "4.3.2",
     "typescript": "5.8.3",
     "vite": "6.4.3"

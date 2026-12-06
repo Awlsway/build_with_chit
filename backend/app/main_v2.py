@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 from typing import Literal, Optional
 from fastapi import FastAPI, Request, Response, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
@@ -55,6 +56,22 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         config = get_config()
 
     app = FastAPI(title='LAN Dashboard', docs_url=None, redoc_url=None)
+
+    # Configure CORS for frontend development
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            "http://localhost:5176",
+            "http://localhost:5178",
+            "http://127.0.0.1:5173",
+            "http://127.0.0.1:5176",
+            "http://127.0.0.1:5178"
+        ],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     # Log configuration (secrets redacted)
     log_config_loaded(logger, {
@@ -603,3 +620,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         app.mount('/', StaticFiles(directory=frontend, html=True), name='frontend')
 
     return app
+
+
+# Module-level app instance for uvicorn
+app = create_app()
