@@ -42,7 +42,7 @@
 - Backend: 494/519 tests passing (95%)
 - Frontend: Builds successfully
 
-See `WP-06I-Integration-Test-Report.md` for detailed findings and UAT checklist.
+See [WP-06I-Integration-Test-Report.md](docs/execution/WP-06I-Integration-Test-Report.md) for detailed findings and UAT checklist.
 
 **Next Action:** Owner UAT using provided checklist, then Phase 7 planning
 
