@@ -127,16 +127,9 @@ export function LogisticsReport() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <LoadingSpinner message="Loading logistics data..." />;
-  if (error) return <ErrorMessage message={error} onRetry={reloadData} title="Failed to load logistics data" />;
-  if (!data) return null;
-
-  const criticalItems = data.items.filter((item: LogisticsItem) => item.status === 'critical');
-  const warningItems = data.items.filter((item: LogisticsItem) => item.status === 'warning');
-  const adequateItems = data.items.filter((item: LogisticsItem) => item.status === 'adequate');
-
   // Prepare chart data: Top 20 items by stock level
   const top20StockData = useMemo(() => {
+    if (!data) return [];
     return [...data.items]
       .sort((a: LogisticsItem, b: LogisticsItem) => b.combinedSoh - a.combinedSoh)
       .slice(0, 20)
@@ -145,10 +138,11 @@ export function LogisticsReport() {
         stock: item.combinedSoh,
         status: item.status
       }));
-  }, [data.items]);
+  }, [data]);
 
   // MOS distribution data
   const mosDistributionData = useMemo(() => {
+    if (!data) return [];
     const distribution = {
       critical: data.items.filter((i: LogisticsItem) => i.status === 'critical').length,
       warning: data.items.filter((i: LogisticsItem) => i.status === 'warning').length,
@@ -159,10 +153,11 @@ export function LogisticsReport() {
       { name: 'Warning (1-3 mo)', value: distribution.warning, color: '#f97316' },
       { name: 'Adequate (>3 mo)', value: distribution.adequate, color: '#22c55e' }
     ].filter(d => d.value > 0);
-  }, [data.items]);
+  }, [data]);
 
   // Expiry timeline: Items expiring in 3/6/12 months
   const expiryTimeline = useMemo(() => {
+    if (!data) return { within3Months: [], within6Months: [], within12Months: [] };
     const now = new Date();
     const threeMonths = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
     const sixMonths = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000);
@@ -187,7 +182,15 @@ export function LogisticsReport() {
       within6Months: expiringItems.filter((lot: any) => lot.expiryDate > threeMonths && lot.expiryDate <= sixMonths),
       within12Months: expiringItems.filter((lot: any) => lot.expiryDate > sixMonths && lot.expiryDate <= twelveMonths)
     };
-  }, [data.items]);
+  }, [data]);
+
+  if (loading) return <LoadingSpinner message="Loading logistics data..." />;
+  if (error) return <ErrorMessage message={error} onRetry={reloadData} title="Failed to load logistics data" />;
+  if (!data) return null;
+
+  const criticalItems = data.items.filter((item: LogisticsItem) => item.status === 'critical');
+  const warningItems = data.items.filter((item: LogisticsItem) => item.status === 'warning');
+  const adequateItems = data.items.filter((item: LogisticsItem) => item.status === 'adequate');
 
   return (
     <div className="bg-white border rounded-xl p-5 space-y-6">
