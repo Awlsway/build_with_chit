@@ -368,12 +368,9 @@ function App() {
         {activeTab === 'crosschecks' && <CrossChecksReport year={year} />}
         {activeTab === 'soh' && <SohReport />}
         {activeTab === 'targets' && <TargetsView period={period} year={year} />}
-<<<<<<< HEAD
         {activeTab === 'clients' && <ClientsReport />}
         {activeTab === 'documents' && <DocumentsView request={request} />}
-=======
         {activeTab === 'supervision' && <Supervision authUser={authUser} />}
->>>>>>> claude/wp-07h-1e9c3d
       </ErrorBoundary>
     </>}
   </main>;
