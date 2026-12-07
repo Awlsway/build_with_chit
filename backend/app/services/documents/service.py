@@ -637,3 +637,4 @@ def restore_document(
         return get_document_by_id(db_path, doc_id, include_deleted=False)
 
     finally:
+        conn.close()
