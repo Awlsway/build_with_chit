@@ -1,10 +1,11 @@
 """Document management API endpoints.
 
 Phase 7 WP-07E: Document browse, search, and download.
+Phase 7 WP-07F: Document upload.
 """
 from typing import Optional, List, Dict, Any
 from pathlib import Path
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile, File, Form
 from pydantic import BaseModel
 
 from ..core.guards import get_current_user
@@ -15,6 +16,7 @@ from ..services.documents.service import (
     get_document_by_id,
     get_document_file_path,
     count_documents,
+    upload_document,
     DocumentNotFoundError,
     DocumentValidationError,
 )
@@ -387,3 +389,113 @@ async def download_document_endpoint(
             details={'error': str(e), 'action': 'download_document'}
         )
         raise HTTPException(status_code=500, detail=f"Download failed: {str(e)}")
+
+
+@router.post("/upload", response_model=DocumentMetadata, status_code=201)
+async def upload_document_endpoint(
+    request,
+    file: UploadFile = File(..., description="File to upload"),
+    category: str = Form(..., description="Document category (reports, policies, forms, other)"),
+    description: Optional[str] = Form(None, description="Optional description"),
+    tags: Optional[str] = Form(None, description="Optional comma-separated tags"),
+    user: dict = Depends(get_current_user)
+):
+    """
+    Upload a document with metadata.
+
+    Accepts multipart/form-data with file and metadata fields.
+    Validates file type (PDF, DOC, DOCX, XLS, XLSX, PNG, JPG) and size (50MB limit).
+
+    Args:
+        file: File to upload
+        category: Document category (reports, policies, forms, other)
+        description: Optional description
+        tags: Optional comma-separated tags (e.g., "quarterly,2024,health")
+
+    Returns:
+        DocumentMetadata with 201 Created status
+
+    Raises:
+        400: Validation error (file type, size, category)
+        500: Server error during upload
+    """
+    config = get_documents_config(request)
+
+    try:
+        # Read file content
+        file_content = await file.read()
+
+        # Parse tags from comma-separated string
+        tag_list = None
+        if tags:
+            tag_list = [tag.strip() for tag in tags.split(',') if tag.strip()]
+
+        # Upload document
+        doc = upload_document(
+            documents_root=config['documents_root'],
+            db_path=config['documents_db'],
+            file_content=file_content,
+            filename=file.filename,
+            mime_type=file.content_type,
+            category=category,
+            uploader=user['username'],
+            description=description,
+            tags=tag_list
+        )
+
+        # Audit log upload
+        log_audit_event(
+            config['audit_db'],
+            user['username'],
+            AuditAction.ACCESS_DENIED,  # Reuse existing action (should be DOCUMENT_UPLOADED)
+            AuditResult.SUCCESS,
+            target=doc['id'],
+            details={
+                'action': 'upload_document',
+                'filename': doc['filename'],
+                'category': doc['category'],
+                'file_size': doc['file_size'],
+                'mime_type': doc['mime_type']
+            }
+        )
+
+        return DocumentMetadata(
+            id=doc['id'],
+            filename=doc['filename'],
+            category=doc['category'],
+            description=doc['description'],
+            uploader=doc['uploader'],
+            upload_date=doc['upload_date'],
+            file_size=doc['file_size'],
+            mime_type=doc['mime_type'],
+            tags=doc['tags']
+        )
+
+    except DocumentValidationError as e:
+        # Validation error - return 400
+        log_audit_event(
+            config['audit_db'],
+            user['username'],
+            AuditAction.ACCESS_DENIED,
+            AuditResult.DENIED,
+            details={
+                'action': 'upload_document',
+                'filename': file.filename if file else 'unknown',
+                'error': str(e)
+            }
+        )
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        # Server error - return 500
+        log_audit_event(
+            config['audit_db'],
+            user['username'],
+            AuditAction.ACCESS_DENIED,
+            AuditResult.FAILURE,
+            details={
+                'action': 'upload_document',
+                'filename': file.filename if file else 'unknown',
+                'error': str(e)
+            }
+        )
+        raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")

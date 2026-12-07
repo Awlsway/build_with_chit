@@ -1,4 +1,5 @@
 import React, {useState, useEffect} from 'react';
+import {DocumentUpload} from './DocumentUpload';
 
 interface Document {
   id: string;
@@ -40,6 +41,9 @@ export function DocumentsView({request}: DocumentsViewProps) {
 
   // Preview modal
   const [previewDoc, setPreviewDoc] = useState<Document | null>(null);
+
+  // Upload modal
+  const [showUpload, setShowUpload] = useState(false);
 
   // Load documents
   useEffect(() => {
@@ -134,6 +138,12 @@ export function DocumentsView({request}: DocumentsViewProps) {
     return ['application/pdf', 'image/png', 'image/jpeg'].includes(mimeType);
   }
 
+  function handleUploadComplete() {
+    setShowUpload(false);
+    setPage(0);
+    loadDocuments();
+  }
+
   const totalPages = Math.ceil(total / limit);
 
   return (
@@ -141,8 +151,19 @@ export function DocumentsView({request}: DocumentsViewProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h2 className="text-xl font-bold text-slate-900">Documents</h2>
-        <div className="text-sm text-slate-500">
-          {searchMode ? `${total} search results` : `${total} total documents`}
+        <div className="flex items-center gap-3">
+          <div className="text-sm text-slate-500">
+            {searchMode ? `${total} search results` : `${total} total documents`}
+          </div>
+          <button
+            onClick={() => setShowUpload(true)}
+            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors min-h-[44px] flex items-center gap-2"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <span className="hidden sm:inline">Upload</span>
+          </button>
         </div>
       </div>
 
@@ -399,6 +420,19 @@ export function DocumentsView({request}: DocumentsViewProps) {
             </div>
           )}
         </>
+      )}
+
+      {/* Upload Modal */}
+      {showUpload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50" onClick={() => setShowUpload(false)}>
+          <div onClick={e => e.stopPropagation()}>
+            <DocumentUpload
+              request={request}
+              onUploadComplete={handleUploadComplete}
+              onCancel={() => setShowUpload(false)}
+            />
+          </div>
+        </div>
       )}
 
       {/* Preview Modal */}
