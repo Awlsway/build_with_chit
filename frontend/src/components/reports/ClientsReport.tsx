@@ -9,71 +9,11 @@
  * - Automatic refresh when data changes
  */
 
-import React, { useState, useEffect } from 'react';
-import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
-import { LoadingSpinner } from '../ui/LoadingSpinner';
-import { ErrorMessage } from '../ui/ErrorMessage';
+import React, { useState } from 'react';
+import { ClientSearch } from './clients/ClientSearch';
+import { NSSummary } from './clients/NSSummary';
 
-interface ClientSearchResult {
-  ccode: string;
-  name: string;
-  age?: number;
-  gender: string;
-  address?: string;
-  wardVil?: number;
-  township?: number;
-  registrationDate?: string;
-  status?: number;
-}
-
-interface Visit {
-  serviceDate?: string;
-  serviceType?: number;
-  servicePoint?: number;
-  township?: number;
-  psite?: string;
-  remark?: string;
-}
-
-interface ClientDetails {
-  ccode: string;
-  name: string;
-  demographics: {
-    age?: number;
-    gender: string;
-    maritalStatus: string;
-    race?: number;
-    religion?: number;
-    education?: number;
-    occupation?: number;
-  };
-  location: {
-    address?: string;
-    wardVil?: number;
-    township?: number;
-    psite?: string;
-  };
-  registration: {
-    registrationDate?: string;
-    programYear?: number;
-    servicePoint?: number;
-    status?: number;
-  };
-  riskFactors: {
-    risk1?: number;
-    risk2?: number;
-  };
-  medicalHistory: {
-    previousHtcStatus?: number;
-    previousHcvStatus?: number;
-    previousHbvStatus?: number;
-    artStatus?: number;
-    mmtStatus?: number;
-  };
-  remark?: string;
-  visits: Visit[];
-  visitCount: number;
-}
+type ClientView = 'search' | 'untested' | 'ns' | 'archived';
 
 // WP-07B: Untested clients interfaces
 interface UntestedClient {
