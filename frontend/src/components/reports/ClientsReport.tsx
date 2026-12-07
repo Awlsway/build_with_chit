@@ -1,8 +1,9 @@
 /**
- * Client Search & Details Component - Phase 7 WP-07A
+ * Client Search & Details Component - Phase 7 WP-07A and WP-07B
  *
  * Provides client search functionality and detailed client records:
- * - Search by name, MIS ID, address, or village
+ * - Search by name, MIS ID, address, or village (WP-07A)
+ * - Untested clients list with filters and CSV export (WP-07B)
  * - Results list with key identifiers
  * - Detail view with demographics, location, medical history, and visit records
  * - Automatic refresh when data changes
@@ -74,7 +75,36 @@ interface ClientDetails {
   visitCount: number;
 }
 
+// WP-07B: Untested clients interfaces
+interface UntestedClient {
+  ccode: string;
+  name: string;
+  age?: number;
+  gender: string;
+  address?: string;
+  wardVil?: number;
+  township?: number;
+  registrationDate?: string;
+  riskLevel: 'high' | 'medium' | 'low';
+  risk1?: number;
+  risk2?: number;
+}
+
+interface UntestedFilters {
+  age_min?: number;
+  age_max?: number;
+  gender?: string;
+  township?: number;
+  risk_level?: string;
+  sort_by?: string;
+  sort_order?: string;
+}
+
 export function ClientsReport() {
+  // View state
+  const [activeView, setActiveView] = useState<'search' | 'untested'>('search');
+
+  // Search state (WP-07A)
   const [query, setQuery] = useState('');
   const [searchResults, setSearchResults] = useState<ClientSearchResult[]>([]);
   const [selectedClient, setSelectedClient] = useState<ClientDetails | null>(null);
@@ -82,17 +112,38 @@ export function ClientsReport() {
   const [error, setError] = useState('');
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState('');
+
+  // Untested clients state (WP-07B)
+  const [untestedClients, setUntestedClients] = useState<UntestedClient[]>([]);
+  const [untestedLoading, setUntestedLoading] = useState(false);
+  const [untestedError, setUntestedError] = useState('');
+  const [filters, setFilters] = useState<UntestedFilters>({
+    sort_by: 'name',
+    sort_order: 'asc'
+  });
+
   const { version } = useSnapshotVersion();
 
   // Auto-refresh on data version change
   useEffect(() => {
     // Only re-search if we have an active query
-    if (query.trim()) {
+    if (activeView === 'search' && query.trim()) {
       handleSearch();
+    }
+    // Reload untested clients if on that view
+    if (activeView === 'untested') {
+      fetchUntestedClients();
     }
     // Clear selected client on data change
     setSelectedClient(null);
   }, [version]);
+
+  // Load untested clients on view change
+  useEffect(() => {
+    if (activeView === 'untested' && untestedClients.length === 0) {
+      fetchUntestedClients();
+    }
+  }, [activeView]);
 
   async function request(path: string, init?: RequestInit) {
     const baseURL = 'http://localhost:8000';
@@ -139,6 +190,72 @@ export function ClientsReport() {
     } finally {
       setDetailsLoading(false);
     }
+  }
+
+  // WP-07B: Fetch untested clients with filters
+  async function fetchUntestedClients() {
+    setUntestedLoading(true);
+    setUntestedError('');
+
+    try {
+      // Build query string from filters
+      const params = new URLSearchParams();
+      if (filters.age_min !== undefined) params.append('age_min', String(filters.age_min));
+      if (filters.age_max !== undefined) params.append('age_max', String(filters.age_max));
+      if (filters.gender) params.append('gender', filters.gender);
+      if (filters.township !== undefined) params.append('township', String(filters.township));
+      if (filters.risk_level) params.append('risk_level', filters.risk_level);
+      if (filters.sort_by) params.append('sort_by', filters.sort_by);
+      if (filters.sort_order) params.append('sort_order', filters.sort_order);
+
+      const result = await request(`/api/clients/untested?${params.toString()}`);
+      setUntestedClients(result.results || []);
+    } catch (e) {
+      setUntestedError(e instanceof Error ? e.message : String(e));
+      setUntestedClients([]);
+    } finally {
+      setUntestedLoading(false);
+    }
+  }
+
+  // WP-07B: Handle CSV export
+  async function handleExportCSV() {
+    try {
+      // Build query string from filters
+      const params = new URLSearchParams();
+      if (filters.age_min !== undefined) params.append('age_min', String(filters.age_min));
+      if (filters.age_max !== undefined) params.append('age_max', String(filters.age_max));
+      if (filters.gender) params.append('gender', filters.gender);
+      if (filters.township !== undefined) params.append('township', String(filters.township));
+      if (filters.risk_level) params.append('risk_level', filters.risk_level);
+      if (filters.sort_by) params.append('sort_by', filters.sort_by);
+      if (filters.sort_order) params.append('sort_order', filters.sort_order);
+
+      const url = `http://localhost:8000/api/clients/untested/export?${params.toString()}`;
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `untested_clients_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (e) {
+      setUntestedError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  // WP-07B: Update filters and reload
+  function updateFilters(newFilters: Partial<UntestedFilters>) {
+    setFilters(prev => ({ ...prev, ...newFilters }));
+  }
+
+  // Apply filters (after user clicks Apply button)
+  function applyFilters() {
+    fetchUntestedClients();
+  }
+
+  // Clear all filters
+  function clearFilters() {
+    setFilters({ sort_by: 'name', sort_order: 'asc' });
   }
 
   function handleBack() {
@@ -351,83 +468,299 @@ export function ClientsReport() {
   // Search view
   return (
     <div className="space-y-4">
-      {/* Search interface */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
-        <h2 className="text-lg sm:text-xl font-bold text-slate-900 mb-4">Client Search</h2>
-        <div className="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-            placeholder="Search by name, MIS ID, address, or village..."
-            className="flex-1 border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-h-[44px]"
-          />
-          <button
-            onClick={handleSearch}
-            disabled={loading || !query.trim()}
-            className="bg-indigo-600 text-white rounded-lg px-6 py-3 font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed min-h-[44px] sm:w-auto"
-          >
-            {loading ? 'Searching...' : 'Search'}
-          </button>
-        </div>
+      {/* Tab navigation */}
+      <div className="flex gap-2 border-b border-slate-200">
+        <button
+          onClick={() => setActiveView('search')}
+          className={`px-4 py-2 font-medium text-sm border-b-2 transition whitespace-nowrap ${
+            activeView === 'search'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+          }`}
+        >
+          Client Search
+        </button>
+        <button
+          onClick={() => setActiveView('untested')}
+          className={`px-4 py-2 font-medium text-sm border-b-2 transition whitespace-nowrap ${
+            activeView === 'untested'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+          }`}
+        >
+          Untested Clients
+        </button>
       </div>
 
-      {/* Loading state */}
-      {loading && <LoadingSpinner />}
-
-      {/* Error state */}
-      {error && <ErrorMessage message={error} />}
-
-      {/* Search results */}
-      {!loading && !error && searchResults.length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
-          <h3 className="text-lg font-bold text-slate-900 mb-4">
-            Search Results ({searchResults.length})
-          </h3>
-          <div className="space-y-2">
-            {searchResults.map((client) => (
+      {/* Search view (WP-07A) */}
+      {activeView === 'search' && (
+        <>
+          {/* Search interface */}
+          <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 mb-4">Client Search</h2>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                placeholder="Search by name, MIS ID, address, or village..."
+                className="flex-1 border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-h-[44px]"
+              />
               <button
-                key={client.ccode}
-                onClick={() => handleClientClick(client.ccode)}
-                className="w-full text-left border border-slate-200 rounded-lg p-4 hover:bg-slate-50 hover:border-indigo-300 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                onClick={handleSearch}
+                disabled={loading || !query.trim()}
+                className="bg-indigo-600 text-white rounded-lg px-6 py-3 font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed min-h-[44px] sm:w-auto"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                  <div>
-                    <p className="font-bold text-slate-900">{client.name}</p>
-                    <p className="text-sm text-slate-600">
-                      MIS ID: {client.ccode} • {client.gender}, {client.age ?? '?'} years
-                    </p>
-                  </div>
-                  <div className="text-sm text-slate-600">
-                    <p>{client.address ?? '-'}</p>
-                    {client.registrationDate && (
-                      <p className="text-xs">Registered: {formatDate(client.registrationDate)}</p>
-                    )}
-                  </div>
-                </div>
+                {loading ? 'Searching...' : 'Search'}
               </button>
-            ))}
+            </div>
           </div>
-        </div>
+
+          {/* Loading state */}
+          {loading && <LoadingSpinner />}
+
+          {/* Error state */}
+          {error && <ErrorMessage message={error} />}
+
+          {/* Search results */}
+          {!loading && !error && searchResults.length > 0 && (
+            <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
+              <h3 className="text-lg font-bold text-slate-900 mb-4">
+                Search Results ({searchResults.length})
+              </h3>
+              <div className="space-y-2">
+                {searchResults.map((client) => (
+                  <button
+                    key={client.ccode}
+                    onClick={() => handleClientClick(client.ccode)}
+                    className="w-full text-left border border-slate-200 rounded-lg p-4 hover:bg-slate-50 hover:border-indigo-300 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-slate-900">{client.name}</p>
+                        <p className="text-sm text-slate-600">
+                          MIS ID: {client.ccode} • {client.gender}, {client.age ?? '?'} years
+                        </p>
+                      </div>
+                      <div className="text-sm text-slate-600">
+                        <p>{client.address ?? '-'}</p>
+                        {client.registrationDate && (
+                          <p className="text-xs">Registered: {formatDate(client.registrationDate)}</p>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Empty state */}
+          {!loading && !error && query.trim() && searchResults.length === 0 && (
+            <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
+              <p className="text-slate-600">No clients found matching "{query}"</p>
+            </div>
+          )}
+
+          {/* Details loading state */}
+          {detailsLoading && (
+            <div className="bg-white border border-slate-200 rounded-xl p-8">
+              <LoadingSpinner />
+            </div>
+          )}
+
+          {/* Details error state */}
+          {detailsError && <ErrorMessage message={detailsError} />}
+        </>
       )}
 
-      {/* Empty state */}
-      {!loading && !error && query.trim() && searchResults.length === 0 && (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
-          <p className="text-slate-600">No clients found matching "{query}"</p>
-        </div>
-      )}
+      {/* Untested clients view (WP-07B) */}
+      {activeView === 'untested' && (
+        <>
+          {/* Filters and controls */}
+          <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">Untested Clients</h2>
+              <button
+                onClick={handleExportCSV}
+                disabled={untestedClients.length === 0}
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed min-h-[44px]"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Export CSV
+              </button>
+            </div>
 
-      {/* Details loading state */}
-      {detailsLoading && (
-        <div className="bg-white border border-slate-200 rounded-xl p-8">
-          <LoadingSpinner />
-        </div>
-      )}
+            {/* Filter controls */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {/* Age range */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Min Age</label>
+                <input
+                  type="number"
+                  value={filters.age_min ?? ''}
+                  onChange={(e) => updateFilters({ age_min: e.target.value ? parseInt(e.target.value) : undefined })}
+                  placeholder="0"
+                  min="0"
+                  max="120"
+                  className="w-full border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-h-[44px]"
+                />
+              </div>
 
-      {/* Details error state */}
-      {detailsError && <ErrorMessage message={detailsError} />}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Max Age</label>
+                <input
+                  type="number"
+                  value={filters.age_max ?? ''}
+                  onChange={(e) => updateFilters({ age_max: e.target.value ? parseInt(e.target.value) : undefined })}
+                  placeholder="120"
+                  min="0"
+                  max="120"
+                  className="w-full border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-h-[44px]"
+                />
+              </div>
+
+              {/* Gender */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Gender</label>
+                <select
+                  value={filters.gender ?? ''}
+                  onChange={(e) => updateFilters({ gender: e.target.value || undefined })}
+                  className="w-full border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-h-[44px]"
+                >
+                  <option value="">All</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              {/* Risk level */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Risk Level</label>
+                <select
+                  value={filters.risk_level ?? ''}
+                  onChange={(e) => updateFilters({ risk_level: e.target.value || undefined })}
+                  className="w-full border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-h-[44px]"
+                >
+                  <option value="">All</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Sort controls */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">Sort By</label>
+                <select
+                  value={filters.sort_by ?? 'name'}
+                  onChange={(e) => updateFilters({ sort_by: e.target.value })}
+                  className="w-full border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-h-[44px]"
+                >
+                  <option value="name">Name</option>
+                  <option value="age">Age</option>
+                  <option value="township">Township</option>
+                  <option value="risk">Risk Level</option>
+                </select>
+              </div>
+
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">Order</label>
+                <select
+                  value={filters.sort_order ?? 'asc'}
+                  onChange={(e) => updateFilters({ sort_order: e.target.value })}
+                  className="w-full border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-h-[44px]"
+                >
+                  <option value="asc">Ascending</option>
+                  <option value="desc">Descending</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex gap-3">
+              <button
+                onClick={applyFilters}
+                disabled={untestedLoading}
+                className="bg-indigo-600 text-white rounded-lg px-6 py-2 font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed min-h-[44px]"
+              >
+                {untestedLoading ? 'Loading...' : 'Apply Filters'}
+              </button>
+              <button
+                onClick={() => { clearFilters(); fetchUntestedClients(); }}
+                disabled={untestedLoading}
+                className="border border-slate-300 text-slate-700 rounded-lg px-6 py-2 font-medium hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 transition-colors disabled:bg-slate-100 disabled:cursor-not-allowed min-h-[44px]"
+              >
+                Clear Filters
+              </button>
+            </div>
+          </div>
+
+          {/* Loading state */}
+          {untestedLoading && <LoadingSpinner />}
+
+          {/* Error state */}
+          {untestedError && <ErrorMessage message={untestedError} />}
+
+          {/* Untested clients list */}
+          {!untestedLoading && !untestedError && untestedClients.length > 0 && (
+            <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
+              <h3 className="text-lg font-bold text-slate-900 mb-4">
+                Untested Clients ({untestedClients.length})
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-sm">
+                  <thead className="bg-slate-50 border-b border-slate-200">
+                    <tr>
+                      <th className="p-3 text-left font-medium">Name</th>
+                      <th className="p-3 text-left font-medium">MIS ID</th>
+                      <th className="p-3 text-left font-medium">Age</th>
+                      <th className="p-3 text-left font-medium">Gender</th>
+                      <th className="p-3 text-left font-medium">Township</th>
+                      <th className="p-3 text-left font-medium">Risk Level</th>
+                      <th className="p-3 text-left font-medium">Registration</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {untestedClients.map((client) => (
+                      <tr key={client.ccode} className="border-b border-slate-100 hover:bg-slate-50">
+                        <td className="p-3 font-medium">{client.name}</td>
+                        <td className="p-3">{client.ccode}</td>
+                        <td className="p-3">{client.age ?? '-'}</td>
+                        <td className="p-3">{client.gender}</td>
+                        <td className="p-3">{client.township ?? '-'}</td>
+                        <td className="p-3">
+                          <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
+                            client.riskLevel === 'high' ? 'bg-rose-100 text-rose-800' :
+                            client.riskLevel === 'medium' ? 'bg-amber-100 text-amber-800' :
+                            'bg-slate-100 text-slate-800'
+                          }`}>
+                            {client.riskLevel}
+                          </span>
+                        </td>
+                        <td className="p-3 text-xs">{formatDate(client.registrationDate)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Empty state */}
+          {!untestedLoading && !untestedError && untestedClients.length === 0 && (
+            <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
+              <p className="text-slate-600">No untested clients found with the current filters.</p>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
