@@ -6,9 +6,9 @@ from datetime import date, timedelta
 import pytest
 import bcrypt
 
-from backend.app.services.supervision.supervision_storage import init_supervision_db
-from backend.app.services.supervision.repository import SupervisionRepository
-from backend.app.services.supervision.service import (
+from app.services.supervision.supervision_storage import init_supervision_db
+from app.services.supervision.repository import SupervisionRepository
+from app.services.supervision.service import (
     SupervisionService,
     ValidationError,
     AuthorizationError,

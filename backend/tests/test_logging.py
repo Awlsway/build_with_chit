@@ -2,7 +2,7 @@
 import logging
 import pytest
 
-from backend.app.core.logging import (
+from app.core.logging import (
     redact_sensitive, SENSITIVE_FIELDS,
     setup_logging, get_logger, LogContext
 )

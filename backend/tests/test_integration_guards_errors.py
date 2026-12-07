@@ -3,8 +3,8 @@ import tempfile
 from pathlib import Path
 import pytest
 
-from backend.app.main_v2 import create_app
-from backend.app.core.config import Config, AppConfig, StorageConfig
+from app.main_v2 import create_app
+from app.core.config import Config, AppConfig, StorageConfig
 
 
 def test_api_errors_structured(tmp_path):

@@ -7,12 +7,12 @@ import tempfile
 from pathlib import Path
 from datetime import datetime
 
-from backend.app.services.documents.storage import (
+from app.services.documents.storage import (
     init_documents_storage,
     get_documents_db_connection,
     get_schema_version,
 )
-from backend.app.services.documents.service import (
+from app.services.documents.service import (
     list_documents,
     search_documents,
     get_document_by_id,

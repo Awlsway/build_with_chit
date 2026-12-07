@@ -8,7 +8,7 @@ import time
 from datetime import datetime
 from unittest.mock import Mock, patch
 
-from backend.app.services.data_sources import (
+from app.services.data_sources import (
     DataSnapshot,
     create_empty_snapshot,
     StateManager,

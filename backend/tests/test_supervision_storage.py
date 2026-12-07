@@ -4,7 +4,7 @@ from pathlib import Path
 import sqlite3
 import pytest
 
-from backend.app.services.supervision.supervision_storage import (
+from app.services.supervision.supervision_storage import (
     init_supervision_db,
     get_schema_version,
     SupervisionSchemaVersion

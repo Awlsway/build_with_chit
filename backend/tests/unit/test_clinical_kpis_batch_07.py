@@ -5,7 +5,7 @@ Tests HCV and TB referral/treatment calculations across risk groups.
 
 import pytest
 from datetime import datetime
-from backend.app.services.clinical.kpis.batch_07 import (
+from app.services.clinical.kpis.batch_07 import (
     calculate_r_no_61,
     calculate_r_no_62,
     calculate_r_no_63,

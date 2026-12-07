@@ -5,7 +5,7 @@ Tests expiry window calculation, severity determination, and alert generation.
 
 import pytest
 from datetime import datetime
-from backend.app.services.logistics.expiry import (
+from app.services.logistics.expiry import (
     get_six_month_window,
     calculate_months_until_expiry,
     determine_expiry_severity,
@@ -13,7 +13,7 @@ from backend.app.services.logistics.expiry import (
     track_expiry_for_item,
     track_expiry
 )
-from backend.app.services.logistics.alerts import (
+from app.services.logistics.alerts import (
     generate_low_stock_alerts,
     generate_expiry_alerts,
     generate_all_alerts,

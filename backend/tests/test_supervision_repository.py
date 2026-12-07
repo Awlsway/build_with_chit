@@ -4,8 +4,8 @@ from pathlib import Path
 from datetime import date
 import pytest
 
-from backend.app.services.supervision.supervision_storage import init_supervision_db
-from backend.app.services.supervision.repository import SupervisionRepository
+from app.services.supervision.supervision_storage import init_supervision_db
+from app.services.supervision.repository import SupervisionRepository
 
 
 @pytest.fixture
