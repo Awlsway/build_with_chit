@@ -8,4 +8,5 @@ pytest==9.0.3
 pydantic==2.13.3
 starlette==1.0.0
 openpyxl==3.1.5
+python-multipart==0.0.20
 tomli==2.2.1; python_version < "3.11"

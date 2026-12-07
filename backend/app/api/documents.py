@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile, File, Form
 from pydantic import BaseModel
 
-from ..core.guards import get_current_user
+from ..core.guards import get_current_user, require_admin
 from ..core.audit import log_audit_event, AuditAction, AuditResult
 from ..services.documents.service import (
     list_documents,
