@@ -23,7 +23,7 @@ def tmp_config(tmp_path):
     return Config(
         storage=StorageConfig(root=tmp_path),
         source=SourceConfig(mis_path=None, lmis_path=None),
-        app=AppConfig(reporting_year=2026, adapter='ado')
+        app=AppConfig(reporting_year=2026, adapter='ado-ace16')
     )
 
 

@@ -16,6 +16,7 @@ from ..core.guards import require_clinical_access, require_admin
 from ..core.errors import ErrorCode
 from ..core.config import get_config
 from ..services.data_sources import get_state_manager
+from ..api.config_api import get_reporting_year
 
 # Service imports
 from ..services.clinical.engine import calculate_batch
@@ -182,6 +183,7 @@ def _format_timestamp() -> str:
 @router.get('/data', response_model=ClinicalDataResponse)
 def get_clinical_data(
     period: Literal['annual', 'jan-jun', 'jul-dec'] = Query('annual', description="Reporting period"),
+    year: Optional[int] = Query(None, ge=2020, le=2030, description="Reporting year (default: current configured year)"),
     user: dict = Depends(require_clinical_access)
 ) -> ClinicalDataResponse:
     """Get clinical KPI data (all 98 indicators).
@@ -202,9 +204,9 @@ def get_clinical_data(
     if not snapshot.has_mis():
         _raise_source_unavailable("MIS")
 
-    # Get reporting year from config
-    config = get_config()
-    year = config.app.reporting_year
+    # Get reporting year (use provided year or runtime configured year)
+    if year is None:
+        year = get_reporting_year()
 
     # Extract cutoff date from snapshot
     cutoff_date = None
@@ -383,6 +385,7 @@ def get_logistics_data(
 def get_cross_checks_data(
     reconciliation_month: Optional[str] = Query(None, description="Month for CCIDs 51-63 (format: YYYY-MM)"),
     period: Literal['annual', 'jan-jun', 'jul-dec'] = Query('annual', description="Period for cumulative checks"),
+    year: Optional[int] = Query(None, ge=2020, le=2030, description="Reporting year (default: current configured year)"),
     user: dict = Depends(require_clinical_access)
 ) -> CrossChecksResponse:
     """Get cross-check audit data (60 rules).
@@ -407,9 +410,9 @@ def get_cross_checks_data(
     if not snapshot.has_pair():
         _raise_source_unavailable("MIS and LMIS")
 
-    # Get reporting year from config
-    config = get_config()
-    year = config.app.reporting_year
+    # Get reporting year (use provided year or runtime configured year)
+    if year is None:
+        year = get_reporting_year()
 
     try:
         # Run all cross-checks

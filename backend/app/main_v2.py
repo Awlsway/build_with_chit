@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 from typing import Literal, Optional
 from fastapi import FastAPI, Request, Response, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
@@ -27,6 +28,8 @@ from .services.reach import calculate_reach
 from .api.data_sources import router as data_sources_router
 from .api.data_sources_status import router as data_sources_status_router
 from .api.calculations import router as calculations_router
+from .api.config_api import router as config_router
+from .api.exports import router as exports_router
 from .services.data_sources import get_data_loader, get_state_manager
 from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
 
@@ -53,6 +56,22 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         config = get_config()
 
     app = FastAPI(title='LAN Dashboard', docs_url=None, redoc_url=None)
+
+    # Configure CORS for frontend development
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            "http://localhost:5176",
+            "http://localhost:5178",
+            "http://127.0.0.1:5173",
+            "http://127.0.0.1:5176",
+            "http://127.0.0.1:5178"
+        ],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     # Log configuration (secrets redacted)
     log_config_loaded(logger, {
@@ -584,10 +603,12 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     # Legacy Phase 1/2 /api/data handler removed - replaced by Phase 5 calculations router
     # Phase 5 calculations_router (line 615) provides complete clinical data with all 98 KPIs
 
-    # Include API routers (Phase 4)
+    # Include API routers (Phase 4, Phase 6)
     app.include_router(data_sources_router, prefix='/api', tags=['data-sources'])
     app.include_router(data_sources_status_router, prefix='/api', tags=['data-sources'])
     app.include_router(calculations_router, prefix='/api', tags=['calculations'])
+    app.include_router(config_router, prefix='/api/config', tags=['config'])
+    app.include_router(exports_router, tags=['exports'])  # Phase 6 WP-06G: Export functionality
 
     if service_control is not None:
         app.include_router(service_control)
@@ -599,3 +620,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         app.mount('/', StaticFiles(directory=frontend, html=True), name='frontend')
 
     return app
+
+
+# Module-level app instance for uvicorn
+app = create_app()
