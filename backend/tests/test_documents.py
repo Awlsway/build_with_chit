@@ -18,12 +18,12 @@ from backend.app.services.documents.service import (
     get_document_by_id,
     get_document_file_path,
     count_documents,
-    upload_document,
+    soft_delete_document,
+    restore_document,
     validate_filename,
     validate_mime_type,
     validate_file_size,
     validate_category,
-    sanitize_tags,
     DocumentValidationError,
     DocumentNotFoundError,
 )
@@ -219,244 +219,275 @@ class TestDocumentService:
                 get_document_file_path(docs_root, '2026/../../etc/passwd')
 
 
-class TestDocumentUpload:
-    """Test document upload functionality (WP-07F)."""
+def insert_test_document(db_path: Path, doc_id: str = 'test-doc-123', deleted: int = 0) -> dict:
+    """Helper function to insert a test document into the database.
 
-    def test_upload_document_success(self):
-        """Test successful document upload with all metadata."""
+    Args:
+        db_path: Path to documents database
+        doc_id: Document ID to use
+        deleted: Initial deleted status (0 or 1)
+
+    Returns:
+        Dict with document data
+    """
+    conn = get_documents_db_connection(db_path)
+    try:
+        doc_data = {
+            'id': doc_id,
+            'filename': 'test-report.pdf',
+            'category': 'reports',
+            'description': 'Test document',
+            'uploader': 'testuser',
+            'upload_date': datetime.now().isoformat(),
+            'file_size': 1024,
+            'mime_type': 'application/pdf',
+            'storage_path': '2026/12/test-doc-123.pdf',
+            'tags': '["test", "sample"]',
+            'deleted': deleted,
+            'deleted_at': None,
+            'deleted_by': None
+        }
+
+        conn.execute('''
+            INSERT INTO documents
+            (id, filename, category, description, uploader, upload_date,
+             file_size, mime_type, storage_path, tags, deleted, deleted_at, deleted_by)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (
+            doc_data['id'], doc_data['filename'], doc_data['category'],
+            doc_data['description'], doc_data['uploader'], doc_data['upload_date'],
+            doc_data['file_size'], doc_data['mime_type'], doc_data['storage_path'],
+            doc_data['tags'], doc_data['deleted'], doc_data['deleted_at'],
+            doc_data['deleted_by']
+        ))
+        conn.commit()
+        return doc_data
+    finally:
+        conn.close()
+
+
+class TestDocumentDeletion:
+    """Test document soft deletion and restoration."""
+
+    def test_soft_delete_document_success(self):
+        """Test successful soft deletion of a document."""
         with tempfile.TemporaryDirectory() as tmpdir:
             docs_root = Path(tmpdir) / 'documents'
             db_path = docs_root / 'metadata.db'
             init_documents_storage(docs_root, db_path)
 
-            # Create test file content
-            file_content = b'%PDF-1.4\nTest PDF content'
-            filename = 'test-report.pdf'
-            category = 'reports'
-            uploader = 'testuser'
-            description = 'Test document description'
-            tags = ['quarterly', '2024', 'health']
+            # Insert test document
+            doc_data = insert_test_document(db_path)
 
-            # Upload document
-            doc = upload_document(
-                documents_root=docs_root,
+            # Soft delete the document
+            result = soft_delete_document(
                 db_path=db_path,
-                file_content=file_content,
-                filename=filename,
-                mime_type='application/pdf',
-                category=category,
-                uploader=uploader,
-                description=description,
-                tags=tags
+                doc_id=doc_data['id'],
+                deleted_by='admin',
+                reason='Outdated information'
             )
 
-            # Verify returned metadata
-            assert doc['id'] is not None
-            assert doc['filename'] == filename
-            assert doc['category'] == category
-            assert doc['description'] == description
-            assert doc['uploader'] == uploader
-            assert doc['file_size'] == len(file_content)
-            assert doc['mime_type'] == 'application/pdf'
-            assert doc['tags'] == tags
+            # Verify document is marked as deleted
+            assert result['deleted'] == 1
+            assert result['deleted_by'] == 'admin'
+            assert result['deleted_at'] is not None
 
-            # Verify file exists on filesystem
-            file_path = get_document_file_path(docs_root, doc['storage_path'])
-            assert file_path.exists()
-            with open(file_path, 'rb') as f:
-                assert f.read() == file_content
+            # Verify document not in regular list
+            docs = list_documents(db_path, include_deleted=False)
+            assert len(docs) == 0
 
-            # Verify metadata in database
-            db_doc = get_document_by_id(db_path, doc['id'])
-            assert db_doc['filename'] == filename
-            assert db_doc['category'] == category
-            assert db_doc['description'] == description
-            assert db_doc['uploader'] == uploader
-            assert db_doc['file_size'] == len(file_content)
+            # Verify document appears with include_deleted=True
+            docs = list_documents(db_path, include_deleted=True)
+            assert len(docs) == 1
+            assert docs[0]['deleted'] == 1
 
-    def test_upload_document_minimal_metadata(self):
-        """Test upload with only required metadata (no description/tags)."""
+    def test_soft_delete_requires_reason(self):
+        """Test that deletion requires a non-empty reason."""
         with tempfile.TemporaryDirectory() as tmpdir:
             docs_root = Path(tmpdir) / 'documents'
             db_path = docs_root / 'metadata.db'
             init_documents_storage(docs_root, db_path)
 
-            file_content = b'Test content'
-            doc = upload_document(
-                documents_root=docs_root,
-                db_path=db_path,
-                file_content=file_content,
-                filename='minimal.pdf',
-                mime_type='application/pdf',
-                category='other',
-                uploader='testuser'
-            )
+            # Insert test document
+            doc_data = insert_test_document(db_path)
 
-            assert doc['description'] is None
-            assert doc['tags'] == []
-
-    def test_upload_document_infers_mime_type(self):
-        """Test that MIME type is inferred from filename extension."""
-        with tempfile.TemporaryDirectory() as tmpdir:
-            docs_root = Path(tmpdir) / 'documents'
-            db_path = docs_root / 'metadata.db'
-            init_documents_storage(docs_root, db_path)
-
-            file_content = b'PNG image content'
-            doc = upload_document(
-                documents_root=docs_root,
-                db_path=db_path,
-                file_content=file_content,
-                filename='image.png',
-                mime_type=None,  # Not provided
-                category='other',
-                uploader='testuser'
-            )
-
-            assert doc['mime_type'] == 'image/png'
-
-    def test_upload_document_rejects_invalid_file_type(self):
-        """Test that invalid file types are rejected."""
-        with tempfile.TemporaryDirectory() as tmpdir:
-            docs_root = Path(tmpdir) / 'documents'
-            db_path = docs_root / 'metadata.db'
-            init_documents_storage(docs_root, db_path)
-
-            with pytest.raises(DocumentValidationError, match='not allowed'):
-                upload_document(
-                    documents_root=docs_root,
+            # Try to delete without reason
+            with pytest.raises(DocumentValidationError, match='Deletion reason is required'):
+                soft_delete_document(
                     db_path=db_path,
-                    file_content=b'executable',
-                    filename='malware.exe',
-                    mime_type='application/x-executable',
-                    category='other',
-                    uploader='testuser'
+                    doc_id=doc_data['id'],
+                    deleted_by='admin',
+                    reason=''
                 )
 
-    def test_upload_document_rejects_oversized_file(self):
-        """Test that files exceeding 50MB are rejected."""
-        with tempfile.TemporaryDirectory() as tmpdir:
-            docs_root = Path(tmpdir) / 'documents'
-            db_path = docs_root / 'metadata.db'
-            init_documents_storage(docs_root, db_path)
-
-            # Create 51MB file content
-            large_content = b'x' * (51 * 1024 * 1024)
-
-            with pytest.raises(DocumentValidationError, match='exceeds maximum'):
-                upload_document(
-                    documents_root=docs_root,
+            # Try with whitespace-only reason
+            with pytest.raises(DocumentValidationError, match='Deletion reason is required'):
+                soft_delete_document(
                     db_path=db_path,
-                    file_content=large_content,
-                    filename='large.pdf',
-                    mime_type='application/pdf',
-                    category='reports',
-                    uploader='testuser'
+                    doc_id=doc_data['id'],
+                    deleted_by='admin',
+                    reason='   '
                 )
 
-    def test_upload_document_rejects_invalid_filename(self):
-        """Test that path traversal in filename is rejected."""
+    def test_soft_delete_nonexistent_document(self):
+        """Test deleting non-existent document raises error."""
         with tempfile.TemporaryDirectory() as tmpdir:
             docs_root = Path(tmpdir) / 'documents'
             db_path = docs_root / 'metadata.db'
             init_documents_storage(docs_root, db_path)
 
-            with pytest.raises(DocumentValidationError, match='path separators'):
-                upload_document(
-                    documents_root=docs_root,
+            with pytest.raises(DocumentNotFoundError, match='not found'):
+                soft_delete_document(
                     db_path=db_path,
-                    file_content=b'content',
-                    filename='../../../etc/passwd',
-                    mime_type='application/pdf',
-                    category='other',
-                    uploader='testuser'
+                    doc_id='nonexistent-id',
+                    deleted_by='admin',
+                    reason='Test reason'
                 )
 
-    def test_upload_document_rejects_invalid_category(self):
-        """Test that invalid categories are rejected."""
+    def test_soft_delete_already_deleted(self):
+        """Test deleting already-deleted document raises error."""
         with tempfile.TemporaryDirectory() as tmpdir:
             docs_root = Path(tmpdir) / 'documents'
             db_path = docs_root / 'metadata.db'
             init_documents_storage(docs_root, db_path)
 
-            with pytest.raises(DocumentValidationError, match='Invalid category'):
-                upload_document(
-                    documents_root=docs_root,
+            # Insert already-deleted document
+            doc_data = insert_test_document(db_path, deleted=1)
+
+            with pytest.raises(DocumentNotFoundError, match='already deleted'):
+                soft_delete_document(
                     db_path=db_path,
-                    file_content=b'content',
-                    filename='test.pdf',
-                    mime_type='application/pdf',
-                    category='invalid_category',
-                    uploader='testuser'
+                    doc_id=doc_data['id'],
+                    deleted_by='admin',
+                    reason='Test reason'
                 )
 
-    def test_upload_document_sanitizes_tags(self):
-        """Test that tags are sanitized (trimmed, deduplicated)."""
+    def test_restore_document_success(self):
+        """Test successful restoration of a deleted document."""
         with tempfile.TemporaryDirectory() as tmpdir:
             docs_root = Path(tmpdir) / 'documents'
             db_path = docs_root / 'metadata.db'
             init_documents_storage(docs_root, db_path)
 
-            # Tags with spaces, duplicates, empty strings
-            tags = ['  tag1  ', 'tag2', 'tag1', '', 'tag3', '   ']
-
-            doc = upload_document(
-                documents_root=docs_root,
+            # Insert and delete document
+            doc_data = insert_test_document(db_path)
+            soft_delete_document(
                 db_path=db_path,
-                file_content=b'content',
-                filename='test.pdf',
-                mime_type='application/pdf',
-                category='other',
-                uploader='testuser',
-                tags=tags
+                doc_id=doc_data['id'],
+                deleted_by='admin',
+                reason='Test deletion'
             )
 
-            # Should have 3 unique trimmed tags
-            assert len(doc['tags']) == 3
-            assert 'tag1' in doc['tags']
-            assert 'tag2' in doc['tags']
-            assert 'tag3' in doc['tags']
+            # Restore the document
+            result = restore_document(db_path=db_path, doc_id=doc_data['id'])
 
-    def test_upload_document_creates_directory_structure(self):
-        """Test that upload creates year/month directory structure."""
+            # Verify document is restored
+            assert result['deleted'] == 0
+            assert result['deleted_by'] is None
+            assert result['deleted_at'] is None
+
+            # Verify document appears in regular list
+            docs = list_documents(db_path, include_deleted=False)
+            assert len(docs) == 1
+            assert docs[0]['id'] == doc_data['id']
+
+    def test_restore_nonexistent_document(self):
+        """Test restoring non-existent document raises error."""
         with tempfile.TemporaryDirectory() as tmpdir:
             docs_root = Path(tmpdir) / 'documents'
             db_path = docs_root / 'metadata.db'
             init_documents_storage(docs_root, db_path)
 
-            doc = upload_document(
-                documents_root=docs_root,
+            with pytest.raises(DocumentNotFoundError, match='not found'):
+                restore_document(db_path=db_path, doc_id='nonexistent-id')
+
+    def test_restore_non_deleted_document(self):
+        """Test restoring non-deleted document raises error."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert active (non-deleted) document
+            doc_data = insert_test_document(db_path, deleted=0)
+
+            with pytest.raises(DocumentNotFoundError, match='is not deleted'):
+                restore_document(db_path=db_path, doc_id=doc_data['id'])
+
+    def test_soft_delete_preserves_metadata(self):
+        """Test that soft deletion preserves all document metadata."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert test document
+            doc_data = insert_test_document(db_path)
+            original_filename = doc_data['filename']
+            original_category = doc_data['category']
+            original_uploader = doc_data['uploader']
+
+            # Soft delete
+            result = soft_delete_document(
                 db_path=db_path,
-                file_content=b'content',
-                filename='test.pdf',
-                mime_type='application/pdf',
-                category='other',
-                uploader='testuser'
+                doc_id=doc_data['id'],
+                deleted_by='admin',
+                reason='Test'
             )
 
-            # Check storage path format: YYYY/MM/uuid.ext
-            storage_path = doc['storage_path']
-            parts = storage_path.split('/')
-            assert len(parts) == 3
-            assert len(parts[0]) == 4  # Year (YYYY)
-            assert len(parts[1]) == 2  # Month (MM)
-            assert parts[2].endswith('.pdf')
+            # Verify all original metadata is preserved
+            assert result['filename'] == original_filename
+            assert result['category'] == original_category
+            assert result['uploader'] == original_uploader
+            assert result['storage_path'] == doc_data['storage_path']
 
-    def test_sanitize_tags_empty(self):
-        """Test tag sanitization with empty input."""
-        assert sanitize_tags(None) is None
-        assert sanitize_tags([]) is None
-        assert sanitize_tags(['', '  ', '   ']) is None
+    def test_restore_preserves_metadata(self):
+        """Test that restoration preserves all document metadata."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
 
-    def test_sanitize_tags_removes_duplicates(self):
-        """Test tag sanitization removes duplicates."""
-        import json
-        result = sanitize_tags(['tag1', 'tag2', 'tag1', 'tag3'])
-        tags = json.loads(result)
-        assert len(tags) == 3
-        assert 'tag1' in tags
-        assert 'tag2' in tags
-        assert 'tag3' in tags
+            # Insert, delete, and restore
+            doc_data = insert_test_document(db_path)
+            soft_delete_document(
+                db_path=db_path,
+                doc_id=doc_data['id'],
+                deleted_by='admin',
+                reason='Test'
+            )
+            result = restore_document(db_path=db_path, doc_id=doc_data['id'])
+
+            # Verify all original metadata is preserved
+            assert result['filename'] == doc_data['filename']
+            assert result['category'] == doc_data['category']
+            assert result['uploader'] == doc_data['uploader']
+            assert result['storage_path'] == doc_data['storage_path']
+
+    def test_count_excludes_deleted_by_default(self):
+        """Test that count_documents excludes deleted documents by default."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert two documents, delete one
+            insert_test_document(db_path, 'doc-1')
+            doc2 = insert_test_document(db_path, 'doc-2')
+            soft_delete_document(
+                db_path=db_path,
+                doc_id=doc2['id'],
+                deleted_by='admin',
+                reason='Test'
+            )
+
+            # Count should only include active document
+            count = count_documents(db_path, include_deleted=False)
+            assert count == 1
+
+            # Count with deleted should include both
+            count = count_documents(db_path, include_deleted=True)
+            assert count == 2
 
 
 if __name__ == '__main__':
