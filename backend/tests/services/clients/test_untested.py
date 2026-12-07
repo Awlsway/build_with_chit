@@ -1,7 +1,7 @@
 """Tests for untested clients service - WP-07B."""
 import pytest
 from unittest.mock import Mock
-from backend.app.services.clients.untested import (
+from app.services.clients.untested import (
     get_untested_clients,
     generate_untested_csv,
     _matches_filters,
