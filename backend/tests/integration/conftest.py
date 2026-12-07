@@ -134,6 +134,143 @@ def mock_mis_data():
 
 
 @pytest.fixture
+def phase1_mis_data():
+    """Phase 1 verified MIS schema data for WP-07A client tests.
+
+    Uses actual Phase 1 ADO schema field names:
+    - CCode (MIS ID)
+    - CName (client name)
+    - RDate (registration date)
+    - Genders (int: 1=Male, 2=Female)
+    - Age (int)
+    """
+    return {
+        '01Client': [
+            {
+                'CCode': 'TEST001',
+                'CName': 'Test Client One',
+                'RDate': datetime(2026, 1, 15),
+                'Genders': 1,  # Male
+                'Age': 35,
+                'Address': '123 Main St, Phone: 09123456789',
+                'WardVil': 1,
+                'Township': 10,
+                'PSite': 'Site A',
+                'PYear': 2026,
+                'SPoint': 1,
+                'Status': 1,
+                'Risk1': 1,
+                'Risk2': 0,
+                'Marrital': 2,  # Married
+                'Race': 1,
+                'Religion': 1,
+                'Education': 3,
+                'Occupation': 2,
+                'Previous HTC Status': 1,
+                'Previous HCV Status': 0,
+                'Previous HBV Status': 0,
+                'ART Status': 0,
+                'MMT Status': 1,
+                'Remark': 'Test remark for client one'
+            },
+            {
+                'CCode': 'TEST002',
+                'CName': 'Test Client Two',
+                'RDate': datetime(2026, 3, 20),
+                'Genders': 2,  # Female
+                'Age': 28,
+                'Address': '456 Oak Ave',
+                'WardVil': 2,
+                'Township': 10,
+                'PSite': 'Site B',
+                'PYear': 2026,
+                'SPoint': 2,
+                'Status': 1,
+                'Risk1': 1,
+                'Risk2': 0,
+                'Marrital': 1,  # Single
+                'Race': 1,
+                'Religion': 2,
+                'Education': 2,
+                'Occupation': 3,
+                'Previous HTC Status': 0,
+                'Previous HCV Status': 0,
+                'Previous HBV Status': 0,
+                'ART Status': 0,
+                'MMT Status': 0,
+                'Remark': None
+            },
+            {
+                'CCode': 'TEST003',
+                'CName': 'Test Client Three',
+                'RDate': datetime(2026, 8, 10),
+                'Genders': 1,  # Male
+                'Age': 42,
+                'Address': '789 Elm Rd',
+                'WardVil': 1,
+                'Township': 11,
+                'PSite': 'Site A',
+                'PYear': 2026,
+                'SPoint': 1,
+                'Status': 1,
+                'Risk1': 1,
+                'Risk2': 0,
+                'Marrital': 2,
+                'Race': 1,
+                'Religion': 1,
+                'Education': 4,
+                'Occupation': 1,
+                'Previous HTC Status': 1,
+                'Previous HCV Status': 1,
+                'Previous HBV Status': 0,
+                'ART Status': 1,
+                'MMT Status': 1,
+                'Remark': None
+            }
+        ],
+        '02IService': [
+            {
+                'CCode': 'TEST001',
+                'SDate': datetime(2026, 1, 15),
+                'SType': 1,
+                'SPoint': 1,
+                'Township': 10,
+                'PSite': 'Site A',
+                'Remark': 'First visit'
+            },
+            {
+                'CCode': 'TEST001',
+                'SDate': datetime(2026, 2, 20),
+                'SType': 2,
+                'SPoint': 1,
+                'Township': 10,
+                'PSite': 'Site A',
+                'Remark': 'Follow-up'
+            },
+            {
+                'CCode': 'TEST002',
+                'SDate': datetime(2026, 3, 20),
+                'SType': 1,
+                'SPoint': 2,
+                'Township': 10,
+                'PSite': 'Site B',
+                'Remark': None
+            },
+            {
+                'CCode': 'TEST003',
+                'SDate': datetime(2026, 8, 10),
+                'SType': 1,
+                'SPoint': 1,
+                'Township': 11,
+                'PSite': 'Site A',
+                'Remark': 'Initial registration'
+            }
+        ],
+        '05HIV': []  # Required for MIS shape validation
+    }
+
+
+@pytest.fixture
 def mock_mis_evidence():
     """Minimal mock MIS evidence."""
     return {
@@ -253,3 +390,33 @@ def client_mis_only(test_app, mock_mis_data, mock_mis_evidence):
 def perf_client_with_data(client_officer_with_data):
     """Alias for performance testing (same as officer_with_data)."""
     return client_officer_with_data
+
+
+@pytest.fixture
+def client_officer_with_phase1_mis(test_app, phase1_mis_data):
+    """TestClient authenticated as officer with Phase 1 verified MIS schema data.
+
+    For WP-07A client search and details tests.
+    Uses actual Phase 1 ADO field names (CCode, CName, RDate, Genders, etc.).
+    """
+    # Load only MIS data (clients don't need LMIS)
+    state_manager = get_state_manager()
+
+    snapshot = DataSnapshot(
+        version=1,
+        timestamp=datetime.now(),
+        mis_data=phase1_mis_data,
+        lmis_data=None,
+        mis_evidence={'sha256': 'test_phase1_mis', 'schema': {}, 'counts': {'01Client': 3}, 'warnings': []},
+        lmis_evidence=None,
+        cutoff=None
+    )
+
+    state_manager.swap_snapshot(snapshot)
+
+    # Authenticate
+    client = TestClient(test_app)
+    response = client.post('/api/login', json={'username': 'officer1', 'password': 'officer_pass'})
+    assert response.status_code == 200
+
+    return client
