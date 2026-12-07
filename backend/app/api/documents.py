@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
 
-from ..core.guards import get_current_user
+from ..core.guards import get_current_user, require_admin
 from ..core.audit import log_audit_event, AuditAction, AuditResult
 from ..services.documents.service import (
     list_documents,
@@ -15,6 +15,8 @@ from ..services.documents.service import (
     get_document_by_id,
     get_document_file_path,
     count_documents,
+    soft_delete_document,
+    restore_document,
     DocumentNotFoundError,
     DocumentValidationError,
 )
@@ -49,6 +51,17 @@ class DocumentSearchResponse(BaseModel):
     documents: List[DocumentMetadata]
     query: str
     total: int
+
+
+class DeleteDocumentRequest(BaseModel):
+    """Request body for document deletion."""
+    reason: str
+
+
+class RestoreDocumentResponse(BaseModel):
+    """Response after document restoration."""
+    document: DocumentMetadata
+    message: str
 
 
 def get_documents_config(request):
@@ -387,3 +400,146 @@ async def download_document_endpoint(
             details={'error': str(e), 'action': 'download_document'}
         )
         raise HTTPException(status_code=500, detail=f"Download failed: {str(e)}")
+
+
+@router.delete("/{doc_id}", status_code=204)
+async def delete_document_endpoint(
+    request,
+    doc_id: str,
+    delete_request: DeleteDocumentRequest,
+    user: dict = Depends(get_current_user)
+):
+    """
+    Soft delete a document.
+
+    Marks document as deleted without removing the file. Requires a reason
+    for the audit trail. All authenticated users can delete documents.
+
+    Args:
+        doc_id: Document UUID
+        delete_request: Deletion request with reason
+
+    Returns:
+        204 No Content on success
+    """
+    config = get_documents_config(request)
+
+    try:
+        # Soft delete the document
+        doc = soft_delete_document(
+            db_path=config['documents_db'],
+            doc_id=doc_id,
+            deleted_by=user['username'],
+            reason=delete_request.reason
+        )
+
+        # Audit deletion
+        log_audit_event(
+            config['audit_db'],
+            user['username'],
+            AuditAction.DOCUMENT_DELETED,
+            AuditResult.SUCCESS,
+            target=doc_id,
+            details={
+                'filename': doc['filename'],
+                'reason': delete_request.reason,
+                'category': doc['category']
+            }
+        )
+
+        # Return 204 No Content
+        return Response(status_code=204)
+
+    except DocumentNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except DocumentValidationError as e:
+        # Invalid reason or other validation error
+        log_audit_event(
+            config['audit_db'],
+            user['username'],
+            AuditAction.DOCUMENT_DELETED,
+            AuditResult.FAILURE,
+            target=doc_id,
+            details={'error': str(e), 'reason': delete_request.reason}
+        )
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        log_audit_event(
+            config['audit_db'],
+            user['username'],
+            AuditAction.DOCUMENT_DELETED,
+            AuditResult.FAILURE,
+            target=doc_id,
+            details={'error': str(e), 'reason': delete_request.reason}
+        )
+        raise HTTPException(status_code=500, detail=f"Delete failed: {str(e)}")
+
+
+@router.post("/{doc_id}/restore", response_model=RestoreDocumentResponse)
+async def restore_document_endpoint(
+    request,
+    doc_id: str,
+    user: dict = Depends(require_admin)
+):
+    """
+    Restore a soft-deleted document.
+
+    Admin-only operation. Clears deletion flag and makes document visible again.
+
+    Args:
+        doc_id: Document UUID
+
+    Returns:
+        Restored document metadata
+    """
+    config = get_documents_config(request)
+
+    try:
+        # Restore the document
+        doc = restore_document(
+            db_path=config['documents_db'],
+            doc_id=doc_id
+        )
+
+        # Audit restoration
+        log_audit_event(
+            config['audit_db'],
+            user['username'],
+            AuditAction.DOCUMENT_RESTORED,
+            AuditResult.SUCCESS,
+            target=doc_id,
+            details={
+                'filename': doc['filename'],
+                'category': doc['category'],
+                'originally_deleted_by': doc.get('deleted_by')
+            }
+        )
+
+        # Return restored document
+        return RestoreDocumentResponse(
+            document=DocumentMetadata(
+                id=doc['id'],
+                filename=doc['filename'],
+                category=doc['category'],
+                description=doc['description'],
+                uploader=doc['uploader'],
+                upload_date=doc['upload_date'],
+                file_size=doc['file_size'],
+                mime_type=doc['mime_type'],
+                tags=doc['tags']
+            ),
+            message=f"Document '{doc['filename']}' restored successfully"
+        )
+
+    except DocumentNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        log_audit_event(
+            config['audit_db'],
+            user['username'],
+            AuditAction.DOCUMENT_RESTORED,
+            AuditResult.FAILURE,
+            target=doc_id,
+            details={'error': str(e)}
+        )
+        raise HTTPException(status_code=500, detail=f"Restore failed: {str(e)}")

@@ -418,3 +418,112 @@ def count_documents(
         return cursor.fetchone()[0]
     finally:
         conn.close()
+
+
+def soft_delete_document(
+    db_path: Path,
+    doc_id: str,
+    deleted_by: str,
+    reason: str
+) -> Dict[str, Any]:
+    """Soft delete a document.
+
+    Marks document as deleted without removing file or metadata.
+    Requires a reason for audit trail.
+
+    Args:
+        db_path: Path to documents metadata database
+        doc_id: Document UUID
+        deleted_by: Username performing the deletion
+        reason: Reason for deletion (for audit trail)
+
+    Returns:
+        Document metadata dictionary including deletion info
+
+    Raises:
+        DocumentNotFoundError: If document not found or already deleted
+        DocumentValidationError: If reason is empty
+    """
+    if not reason or not reason.strip():
+        raise DocumentValidationError("Deletion reason is required")
+
+    conn = get_documents_db_connection(db_path)
+    try:
+        # Check document exists and is not already deleted
+        cursor = conn.execute(
+            'SELECT id, filename, deleted FROM documents WHERE id = ?',
+            (doc_id,)
+        )
+        row = cursor.fetchone()
+
+        if not row:
+            raise DocumentNotFoundError(f"Document {doc_id} not found")
+
+        if row['deleted'] == 1:
+            raise DocumentNotFoundError(f"Document {doc_id} is already deleted")
+
+        # Soft delete: set deleted flag and metadata
+        deleted_at = datetime.now().isoformat()
+        conn.execute('''
+            UPDATE documents
+            SET deleted = 1, deleted_at = ?, deleted_by = ?
+            WHERE id = ?
+        ''', (deleted_at, deleted_by, doc_id))
+
+        conn.commit()
+
+        # Return updated document with deletion info
+        return get_document_by_id(db_path, doc_id, include_deleted=True)
+
+    finally:
+        conn.close()
+
+
+def restore_document(
+    db_path: Path,
+    doc_id: str
+) -> Dict[str, Any]:
+    """Restore a soft-deleted document.
+
+    Clears deletion flag and metadata, making document visible again.
+    Admin-only operation.
+
+    Args:
+        db_path: Path to documents metadata database
+        doc_id: Document UUID
+
+    Returns:
+        Restored document metadata dictionary
+
+    Raises:
+        DocumentNotFoundError: If document not found or not deleted
+    """
+    conn = get_documents_db_connection(db_path)
+    try:
+        # Check document exists and is deleted
+        cursor = conn.execute(
+            'SELECT id, filename, deleted FROM documents WHERE id = ?',
+            (doc_id,)
+        )
+        row = cursor.fetchone()
+
+        if not row:
+            raise DocumentNotFoundError(f"Document {doc_id} not found")
+
+        if row['deleted'] == 0:
+            raise DocumentNotFoundError(f"Document {doc_id} is not deleted")
+
+        # Restore: clear deleted flag and metadata
+        conn.execute('''
+            UPDATE documents
+            SET deleted = 0, deleted_at = NULL, deleted_by = NULL
+            WHERE id = ?
+        ''', (doc_id,))
+
+        conn.commit()
+
+        # Return restored document
+        return get_document_by_id(db_path, doc_id, include_deleted=False)
+
+    finally:
+        conn.close()

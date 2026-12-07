@@ -18,6 +18,8 @@ from backend.app.services.documents.service import (
     get_document_by_id,
     get_document_file_path,
     count_documents,
+    soft_delete_document,
+    restore_document,
     validate_filename,
     validate_mime_type,
     validate_file_size,
@@ -215,6 +217,277 @@ class TestDocumentService:
 
             with pytest.raises(DocumentValidationError, match='path traversal'):
                 get_document_file_path(docs_root, '2026/../../etc/passwd')
+
+
+def insert_test_document(db_path: Path, doc_id: str = 'test-doc-123', deleted: int = 0) -> dict:
+    """Helper function to insert a test document into the database.
+
+    Args:
+        db_path: Path to documents database
+        doc_id: Document ID to use
+        deleted: Initial deleted status (0 or 1)
+
+    Returns:
+        Dict with document data
+    """
+    conn = get_documents_db_connection(db_path)
+    try:
+        doc_data = {
+            'id': doc_id,
+            'filename': 'test-report.pdf',
+            'category': 'reports',
+            'description': 'Test document',
+            'uploader': 'testuser',
+            'upload_date': datetime.now().isoformat(),
+            'file_size': 1024,
+            'mime_type': 'application/pdf',
+            'storage_path': '2026/12/test-doc-123.pdf',
+            'tags': '["test", "sample"]',
+            'deleted': deleted,
+            'deleted_at': None,
+            'deleted_by': None
+        }
+
+        conn.execute('''
+            INSERT INTO documents
+            (id, filename, category, description, uploader, upload_date,
+             file_size, mime_type, storage_path, tags, deleted, deleted_at, deleted_by)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (
+            doc_data['id'], doc_data['filename'], doc_data['category'],
+            doc_data['description'], doc_data['uploader'], doc_data['upload_date'],
+            doc_data['file_size'], doc_data['mime_type'], doc_data['storage_path'],
+            doc_data['tags'], doc_data['deleted'], doc_data['deleted_at'],
+            doc_data['deleted_by']
+        ))
+        conn.commit()
+        return doc_data
+    finally:
+        conn.close()
+
+
+class TestDocumentDeletion:
+    """Test document soft deletion and restoration."""
+
+    def test_soft_delete_document_success(self):
+        """Test successful soft deletion of a document."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert test document
+            doc_data = insert_test_document(db_path)
+
+            # Soft delete the document
+            result = soft_delete_document(
+                db_path=db_path,
+                doc_id=doc_data['id'],
+                deleted_by='admin',
+                reason='Outdated information'
+            )
+
+            # Verify document is marked as deleted
+            assert result['deleted'] == 1
+            assert result['deleted_by'] == 'admin'
+            assert result['deleted_at'] is not None
+
+            # Verify document not in regular list
+            docs = list_documents(db_path, include_deleted=False)
+            assert len(docs) == 0
+
+            # Verify document appears with include_deleted=True
+            docs = list_documents(db_path, include_deleted=True)
+            assert len(docs) == 1
+            assert docs[0]['deleted'] == 1
+
+    def test_soft_delete_requires_reason(self):
+        """Test that deletion requires a non-empty reason."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert test document
+            doc_data = insert_test_document(db_path)
+
+            # Try to delete without reason
+            with pytest.raises(DocumentValidationError, match='Deletion reason is required'):
+                soft_delete_document(
+                    db_path=db_path,
+                    doc_id=doc_data['id'],
+                    deleted_by='admin',
+                    reason=''
+                )
+
+            # Try with whitespace-only reason
+            with pytest.raises(DocumentValidationError, match='Deletion reason is required'):
+                soft_delete_document(
+                    db_path=db_path,
+                    doc_id=doc_data['id'],
+                    deleted_by='admin',
+                    reason='   '
+                )
+
+    def test_soft_delete_nonexistent_document(self):
+        """Test deleting non-existent document raises error."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            with pytest.raises(DocumentNotFoundError, match='not found'):
+                soft_delete_document(
+                    db_path=db_path,
+                    doc_id='nonexistent-id',
+                    deleted_by='admin',
+                    reason='Test reason'
+                )
+
+    def test_soft_delete_already_deleted(self):
+        """Test deleting already-deleted document raises error."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert already-deleted document
+            doc_data = insert_test_document(db_path, deleted=1)
+
+            with pytest.raises(DocumentNotFoundError, match='already deleted'):
+                soft_delete_document(
+                    db_path=db_path,
+                    doc_id=doc_data['id'],
+                    deleted_by='admin',
+                    reason='Test reason'
+                )
+
+    def test_restore_document_success(self):
+        """Test successful restoration of a deleted document."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert and delete document
+            doc_data = insert_test_document(db_path)
+            soft_delete_document(
+                db_path=db_path,
+                doc_id=doc_data['id'],
+                deleted_by='admin',
+                reason='Test deletion'
+            )
+
+            # Restore the document
+            result = restore_document(db_path=db_path, doc_id=doc_data['id'])
+
+            # Verify document is restored
+            assert result['deleted'] == 0
+            assert result['deleted_by'] is None
+            assert result['deleted_at'] is None
+
+            # Verify document appears in regular list
+            docs = list_documents(db_path, include_deleted=False)
+            assert len(docs) == 1
+            assert docs[0]['id'] == doc_data['id']
+
+    def test_restore_nonexistent_document(self):
+        """Test restoring non-existent document raises error."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            with pytest.raises(DocumentNotFoundError, match='not found'):
+                restore_document(db_path=db_path, doc_id='nonexistent-id')
+
+    def test_restore_non_deleted_document(self):
+        """Test restoring non-deleted document raises error."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert active (non-deleted) document
+            doc_data = insert_test_document(db_path, deleted=0)
+
+            with pytest.raises(DocumentNotFoundError, match='is not deleted'):
+                restore_document(db_path=db_path, doc_id=doc_data['id'])
+
+    def test_soft_delete_preserves_metadata(self):
+        """Test that soft deletion preserves all document metadata."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert test document
+            doc_data = insert_test_document(db_path)
+            original_filename = doc_data['filename']
+            original_category = doc_data['category']
+            original_uploader = doc_data['uploader']
+
+            # Soft delete
+            result = soft_delete_document(
+                db_path=db_path,
+                doc_id=doc_data['id'],
+                deleted_by='admin',
+                reason='Test'
+            )
+
+            # Verify all original metadata is preserved
+            assert result['filename'] == original_filename
+            assert result['category'] == original_category
+            assert result['uploader'] == original_uploader
+            assert result['storage_path'] == doc_data['storage_path']
+
+    def test_restore_preserves_metadata(self):
+        """Test that restoration preserves all document metadata."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert, delete, and restore
+            doc_data = insert_test_document(db_path)
+            soft_delete_document(
+                db_path=db_path,
+                doc_id=doc_data['id'],
+                deleted_by='admin',
+                reason='Test'
+            )
+            result = restore_document(db_path=db_path, doc_id=doc_data['id'])
+
+            # Verify all original metadata is preserved
+            assert result['filename'] == doc_data['filename']
+            assert result['category'] == doc_data['category']
+            assert result['uploader'] == doc_data['uploader']
+            assert result['storage_path'] == doc_data['storage_path']
+
+    def test_count_excludes_deleted_by_default(self):
+        """Test that count_documents excludes deleted documents by default."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert two documents, delete one
+            insert_test_document(db_path, 'doc-1')
+            doc2 = insert_test_document(db_path, 'doc-2')
+            soft_delete_document(
+                db_path=db_path,
+                doc_id=doc2['id'],
+                deleted_by='admin',
+                reason='Test'
+            )
+
+            # Count should only include active document
+            count = count_documents(db_path, include_deleted=False)
+            assert count == 1
+
+            # Count with deleted should include both
+            count = count_documents(db_path, include_deleted=True)
+            assert count == 2
 
 
 if __name__ == '__main__':

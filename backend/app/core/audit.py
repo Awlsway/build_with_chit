@@ -37,6 +37,10 @@ class AuditAction(Enum):
     PERMISSION_DENIED = "permission_denied"
     ACCESS_DENIED = "access_denied"
 
+    # Document operations (Phase 7)
+    DOCUMENT_DELETED = "document_deleted"
+    DOCUMENT_RESTORED = "document_restored"
+
 
 class AuditResult(Enum):
     """Audit event results."""
