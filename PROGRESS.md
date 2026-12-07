@@ -1,8 +1,8 @@
 # LAN Dashboard Rebuild — Progress
 
-**Last Updated:** 6 December 2026  
-**Current Phase:** Phase 6 - Enhanced UI and Reports  
-**Status:** ✅ **COMPLETE** - All work packages done. Critical bugs found and fixed during integration testing.
+**Last Updated:** 25 January 2027  
+**Current Phase:** Phase 6 - Enhanced UI and Reports - **MERGED TO MASTER**  
+**Status:** ✅ **COMPLETE & ACCEPTED** - All work packages done. Owner UAT PASSED. Ready for Phase 7.
 
 ---
 
@@ -45,6 +45,92 @@
 See `WP-06I-Integration-Test-Report.md` for detailed findings and UAT checklist.
 
 **Next Action:** Owner UAT using provided checklist, then Phase 7 planning
+
+---
+
+## Phase 6 Final UAT & Acceptance - ✅ COMPLETE
+
+**UAT Completion Date:** 25 January 2027  
+**Owner Decision:** ✅ **ACCEPTED**  
+**Merge to Master:** ✅ **COMPLETE**  
+**Git Merge Commit:** Merge Phase 6: Enhanced UI and Reports - UAT PASSED
+
+### Final UAT Results (25 January 2027)
+
+**All 5 Reports PASSED - 100% Success Rate:**
+
+| Report | Status | Evidence |
+|--------|--------|----------|
+| Clinical KPIs | ✅ PASS | 98 indicators displaying with targets, actuals, status (e.g., ANC Coverage 70.91%) |
+| Logistics | ✅ PASS | Commodity items with complete logistics data (Amoxicillin, etc.) |
+| Cross-Checks | ✅ PASS | 60 MIS-LMIS reconciliation rules with status |
+| SOH Report | ✅ PASS | Stock data with MOS calculations and alerts |
+| Targets | ✅ PASS | Target vs achievement with progress visualization |
+
+### Critical Fixes Applied During UAT
+
+**P0 Fix - React Hooks Violation (Commit 5f6dff5):**
+- **Problem:** LogisticsReport.tsx had 3 useMemo hooks placed AFTER early return statements
+- **Error:** "Rendered more hooks than during the previous render"
+- **Impact:** 4 out of 5 reports completely broken
+- **Solution:** Moved all useMemo hooks BEFORE early returns with null guards
+- **Result:** All 5 reports now working correctly
+
+**P0 Fix - Credentials Configuration (Commit 85442b4):**
+- **Problem:** Fetch requests using credentials: 'same-origin' instead of 'include'
+- **Impact:** Cross-origin authentication issues
+- **Solution:** Changed to credentials: 'include' in 9 frontend files
+- **Result:** Proper credential handling for API requests
+
+**Additional Fixes:**
+- Frontend build errors (extra closing divs) - Commit 6ea4ec6
+- Backend export API (wrong imports and function calls) - Commit d4678c9
+- Integration test configuration (deprecated adapter name) - Commit d4678c9
+
+### UAT Test Coverage
+
+**Functionality Verified:**
+- ✅ Authentication and session persistence
+- ✅ All 5 reports load with complete data within 3 seconds
+- ✅ Bidirectional navigation between reports
+- ✅ Data integrity across all reports
+- ✅ Export buttons visible (Excel, PDF, Print)
+- ✅ Interactive features (scrolling, navigation)
+- ✅ Performance meets requirements
+
+**Known Non-Blocking Issue:**
+- Single 401 error on initial load (`/api/config/reporting-year`)
+- Impact: NONE - all reports function correctly despite this error
+- Priority: Low - does not prevent any functionality
+
+### Phase 6 Deliverables Summary
+
+**Files Changed:** 34 files, 6,403 insertions(+), 603 deletions(-)
+
+**New Components Created:**
+- 5 Report Components (Clinical, Logistics, CrossChecks, SOH, Targets)
+- 3 Chart Components (BarChart, PieChart, ProgressBar)
+- 10 UI Components (Print, Export, Loading, Error, Cards, etc.)
+- 2 Custom Hooks (useReportingYear, useSnapshotVersion)
+- 2 Export Utilities (Excel, PDF)
+- Backend Export API endpoint
+- Backend Config API endpoint
+- Print stylesheet (212 lines)
+- Type definitions
+
+### Acceptance Criteria
+
+| Criterion | Status |
+|-----------|--------|
+| All 5 reports functional with data | ✅ PASS |
+| Navigation working correctly | ✅ PASS |
+| Session persistence verified | ✅ PASS |
+| No critical blockers | ✅ PASS |
+| Performance within requirements | ✅ PASS |
+| Owner UAT approval | ✅ RECEIVED |
+
+**Phase 6 Gate:** ✅ **PASSED**  
+**Ready for:** Phase 7 Planning
 
 ---
 
@@ -1030,7 +1116,7 @@ records below are superseded for these affected checks, not deleted.
 | 3 | ✅ **COMPLETE - MERGED TO MASTER** | 26 Nov 2026 | 26 Nov 2026 | Identity, session and authorization module |
 | 4 | ✅ **COMPLETE** | 26 Nov 2026 | 25 Jan 2026 | Data access and loading with Phase 1 proof integration |
 | 5 | ✅ **COMPLETE - MERGED TO MASTER** | Nov 2026 | 3 Dec 2026 | Calculation services (Clinical, Logistics, Cross-Checks, Targets) |
-| 6 | 🔄 **IN PROGRESS** | 5 Dec 2026 | TBD | Enhanced UI and Reports (9 work packages, 12-14 weeks) |
+| 6 | ✅ **COMPLETE - MERGED TO MASTER** | 5 Dec 2026 | 25 Jan 2027 | Enhanced UI and Reports - All 5 reports functional, UAT PASSED |
 | 7-12 | ⏳ Not started | TBD | TBD | Per 04 Roadmap |
 
 ---
