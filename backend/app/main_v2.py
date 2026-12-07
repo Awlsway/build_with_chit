@@ -30,8 +30,13 @@ from .api.data_sources_status import router as data_sources_status_router
 from .api.calculations import router as calculations_router
 from .api.config_api import router as config_router
 from .api.exports import router as exports_router
+<<<<<<< HEAD
 from .api.clients import router as clients_router
 from .api.documents import router as documents_router
+from .api.supervision import router as supervision_router
+=======
+from .api.supervision import router as supervision_router
+>>>>>>> claude/wp-07h-1e9c3d
 from .services.data_sources import get_data_loader, get_state_manager
 from .services.documents import init_documents_storage
 from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
@@ -621,6 +626,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     app.include_router(exports_router, tags=['exports'])  # Phase 6 WP-06G: Export functionality
     app.include_router(clients_router, prefix='/api/clients', tags=['clients'])  # Phase 7 WP-07A: Client search & details
     app.include_router(documents_router, tags=['documents'])  # Phase 7 WP-07E: Document management
+    app.include_router(supervision_router, prefix='/api/supervision', tags=['supervision'])  # Phase 7 WP-07H: Supervision
 
     if service_control is not None:
         app.include_router(service_control)
