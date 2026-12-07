@@ -12,3 +12,13 @@ dist/
 *.pem
 *.key
 .claude/
+
+# Logs and temporary output files
+*.log
+*pytest*.txt
+*output*.txt
+*results*.txt
+*uat_summary*.txt
+
+# Temporary UAT reports (keep official reports in docs/)
+Phase_*_UAT_*.md
