@@ -1,13 +1,14 @@
 # Supervision Report Schema Design
 
 ## Decision Date
-2026-12-08
+- v1: 2026-12-08 (WP-07H)
+- v2: 2026-12-08 (WP-07I)
 
 ## Schema Version
-v1 (Initial implementation)
+v2 (Comments and issue workflow added)
 
 ## Overview
-Supervision reports capture supervisor-supervisee interactions, observations, and action items. Reports support two states: draft (editable) and issued (immutable).
+Supervision reports capture supervisor-supervisee interactions, observations, and action items. Reports support two states: draft (editable) and issued (immutable). Version 2 adds collaborative comments and formal issue workflow.
 
 ---
 
@@ -68,6 +69,35 @@ CREATE TABLE supervision_action_items (
 CREATE INDEX idx_action_items_draft ON supervision_action_items(draft_id);
 CREATE INDEX idx_action_items_status ON supervision_action_items(status);
 ```
+
+### supervision_comments (v2)
+
+**Added in WP-07I** for collaborative commenting on supervision reports.
+
+```sql
+CREATE TABLE supervision_comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    draft_id TEXT NOT NULL,                  -- FK to supervision_drafts
+    author TEXT NOT NULL,                    -- Username of comment author
+    comment_text TEXT NOT NULL,              -- Comment content
+    created_at TEXT NOT NULL,                -- ISO 8601 timestamp
+    updated_at TEXT NOT NULL,                -- ISO 8601 timestamp
+    FOREIGN KEY (draft_id) REFERENCES supervision_drafts(id) ON DELETE CASCADE
+)
+```
+
+**Indexes:**
+```sql
+CREATE INDEX idx_comments_draft ON supervision_comments(draft_id);
+CREATE INDEX idx_comments_author ON supervision_comments(author);
+```
+
+**Rationale:**
+- Enables supervisor-supervisee discussion on drafts
+- Preserves comment history with timestamps
+- Cascade delete maintains referential integrity
+- Comments allowed on both draft and issued reports
+- Simple structure supports fast queries
 
 ---
 
@@ -187,23 +217,26 @@ CREATE INDEX idx_action_items_status ON supervision_action_items(status);
 
 ---
 
-## Future Considerations (Out of Scope for WP-07H)
+## Future Considerations (Out of Scope for WP-07H/WP-07I)
 
-1. **Comments**: WP-07I will add collaborative comments
-2. **Export**: WP-07J will add PDF/DOCX export
-3. **Notifications**: Future work package could add due date reminders
-4. **Templates**: Future work package could add supervision report templates
-5. **History**: Audit trail for draft modifications (use existing audit system)
+1. ✅ **Comments**: COMPLETED in WP-07I - Collaborative comments added
+2. ✅ **Issue Workflow**: COMPLETED in WP-07I - Draft to issued transition
+3. **Export**: WP-07J will add PDF/DOCX export
+4. **Notifications**: Future work package could add due date reminders
+5. **Templates**: Future work package could add supervision report templates
+6. **History**: Audit trail for draft modifications (use existing audit system)
 
 ---
 
 ## Migration Path
 
 ### Initial Schema (v1)
-Create tables as specified above.
+Create tables as specified in WP-07H: drafts, action_items.
+
+### v1 → v2 Migration (WP-07I)
+Add supervision_comments table with indexes. Migration is automatic on application startup.
 
 ### Future Migrations
-- v2: Add comments table (WP-07I)
 - v3: Add export templates (WP-07J)
 
 ---
@@ -230,9 +263,12 @@ Create tables as specified above.
 
 ## Schema Versioning
 
-This schema is **v1**. Schema version tracking will be added to supervision storage initialization, following the pattern in `backend/app/core/storage.py`.
+This schema is **v2** (WP-07I: Comments and issue workflow). Schema version tracking is handled in `backend/app/services/supervision/supervision_storage.py`.
 
 ```python
 class SupervisionSchemaVersion:
-    V1 = 1  # Initial schema: drafts + action items
+    V1 = 1  # Initial schema: drafts + action items (WP-07H)
+    V2 = 2  # WP-07I: Add comments table and issue workflow
 ```
+
+**Migration:** Existing v1 databases automatically upgrade to v2 on application startup. Fresh installations create v2 directly.

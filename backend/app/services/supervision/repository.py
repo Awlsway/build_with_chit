@@ -340,3 +340,171 @@ class SupervisionRepository:
             return row['status'] if row else None
         finally:
             conn.close()
+
+    # ============================================================================
+    # Comments (WP-07I)
+    # ============================================================================
+
+    def add_comment(self, draft_id: str, author: str, comment_text: str) -> int:
+        """Add comment to supervision draft.
+
+        Args:
+            draft_id: Draft UUID
+            author: Username of comment author
+            comment_text: Comment text
+
+        Returns:
+            Comment ID
+
+        Raises:
+            ValueError: If required fields missing
+            sqlite3.Error: If database operation fails
+        """
+        if not draft_id or not author or not comment_text:
+            raise ValueError('draft_id, author, and comment_text are required')
+
+        now = self._format_timestamp()
+
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute('''
+                INSERT INTO supervision_comments (draft_id, author, comment_text, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+            ''', (draft_id, author, comment_text, now, now))
+
+            conn.commit()
+            return cursor.lastrowid
+
+        finally:
+            conn.close()
+
+    def get_comments(self, draft_id: str) -> List[Dict[str, Any]]:
+        """Get all comments for a supervision draft.
+
+        Args:
+            draft_id: Draft UUID
+
+        Returns:
+            List of comment dicts ordered by created_at
+        """
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute('''
+                SELECT id, draft_id, author, comment_text, created_at, updated_at
+                FROM supervision_comments
+                WHERE draft_id = ?
+                ORDER BY created_at
+            ''', (draft_id,))
+
+            return [dict(row) for row in cursor.fetchall()]
+
+        finally:
+            conn.close()
+
+    def get_comment_by_id(self, comment_id: int) -> Optional[Dict[str, Any]]:
+        """Get comment by ID (for authorization checks).
+
+        Args:
+            comment_id: Comment ID
+
+        Returns:
+            Comment dict, or None if not found
+        """
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute('''
+                SELECT id, draft_id, author, comment_text, created_at, updated_at
+                FROM supervision_comments
+                WHERE id = ?
+            ''', (comment_id,))
+
+            row = cursor.fetchone()
+            return dict(row) if row else None
+
+        finally:
+            conn.close()
+
+    def update_comment(self, comment_id: int, comment_text: str) -> bool:
+        """Update comment text.
+
+        Args:
+            comment_id: Comment ID
+            comment_text: New comment text
+
+        Returns:
+            True if updated, False if comment not found
+
+        Raises:
+            ValueError: If comment_text empty
+            sqlite3.Error: If database operation fails
+        """
+        if not comment_text:
+            raise ValueError('comment_text cannot be empty')
+
+        now = self._format_timestamp()
+
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute('''
+                UPDATE supervision_comments
+                SET comment_text = ?, updated_at = ?
+                WHERE id = ?
+            ''', (comment_text, now, comment_id))
+
+            conn.commit()
+            return cursor.rowcount > 0
+
+        finally:
+            conn.close()
+
+    def delete_comment(self, comment_id: int) -> bool:
+        """Delete comment.
+
+        Args:
+            comment_id: Comment ID
+
+        Returns:
+            True if deleted, False if not found
+        """
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute('DELETE FROM supervision_comments WHERE id = ?', (comment_id,))
+            conn.commit()
+            return cursor.rowcount > 0
+        finally:
+            conn.close()
+
+    # ============================================================================
+    # Issue Workflow (WP-07I)
+    # ============================================================================
+
+    def issue_draft(self, draft_id: str) -> bool:
+        """Issue supervision draft (transition from draft to issued).
+
+        Updates status to 'issued' and sets issued_at timestamp.
+        This is a one-way transition - issued reports cannot return to draft.
+
+        Args:
+            draft_id: Draft UUID
+
+        Returns:
+            True if issued, False if draft not found
+
+        Raises:
+            sqlite3.Error: If database operation fails
+        """
+        now = self._format_timestamp()
+
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute('''
+                UPDATE supervision_drafts
+                SET status = 'issued', issued_at = ?, updated_at = ?
+                WHERE id = ? AND status = 'draft'
+            ''', (now, now, draft_id))
+
+            conn.commit()
+            return cursor.rowcount > 0
+
+        finally:
+            conn.close()

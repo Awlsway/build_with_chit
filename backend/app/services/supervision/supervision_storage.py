@@ -10,6 +10,7 @@ from typing import Optional
 class SupervisionSchemaVersion:
     """Schema version constants."""
     V1 = 1  # Initial schema: drafts + action items
+    V2 = 2  # WP-07I: Add comments table and issue workflow
 
 
 def init_supervision_db(db_path: Path) -> None:
@@ -44,13 +45,18 @@ def init_supervision_db(db_path: Path) -> None:
                         f'Invalid schema version {existing_version}. Minimum supported version is 1.'
                     )
 
-                if existing_version > SupervisionSchemaVersion.V1:
+                if existing_version > SupervisionSchemaVersion.V2:
                     raise RuntimeError(
-                        f'Supervision database schema v{existing_version} is newer than supported v{SupervisionSchemaVersion.V1}. '
+                        f'Supervision database schema v{existing_version} is newer than supported v{SupervisionSchemaVersion.V2}. '
                         f'Cannot downgrade. Use newer application version or restore from backup.'
                     )
 
-                # Already at v1 - nothing to do
+                # Upgrade from v1 to v2 if needed
+                if existing_version == SupervisionSchemaVersion.V1:
+                    _migrate_v1_to_v2(conn)
+                    return
+
+                # Already at v2 - nothing to do
                 return
 
         # Initialize fresh schema v1
@@ -103,12 +109,59 @@ def init_supervision_db(db_path: Path) -> None:
         conn.execute('CREATE INDEX IF NOT EXISTS idx_action_items_draft ON supervision_action_items(draft_id)')
         conn.execute('CREATE INDEX IF NOT EXISTS idx_action_items_status ON supervision_action_items(status)')
 
-        # Record schema version
-        conn.execute('INSERT INTO schema_version (version) VALUES (?)', (SupervisionSchemaVersion.V1,))
+        # Create supervision_comments table (v2)
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS supervision_comments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                draft_id TEXT NOT NULL,
+                author TEXT NOT NULL,
+                comment_text TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY (draft_id) REFERENCES supervision_drafts(id) ON DELETE CASCADE
+            )
+        ''')
+
+        # Create comment indexes
+        conn.execute('CREATE INDEX IF NOT EXISTS idx_comments_draft ON supervision_comments(draft_id)')
+        conn.execute('CREATE INDEX IF NOT EXISTS idx_comments_author ON supervision_comments(author)')
+
+        # Record schema version as v2 (fresh install goes straight to v2)
+        conn.execute('INSERT INTO schema_version (version) VALUES (?)', (SupervisionSchemaVersion.V2,))
         conn.commit()
 
     finally:
         conn.close()
+
+
+def _migrate_v1_to_v2(conn: sqlite3.Connection) -> None:
+    """Migrate supervision database from v1 to v2.
+
+    Adds comments table for WP-07I.
+
+    Args:
+        conn: Active database connection (will be committed by caller)
+    """
+    # Create supervision_comments table
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS supervision_comments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            draft_id TEXT NOT NULL,
+            author TEXT NOT NULL,
+            comment_text TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (draft_id) REFERENCES supervision_drafts(id) ON DELETE CASCADE
+        )
+    ''')
+
+    # Create comment indexes
+    conn.execute('CREATE INDEX IF NOT EXISTS idx_comments_draft ON supervision_comments(draft_id)')
+    conn.execute('CREATE INDEX IF NOT EXISTS idx_comments_author ON supervision_comments(author)')
+
+    # Record v2 migration
+    conn.execute('INSERT INTO schema_version (version) VALUES (?)', (SupervisionSchemaVersion.V2,))
+    conn.commit()
 
 
 def get_schema_version(db_path: Path) -> Optional[int]:

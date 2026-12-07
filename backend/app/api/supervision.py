@@ -112,6 +112,28 @@ class CreateDraftResponse(BaseModel):
     message: str = Field(..., description="Success message")
 
 
+class CommentRequest(BaseModel):
+    """Create or update comment request."""
+    comment_text: str = Field(..., min_length=1, description="Comment text")
+
+
+class CommentResponse(BaseModel):
+    """Comment response."""
+    id: int = Field(..., description="Comment ID")
+    draft_id: str = Field(..., description="Draft ID")
+    author: str = Field(..., description="Comment author username")
+    comment_text: str = Field(..., description="Comment text")
+    created_at: str = Field(..., description="Creation timestamp (ISO 8601)")
+    updated_at: str = Field(..., description="Last update timestamp (ISO 8601)")
+
+
+class IssueResponse(BaseModel):
+    """Issue draft response."""
+    message: str = Field(..., description="Success message")
+    draft: DraftResponse = Field(..., description="Updated draft (now issued)")
+
+
+
 # ============================================================================
 # Helper Functions
 # ============================================================================
@@ -315,5 +337,191 @@ def list_drafts(
             offset=offset
         )
 
+    except SupervisionError as e:
+        raise api_error(500, ErrorCode.INTERNAL_ERROR, message=str(e))
+
+
+# ============================================================================
+# Comments API Endpoints (WP-07I)
+# ============================================================================
+
+@router.post('/drafts/{draft_id}/comments', response_model=CommentResponse, status_code=201)
+def add_comment(
+    request: Request,
+    draft_id: str,
+    comment_data: CommentRequest,
+    user: dict = Depends(require_clinical_access)
+) -> CommentResponse:
+    """Add comment to supervision draft.
+
+    **Permission:** Anyone who can view the draft (creator, participants, or admin)
+
+    **Args:**
+    - comment_text: Comment text (required)
+
+    **Returns:** Created comment
+
+    **Errors:**
+    - 400: Validation error (empty comment)
+    - 403: Not authorized to view this draft
+    - 404: Draft not found
+    - 500: Internal error
+    """
+    service = _get_supervision_service(request)
+
+    try:
+        comment = service.add_comment(user, draft_id, comment_data.comment_text)
+        return CommentResponse(**comment)
+
+    except ValidationError as e:
+        raise api_error(400, ErrorCode.INVALID_REQUEST, message=str(e))
+    except NotFoundError:
+        raise not_found("Draft")
+    except AuthorizationError as e:
+        raise api_error(403, ErrorCode.INSUFFICIENT_PERMISSIONS, message=str(e))
+    except SupervisionError as e:
+        raise api_error(500, ErrorCode.INTERNAL_ERROR, message=str(e))
+
+
+@router.get('/drafts/{draft_id}/comments', response_model=List[CommentResponse])
+def get_comments(
+    request: Request,
+    draft_id: str,
+    user: dict = Depends(require_clinical_access)
+) -> List[CommentResponse]:
+    """Get all comments for a supervision draft.
+
+    **Permission:** Anyone who can view the draft (creator, participants, or admin)
+
+    **Returns:** List of comments ordered by created_at
+
+    **Errors:**
+    - 403: Not authorized to view this draft
+    - 404: Draft not found
+    - 500: Internal error
+    """
+    service = _get_supervision_service(request)
+
+    try:
+        comments = service.get_draft_comments(user, draft_id)
+        return [CommentResponse(**comment) for comment in comments]
+
+    except NotFoundError:
+        raise not_found("Draft")
+    except AuthorizationError as e:
+        raise api_error(403, ErrorCode.INSUFFICIENT_PERMISSIONS, message=str(e))
+    except SupervisionError as e:
+        raise api_error(500, ErrorCode.INTERNAL_ERROR, message=str(e))
+
+
+@router.put('/drafts/{draft_id}/comments/{comment_id}', response_model=CommentResponse)
+def update_comment(
+    request: Request,
+    draft_id: str,
+    comment_id: int,
+    comment_data: CommentRequest,
+    user: dict = Depends(require_clinical_access)
+) -> CommentResponse:
+    """Update comment text.
+
+    **Permission:** Only the comment author
+
+    **Args:**
+    - comment_text: New comment text (required)
+
+    **Returns:** Updated comment
+
+    **Errors:**
+    - 400: Validation error (empty comment)
+    - 403: Not authorized (not comment author)
+    - 404: Comment not found
+    - 500: Internal error
+    """
+    service = _get_supervision_service(request)
+
+    try:
+        comment = service.update_comment(user, comment_id, comment_data.comment_text)
+        return CommentResponse(**comment)
+
+    except ValidationError as e:
+        raise api_error(400, ErrorCode.INVALID_REQUEST, message=str(e))
+    except NotFoundError:
+        raise not_found("Comment")
+    except AuthorizationError as e:
+        raise api_error(403, ErrorCode.INSUFFICIENT_PERMISSIONS, message=str(e))
+    except SupervisionError as e:
+        raise api_error(500, ErrorCode.INTERNAL_ERROR, message=str(e))
+
+
+@router.delete('/drafts/{draft_id}/comments/{comment_id}', status_code=204)
+def delete_comment(
+    request: Request,
+    draft_id: str,
+    comment_id: int,
+    user: dict = Depends(require_clinical_access)
+) -> None:
+    """Delete comment.
+
+    **Permission:** Comment author or admin
+
+    **Returns:** 204 No Content on success
+
+    **Errors:**
+    - 403: Not authorized (not comment author or admin)
+    - 404: Comment not found
+    - 500: Internal error
+    """
+    service = _get_supervision_service(request)
+
+    try:
+        service.delete_comment(user, comment_id)
+        return None
+
+    except NotFoundError:
+        raise not_found("Comment")
+    except AuthorizationError as e:
+        raise api_error(403, ErrorCode.INSUFFICIENT_PERMISSIONS, message=str(e))
+    except SupervisionError as e:
+        raise api_error(500, ErrorCode.INTERNAL_ERROR, message=str(e))
+
+
+# ============================================================================
+# Issue Workflow API Endpoint (WP-07I)
+# ============================================================================
+
+@router.post('/drafts/{draft_id}/issue', response_model=IssueResponse)
+def issue_draft(
+    request: Request,
+    draft_id: str,
+    user: dict = Depends(require_clinical_access)
+) -> IssueResponse:
+    """Issue supervision draft (transition from draft to issued).
+
+    This is a one-way transition. Once issued, the report becomes immutable
+    and cannot be edited or returned to draft status.
+
+    **Permission:** Only the creator (supervisor)
+
+    **Returns:** Success message and updated draft
+
+    **Errors:**
+    - 403: Not authorized (not creator or already issued)
+    - 404: Draft not found
+    - 500: Internal error
+    """
+    service = _get_supervision_service(request)
+
+    try:
+        updated_draft = service.issue_draft(user, draft_id)
+
+        return IssueResponse(
+            message="Supervision report issued successfully",
+            draft=DraftResponse(**updated_draft)
+        )
+
+    except NotFoundError:
+        raise not_found("Draft")
+    except AuthorizationError as e:
+        raise api_error(403, ErrorCode.INSUFFICIENT_PERMISSIONS, message=str(e))
     except SupervisionError as e:
         raise api_error(500, ErrorCode.INTERNAL_ERROR, message=str(e))

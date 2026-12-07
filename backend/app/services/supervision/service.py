@@ -340,3 +340,196 @@ class SupervisionService:
             )
         except sqlite3.Error as e:
             raise SupervisionError(f'Database error listing drafts: {str(e)}')
+
+    # ============================================================================
+    # Comments (WP-07I)
+    # ============================================================================
+
+    def add_comment(self, current_user: dict, draft_id: str, comment_text: str) -> Dict[str, Any]:
+        """Add comment to supervision draft.
+
+        Args:
+            current_user: Current authenticated user dict
+            draft_id: Draft UUID
+            comment_text: Comment text
+
+        Returns:
+            Created comment dict
+
+        Raises:
+            NotFoundError: If draft not found
+            AuthorizationError: If user not authorized to view draft
+            ValidationError: If comment_text empty
+        """
+        # Validate comment_text
+        if not comment_text or not comment_text.strip():
+            raise ValidationError('comment_text cannot be empty')
+
+        # Check authorization: must be able to view the draft
+        # This reuses existing authorization logic (creator, participants, or admin)
+        draft = self.get_draft(current_user, draft_id)
+        # If get_draft didn't raise, user is authorized
+
+        # Add comment
+        try:
+            comment_id = self.repository.add_comment(draft_id, current_user['username'], comment_text.strip())
+
+            # Return created comment
+            comment = self.repository.get_comment_by_id(comment_id)
+            if not comment:
+                raise SupervisionError('Comment created but not found')
+
+            return comment
+
+        except sqlite3.Error as e:
+            raise SupervisionError(f'Database error adding comment: {str(e)}')
+
+    def update_comment(self, current_user: dict, comment_id: int, comment_text: str) -> Dict[str, Any]:
+        """Update comment text.
+
+        Args:
+            current_user: Current authenticated user dict
+            comment_id: Comment ID
+            comment_text: New comment text
+
+        Returns:
+            Updated comment dict
+
+        Raises:
+            NotFoundError: If comment not found
+            AuthorizationError: If user not the comment author
+            ValidationError: If comment_text empty
+        """
+        # Validate comment_text
+        if not comment_text or not comment_text.strip():
+            raise ValidationError('comment_text cannot be empty')
+
+        # Get comment for authorization check
+        comment = self.repository.get_comment_by_id(comment_id)
+        if not comment:
+            raise NotFoundError(f'Comment not found: {comment_id}')
+
+        # Check authorization: only author can edit
+        if comment['author'] != current_user['username']:
+            raise AuthorizationError('Only the comment author can edit this comment')
+
+        # Update comment
+        try:
+            success = self.repository.update_comment(comment_id, comment_text.strip())
+            if not success:
+                raise NotFoundError(f'Comment not found: {comment_id}')
+
+            # Return updated comment
+            updated = self.repository.get_comment_by_id(comment_id)
+            if not updated:
+                raise SupervisionError('Comment updated but not found')
+
+            return updated
+
+        except sqlite3.Error as e:
+            raise SupervisionError(f'Database error updating comment: {str(e)}')
+
+    def delete_comment(self, current_user: dict, comment_id: int) -> None:
+        """Delete comment.
+
+        Args:
+            current_user: Current authenticated user dict
+            comment_id: Comment ID
+
+        Raises:
+            NotFoundError: If comment not found
+            AuthorizationError: If user not the comment author or admin
+        """
+        # Get comment for authorization check
+        comment = self.repository.get_comment_by_id(comment_id)
+        if not comment:
+            raise NotFoundError(f'Comment not found: {comment_id}')
+
+        # Check authorization: author or admin
+        username = current_user['username']
+        role = current_user['role']
+
+        if comment['author'] != username and role != 'admin':
+            raise AuthorizationError('Only the comment author or admin can delete this comment')
+
+        # Delete comment
+        try:
+            success = self.repository.delete_comment(comment_id)
+            if not success:
+                raise NotFoundError(f'Comment not found: {comment_id}')
+
+        except sqlite3.Error as e:
+            raise SupervisionError(f'Database error deleting comment: {str(e)}')
+
+    def get_draft_comments(self, current_user: dict, draft_id: str) -> List[Dict[str, Any]]:
+        """Get all comments for a draft.
+
+        Args:
+            current_user: Current authenticated user dict
+            draft_id: Draft UUID
+
+        Returns:
+            List of comment dicts
+
+        Raises:
+            NotFoundError: If draft not found
+            AuthorizationError: If user not authorized to view draft
+        """
+        # Check authorization: must be able to view the draft
+        self.get_draft(current_user, draft_id)
+        # If get_draft didn't raise, user is authorized
+
+        try:
+            return self.repository.get_comments(draft_id)
+        except sqlite3.Error as e:
+            raise SupervisionError(f'Database error fetching comments: {str(e)}')
+
+    # ============================================================================
+    # Issue Workflow (WP-07I)
+    # ============================================================================
+
+    def issue_draft(self, current_user: dict, draft_id: str) -> Dict[str, Any]:
+        """Issue supervision draft (transition from draft to issued).
+
+        This is a one-way transition. Issued reports cannot be edited or returned to draft status.
+
+        Args:
+            current_user: Current authenticated user dict
+            draft_id: Draft UUID
+
+        Returns:
+            Updated draft dict
+
+        Raises:
+            NotFoundError: If draft not found
+            AuthorizationError: If user not the creator or draft already issued
+            ValidationError: If draft cannot be issued (validation failures)
+        """
+        # Get existing draft
+        draft = self.repository.get_draft_by_id(draft_id)
+        if not draft:
+            raise NotFoundError(f'Draft not found: {draft_id}')
+
+        # Check authorization: only creator can issue
+        if draft['supervisor'] != current_user['username']:
+            raise AuthorizationError('Only the creator can issue this draft')
+
+        # Check status: only drafts can be issued
+        if draft['status'] != 'draft':
+            raise AuthorizationError('Only draft reports can be issued. This report is already issued.')
+
+        # Issue draft
+        try:
+            success = self.repository.issue_draft(draft_id)
+            if not success:
+                raise SupervisionError('Failed to issue draft')
+
+            # Return updated draft
+            updated_draft = self.repository.get_draft_by_id(draft_id)
+            if not updated_draft:
+                raise SupervisionError('Draft issued but not found')
+
+            return updated_draft
+
+        except sqlite3.Error as e:
+            raise SupervisionError(f'Database error issuing draft: {str(e)}')

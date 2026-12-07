@@ -384,3 +384,293 @@ def test_null_topics_covered(repo):
     draft = repo.get_draft_by_id(draft_id)
 
     assert draft['topics_covered'] == []
+
+
+# ============================================================================
+# Comments Tests (WP-07I)
+# ============================================================================
+
+def test_add_comment(repo):
+    """Test adding comment to draft."""
+    # Create draft first
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+
+    # Add comment
+    comment_id = repo.add_comment(draft_id, 'alice', 'Great progress on clinical skills')
+
+    assert comment_id is not None
+    assert comment_id > 0
+
+
+def test_get_comments(repo):
+    """Test retrieving comments for a draft."""
+    # Create draft
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+
+    # Add comments
+    repo.add_comment(draft_id, 'alice', 'First comment')
+    repo.add_comment(draft_id, 'bob', 'Second comment')
+
+    # Get comments
+    comments = repo.get_comments(draft_id)
+
+    assert len(comments) == 2
+    assert comments[0]['comment_text'] == 'First comment'
+    assert comments[0]['author'] == 'alice'
+    assert comments[1]['comment_text'] == 'Second comment'
+    assert comments[1]['author'] == 'bob'
+
+
+def test_get_comments_empty(repo):
+    """Test getting comments for draft with no comments."""
+    # Create draft
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+
+    # Get comments
+    comments = repo.get_comments(draft_id)
+
+    assert len(comments) == 0
+
+
+def test_get_comment_by_id(repo):
+    """Test retrieving comment by ID."""
+    # Create draft and comment
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+    comment_id = repo.add_comment(draft_id, 'alice', 'Test comment')
+
+    # Get comment
+    comment = repo.get_comment_by_id(comment_id)
+
+    assert comment is not None
+    assert comment['id'] == comment_id
+    assert comment['draft_id'] == draft_id
+    assert comment['author'] == 'alice'
+    assert comment['comment_text'] == 'Test comment'
+    assert 'created_at' in comment
+    assert 'updated_at' in comment
+
+
+def test_get_comment_by_id_not_found(repo):
+    """Test getting non-existent comment returns None."""
+    comment = repo.get_comment_by_id(99999)
+    assert comment is None
+
+
+def test_update_comment(repo):
+    """Test updating comment text."""
+    # Create draft and comment
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+    comment_id = repo.add_comment(draft_id, 'alice', 'Original comment')
+
+    # Update comment
+    success = repo.update_comment(comment_id, 'Updated comment text')
+
+    assert success is True
+
+    # Verify update
+    comment = repo.get_comment_by_id(comment_id)
+    assert comment['comment_text'] == 'Updated comment text'
+    assert comment['updated_at'] != comment['created_at']  # Timestamp should change
+
+
+def test_update_comment_not_found(repo):
+    """Test updating non-existent comment returns False."""
+    success = repo.update_comment(99999, 'New text')
+    assert success is False
+
+
+def test_update_comment_empty_text(repo):
+    """Test updating comment with empty text raises error."""
+    # Create draft and comment
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+    comment_id = repo.add_comment(draft_id, 'alice', 'Original comment')
+
+    # Try to update with empty text
+    with pytest.raises(ValueError):
+        repo.update_comment(comment_id, '')
+
+
+def test_delete_comment(repo):
+    """Test deleting comment."""
+    # Create draft and comment
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+    comment_id = repo.add_comment(draft_id, 'alice', 'Comment to delete')
+
+    # Delete comment
+    success = repo.delete_comment(comment_id)
+
+    assert success is True
+
+    # Verify deletion
+    comment = repo.get_comment_by_id(comment_id)
+    assert comment is None
+
+
+def test_delete_comment_not_found(repo):
+    """Test deleting non-existent comment returns False."""
+    success = repo.delete_comment(99999)
+    assert success is False
+
+
+def test_comments_cascade_delete_with_draft(repo):
+    """Test that comments are deleted when draft is deleted."""
+    # Create draft and comments
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+    comment_id1 = repo.add_comment(draft_id, 'alice', 'Comment 1')
+    comment_id2 = repo.add_comment(draft_id, 'bob', 'Comment 2')
+
+    # Verify comments exist
+    assert repo.get_comment_by_id(comment_id1) is not None
+    assert repo.get_comment_by_id(comment_id2) is not None
+
+    # Delete draft
+    repo.delete_draft(draft_id)
+
+    # Verify comments were cascade deleted
+    assert repo.get_comment_by_id(comment_id1) is None
+    assert repo.get_comment_by_id(comment_id2) is None
+
+
+# ============================================================================
+# Issue Workflow Tests (WP-07I)
+# ============================================================================
+
+def test_issue_draft(repo):
+    """Test issuing a draft (transition to issued status)."""
+    # Create draft
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC',
+        'observations': 'Good progress'
+    }
+    draft_id = repo.create_draft(draft_data)
+
+    # Verify initially draft
+    draft = repo.get_draft_by_id(draft_id)
+    assert draft['status'] == 'draft'
+    assert draft['issued_at'] is None
+
+    # Issue draft
+    success = repo.issue_draft(draft_id)
+
+    assert success is True
+
+    # Verify status changed
+    draft = repo.get_draft_by_id(draft_id)
+    assert draft['status'] == 'issued'
+    assert draft['issued_at'] is not None
+
+
+def test_issue_draft_already_issued(repo):
+    """Test that issuing an already-issued draft returns False."""
+    # Create and issue draft
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+    repo.issue_draft(draft_id)
+
+    # Try to issue again
+    success = repo.issue_draft(draft_id)
+
+    assert success is False  # Already issued, so update affected 0 rows
+
+
+def test_issue_draft_not_found(repo):
+    """Test issuing non-existent draft returns False."""
+    success = repo.issue_draft('non-existent-id')
+    assert success is False
+
+
+def test_issued_draft_immutable(repo):
+    """Test that issued draft status is properly set."""
+    # Create and issue draft
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+    repo.issue_draft(draft_id)
+
+    # Verify status is issued
+    draft = repo.get_draft_by_id(draft_id)
+    assert draft['status'] == 'issued'
+    assert draft['issued_at'] is not None
+
+
+def test_comments_on_issued_draft(repo):
+    """Test that comments can be added to issued drafts at repository level."""
+    # Create and issue draft
+    draft_data = {
+        'supervisor': 'alice',
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = repo.create_draft(draft_data)
+    repo.issue_draft(draft_id)
+
+    # Add comment (repository allows, service layer controls authorization)
+    comment_id = repo.add_comment(draft_id, 'alice', 'Comment on issued report')
+
+    assert comment_id is not None
+
+    # Verify comment exists
+    comments = repo.get_comments(draft_id)
+    assert len(comments) == 1
+    assert comments[0]['comment_text'] == 'Comment on issued report'
