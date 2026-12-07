@@ -1,18 +1,19 @@
-"""Client search and details API - Phase 7 WP-07A.
+"""Client search and details API - Phase 7 WP-07A and WP-07B.
 
-Endpoints for searching clients and viewing complete client records.
+Endpoints for searching clients, viewing complete client records, and untested lists.
 All endpoints require clinical access (admin/officer).
 """
 
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 from fastapi import APIRouter, Depends, Query, HTTPException, Path
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from ..core.guards import require_clinical_access
 from ..core.errors import ErrorCode
 from ..services.data_sources import get_state_manager
-from ..services.clients import search_clients, get_client_details
+from ..services.clients import search_clients, get_client_details, get_untested_clients, generate_untested_csv
 
 
 router = APIRouter()
@@ -110,6 +111,31 @@ class ClientDetailsResponse(BaseModel):
     visitCount: int = Field(..., description="Total number of visits")
     snapshotVersion: int = Field(..., description="Data snapshot version")
     timestamp: str = Field(..., description="Response generation timestamp")
+
+
+class UntestedClient(BaseModel):
+    """Untested client record - WP-07B."""
+    ccode: str = Field(..., description="Client MIS ID")
+    name: str = Field(..., description="Client name")
+    age: Optional[int] = Field(None, description="Age")
+    gender: str = Field(..., description="Gender")
+    address: Optional[str] = Field(None, description="Address")
+    wardVil: Optional[int] = Field(None, description="Ward/Village code")
+    township: Optional[int] = Field(None, description="Township code")
+    registrationDate: Optional[str] = Field(None, description="Registration date (ISO 8601)")
+    riskLevel: str = Field(..., description="Risk level (high/medium/low)")
+    risk1: Optional[int] = Field(None, description="Risk factor 1 code")
+    risk2: Optional[int] = Field(None, description="Risk factor 2 code")
+
+
+class UntestedClientsResponse(BaseModel):
+    """Untested clients list response - WP-07B."""
+    results: List[UntestedClient] = Field(..., description="Untested clients")
+    total: int = Field(..., description="Total results returned")
+    filters: Dict[str, Any] = Field(..., description="Applied filters")
+    snapshotVersion: int = Field(..., description="Data snapshot version")
+    timestamp: str = Field(..., description="Response generation timestamp (ISO 8601)")
+
 
 
 # ============================================================================
@@ -267,5 +293,183 @@ def get_client_details_endpoint(
             detail={
                 "code": ErrorCode.INTERNAL_ERROR.value,
                 "message": f"Client details error: {str(e)}"
+            }
+        )
+
+
+@router.get('/untested', response_model=UntestedClientsResponse)
+def get_untested_clients_endpoint(
+    age_min: Optional[int] = Query(None, ge=0, le=120, description="Minimum age filter"),
+    age_max: Optional[int] = Query(None, ge=0, le=120, description="Maximum age filter"),
+    gender: Optional[str] = Query(None, description="Gender filter (Male/Female/Other)"),
+    township: Optional[int] = Query(None, description="Township code filter"),
+    risk_level: Optional[str] = Query(None, description="Risk level filter (high/medium/low)"),
+    sort_by: str = Query('name', description="Sort field (name/age/township/risk)"),
+    sort_order: str = Query('asc', description="Sort order (asc/desc)"),
+    user: dict = Depends(require_clinical_access)
+) -> UntestedClientsResponse:
+    """Get clients with zero HIV tests, optionally filtered - WP-07B.
+
+    **Permission:** admin or officer (clinical access required)
+
+    **Args:**
+    - age_min: Minimum age (0-120)
+    - age_max: Maximum age (0-120)
+    - gender: Gender filter (Male/Female/Other)
+    - township: Township code filter
+    - risk_level: Risk level (high/medium/low)
+    - sort_by: Sort field (name/age/township/risk)
+    - sort_order: Sort direction (asc/desc)
+
+    **Returns:** List of clients with no HIV test records
+
+    **Errors:**
+    - 503: MIS data source not loaded
+    - 500: Query error
+    """
+    # Get current snapshot
+    state_manager = get_state_manager()
+    snapshot = state_manager.get_snapshot()
+
+    # Check MIS data loaded
+    if not snapshot.has_mis():
+        _raise_source_unavailable()
+
+    try:
+        # Get untested clients
+        results = get_untested_clients(
+            snapshot,
+            age_min=age_min,
+            age_max=age_max,
+            gender=gender,
+            township=township,
+            risk_level=risk_level,
+            sort_by=sort_by,
+            sort_order=sort_order
+        )
+
+        # Build filters dict for response
+        filters = {}
+        if age_min is not None:
+            filters['age_min'] = age_min
+        if age_max is not None:
+            filters['age_max'] = age_max
+        if gender:
+            filters['gender'] = gender
+        if township is not None:
+            filters['township'] = township
+        if risk_level:
+            filters['risk_level'] = risk_level
+
+        # Transform to response format
+        untested_clients = [UntestedClient(**r) for r in results]
+
+        return UntestedClientsResponse(
+            results=untested_clients,
+            total=len(untested_clients),
+            filters=filters,
+            snapshotVersion=snapshot.version,
+            timestamp=_format_timestamp()
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": ErrorCode.SOURCE_PAIR_UNAVAILABLE.value,
+                "message": str(e)
+            }
+        )
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": ErrorCode.INTERNAL_ERROR.value,
+                "message": f"Untested clients query error: {str(e)}"
+            }
+        )
+
+
+@router.get('/untested/export')
+def export_untested_clients_endpoint(
+    age_min: Optional[int] = Query(None, ge=0, le=120, description="Minimum age filter"),
+    age_max: Optional[int] = Query(None, ge=0, le=120, description="Maximum age filter"),
+    gender: Optional[str] = Query(None, description="Gender filter (Male/Female/Other)"),
+    township: Optional[int] = Query(None, description="Township code filter"),
+    risk_level: Optional[str] = Query(None, description="Risk level filter (high/medium/low)"),
+    sort_by: str = Query('name', description="Sort field (name/age/township/risk)"),
+    sort_order: str = Query('asc', description="Sort order (asc/desc)"),
+    user: dict = Depends(require_clinical_access)
+) -> Response:
+    """Export untested clients to CSV - WP-07B.
+
+    **Permission:** admin or officer (clinical access required)
+
+    **Args:**
+    - Same filters as /untested endpoint
+
+    **Returns:** CSV file with untested clients (UTF-8 with BOM for Excel)
+
+    **Errors:**
+    - 503: MIS data source not loaded
+    - 500: Export error
+    """
+    # Get current snapshot
+    state_manager = get_state_manager()
+    snapshot = state_manager.get_snapshot()
+
+    # Check MIS data loaded
+    if not snapshot.has_mis():
+        _raise_source_unavailable()
+
+    try:
+        # Get untested clients with same filters
+        results = get_untested_clients(
+            snapshot,
+            age_min=age_min,
+            age_max=age_max,
+            gender=gender,
+            township=township,
+            risk_level=risk_level,
+            sort_by=sort_by,
+            sort_order=sort_order
+        )
+
+        # Generate CSV
+        csv_content = generate_untested_csv(results)
+
+        # Generate filename with timestamp
+        timestamp = datetime.now().strftime('%Y-%m-%d')
+        filename = f'untested_clients_{timestamp}.csv'
+
+        # Return CSV response
+        return Response(
+            content=csv_content,
+            media_type='text/csv',
+            headers={
+                'Content-Disposition': f'attachment; filename="{filename}"'
+            }
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": ErrorCode.SOURCE_PAIR_UNAVAILABLE.value,
+                "message": str(e)
+            }
+        )
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": ErrorCode.INTERNAL_ERROR.value,
+                "message": f"Untested clients export error: {str(e)}"
             }
         )
