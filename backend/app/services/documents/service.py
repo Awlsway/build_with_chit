@@ -418,3 +418,114 @@ def count_documents(
         return cursor.fetchone()[0]
     finally:
         conn.close()
+
+
+def upload_document(
+    documents_root: Path,
+    db_path: Path,
+    file_content: bytes,
+    filename: str,
+    mime_type: Optional[str],
+    category: str,
+    uploader: str,
+    description: Optional[str] = None,
+    tags: Optional[List[str]] = None
+) -> Dict[str, Any]:
+    """Upload a document with metadata.
+
+    Validates file type and size, stores file in filesystem, and records metadata.
+
+    Args:
+        documents_root: Root directory for document storage
+        db_path: Path to documents metadata database
+        file_content: File content as bytes
+        filename: Original filename
+        mime_type: MIME type (optional, inferred from filename if not provided)
+        category: Document category (reports, policies, forms, other)
+        uploader: Username of uploader
+        description: Optional description
+        tags: Optional list of tags
+
+    Returns:
+        Document metadata dictionary
+
+    Raises:
+        DocumentValidationError: If validation fails
+    """
+    # Validate filename
+    validate_filename(filename)
+
+    # Validate file size
+    file_size = len(file_content)
+    validate_file_size(file_size)
+
+    # Validate and determine MIME type
+    mime_type = validate_mime_type(filename, mime_type)
+
+    # Validate category
+    validate_category(category)
+
+    # Generate storage path and ID
+    doc_id, storage_path = generate_storage_path(mime_type)
+
+    # Create full file path
+    file_path = get_document_file_path(documents_root, storage_path)
+
+    # Ensure parent directory exists
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Write file to storage
+    try:
+        with open(file_path, 'wb') as f:
+            f.write(file_content)
+    except Exception as e:
+        raise DocumentValidationError(f"Failed to save file: {str(e)}")
+
+    # Prepare metadata
+    upload_date = datetime.now().isoformat()
+    tags_json = sanitize_tags(tags)
+
+    # Insert metadata into database
+    conn = get_documents_db_connection(db_path)
+    try:
+        conn.execute('''
+            INSERT INTO documents (
+                id, filename, category, description, uploader, upload_date,
+                file_size, mime_type, storage_path, tags, deleted
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+        ''', (
+            doc_id,
+            filename,
+            category,
+            description,
+            uploader,
+            upload_date,
+            file_size,
+            mime_type,
+            storage_path,
+            tags_json
+        ))
+        conn.commit()
+    except Exception as e:
+        # Clean up file if database insert fails
+        try:
+            file_path.unlink(missing_ok=True)
+        except Exception:
+            pass  # Best effort cleanup
+        raise DocumentValidationError(f"Failed to save document metadata: {str(e)}")
+    finally:
+        conn.close()
+
+    # Return document metadata
+    return {
+        'id': doc_id,
+        'filename': filename,
+        'category': category,
+        'description': description,
+        'uploader': uploader,
+        'upload_date': upload_date,
+        'file_size': file_size,
+        'mime_type': mime_type,
+        'storage_path': storage_path,
+        'tags': tags or []
+    }
