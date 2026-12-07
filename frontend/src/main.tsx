@@ -12,6 +12,7 @@ import {CrossChecksReport} from './components/reports/CrossChecksReport';
 import {SohReport} from './components/reports/SohReport';
 import {TargetsView} from './components/reports/TargetsView';
 import {ClientsReport} from './components/reports/ClientsReport';
+import {DocumentsView} from './components/reports/DocumentsView';
 
 // Main App with Authentication and Tabs
 function App() {
@@ -223,6 +224,16 @@ function App() {
         >
           Clients
         </button>
+        <button
+          onClick={() => setActiveTab('documents')}
+          className={`px-4 py-2 font-medium text-sm border-b-2 transition whitespace-nowrap ${
+            activeTab === 'documents'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+          }`}
+        >
+          Documents
+        </button>
       </div>
 
       {/* Tab Navigation - Mobile (Hamburger Menu) */}
@@ -240,6 +251,7 @@ function App() {
             {activeTab === 'soh' && 'SOH Report'}
             {activeTab === 'targets' && 'Targets'}
             {activeTab === 'clients' && 'Clients'}
+            {activeTab === 'documents' && 'Documents'}
           </span>
           <svg
             className={`w-5 h-5 text-slate-600 transition-transform ${mobileMenuOpen ? 'rotate-180' : ''}`}
@@ -313,6 +325,16 @@ function App() {
             >
               Clients
             </button>
+            <button
+              onClick={() => {setActiveTab('documents'); setMobileMenuOpen(false);}}
+              className={`w-full text-left px-4 py-3 text-sm font-medium transition min-h-[44px] border-t border-slate-100 ${
+                activeTab === 'documents'
+                  ? 'bg-indigo-50 text-indigo-600'
+                  : 'text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              Documents
+            </button>
           </div>
         )}
       </div>
@@ -325,6 +347,7 @@ function App() {
         {activeTab === 'soh' && <SohReport />}
         {activeTab === 'targets' && <TargetsView period={period} year={year} />}
         {activeTab === 'clients' && <ClientsReport />}
+        {activeTab === 'documents' && <DocumentsView request={request} />}
       </ErrorBoundary>
     </>}
   </main>;
