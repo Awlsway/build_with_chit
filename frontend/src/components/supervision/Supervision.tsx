@@ -9,6 +9,7 @@ import React, { useState, useEffect } from 'react';
 import { Card } from '../ui/Card';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { ErrorMessage } from '../ui/ErrorMessage';
+import { PrintButton } from '../ui/PrintButton';
 
 interface SupervisionProps {
   authUser: any;
@@ -46,7 +47,7 @@ interface DraftDetail extends Draft {
   issued_at?: string;
 }
 
-type ViewMode = 'list' | 'create' | 'edit';
+type ViewMode = 'list' | 'create' | 'edit' | 'view';
 
 export function Supervision({ authUser }: SupervisionProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
@@ -111,7 +112,7 @@ export function Supervision({ authUser }: SupervisionProps) {
         status: item.status
       })));
 
-      setViewMode('edit');
+      setViewMode('view');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load draft');
     } finally {
@@ -298,6 +299,222 @@ export function Supervision({ authUser }: SupervisionProps) {
             ))}
           </div>
         )}
+      </div>
+    );
+  }
+
+  // View Mode - Read-only display with export and print
+  if (viewMode === 'view' && currentDraft) {
+    const canEdit = currentDraft.supervisor === authUser.username && currentDraft.status === 'draft';
+
+    const handleExport = async () => {
+      try {
+        const response = await fetch(`http://localhost:8000/api/supervision/drafts/${currentDraft.id}/export.xlsx`, {
+          credentials: 'include'
+        });
+
+        if (!response.ok) {
+          throw new Error('Export failed');
+        }
+
+        // Extract filename from Content-Disposition header or use default
+        const disposition = response.headers.get('Content-Disposition');
+        let filename = 'supervision_report.xlsx';
+        if (disposition) {
+          const filenameMatch = disposition.match(/filename="?(.+)"?/i);
+          if (filenameMatch) {
+            filename = filenameMatch[1];
+          }
+        }
+
+        // Download file
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      } catch (e) {
+        setError('Failed to export report: ' + (e instanceof Error ? e.message : 'Unknown error'));
+      }
+    };
+
+    return (
+      <div className="space-y-4">
+        {/* Action Bar - Hidden in print */}
+        <Card className="print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold text-slate-900">Supervision Report</h2>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={handleExport}
+                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition min-h-[44px]"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Export Excel</span>
+              </button>
+              <PrintButton />
+              {canEdit && (
+                <button
+                  onClick={() => setViewMode('edit')}
+                  className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition min-h-[44px]"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  <span>Edit</span>
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  resetForm();
+                  setViewMode('list');
+                }}
+                className="flex items-center gap-2 px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition min-h-[44px]"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                <span>Back to List</span>
+              </button>
+            </div>
+          </div>
+        </Card>
+
+        {error && <ErrorMessage message={error} />}
+
+        {/* Report Content - Print-friendly */}
+        <Card className="print:shadow-none print:break-inside-avoid">
+          {/* Header Section */}
+          <div className="mb-6 print:break-inside-avoid">
+            <h1 className="text-2xl font-bold text-slate-900 mb-2 print:text-3xl">SUPERVISION REPORT</h1>
+            <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+              currentDraft.status === 'draft'
+                ? 'bg-yellow-100 text-yellow-800'
+                : 'bg-green-100 text-green-800'
+            }`}>
+              {currentDraft.status.toUpperCase()}
+            </span>
+          </div>
+
+          {/* Visit Details Section */}
+          <div className="mb-6 print:break-inside-avoid">
+            <h2 className="text-lg font-bold text-slate-900 mb-3 pb-2 border-b-2 border-slate-200">VISIT DETAILS</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">Supervisor</label>
+                <p className="text-slate-900">{currentDraft.supervisor}</p>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">Supervisee</label>
+                <p className="text-slate-900">{currentDraft.supervisee}</p>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">Visit Date</label>
+                <p className="text-slate-900">{new Date(currentDraft.visit_date).toLocaleDateString('en-US', {
+                  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                })}</p>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">Facility</label>
+                <p className="text-slate-900">{currentDraft.facility}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Topics Covered Section */}
+          {currentDraft.topics_covered && currentDraft.topics_covered.length > 0 && (
+            <div className="mb-6 print:break-inside-avoid">
+              <h2 className="text-lg font-bold text-slate-900 mb-3 pb-2 border-b-2 border-slate-200">TOPICS COVERED</h2>
+              <ul className="list-decimal list-inside space-y-2">
+                {currentDraft.topics_covered.map((topic, idx) => (
+                  <li key={idx} className="text-slate-900">{topic}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Observations Section */}
+          {currentDraft.observations && (
+            <div className="mb-6 print:break-inside-avoid">
+              <h2 className="text-lg font-bold text-slate-900 mb-3 pb-2 border-b-2 border-slate-200">OBSERVATIONS</h2>
+              <p className="text-slate-900 whitespace-pre-wrap">{currentDraft.observations}</p>
+            </div>
+          )}
+
+          {/* Strengths Section */}
+          {currentDraft.strengths && (
+            <div className="mb-6 print:break-inside-avoid">
+              <h2 className="text-lg font-bold text-slate-900 mb-3 pb-2 border-b-2 border-slate-200">STRENGTHS</h2>
+              <p className="text-slate-900 whitespace-pre-wrap">{currentDraft.strengths}</p>
+            </div>
+          )}
+
+          {/* Areas for Improvement Section */}
+          {currentDraft.areas_for_improvement && (
+            <div className="mb-6 print:break-inside-avoid">
+              <h2 className="text-lg font-bold text-slate-900 mb-3 pb-2 border-b-2 border-slate-200">AREAS FOR IMPROVEMENT</h2>
+              <p className="text-slate-900 whitespace-pre-wrap">{currentDraft.areas_for_improvement}</p>
+            </div>
+          )}
+
+          {/* Action Items Section */}
+          {currentDraft.action_items && currentDraft.action_items.length > 0 && (
+            <div className="mb-6 print:break-inside-avoid">
+              <h2 className="text-lg font-bold text-slate-900 mb-3 pb-2 border-b-2 border-slate-200">ACTION ITEMS</h2>
+              <div className="overflow-x-auto">
+                <table className="min-w-full border border-slate-300">
+                  <thead>
+                    <tr className="bg-slate-100">
+                      <th className="border border-slate-300 px-4 py-2 text-left font-semibold">#</th>
+                      <th className="border border-slate-300 px-4 py-2 text-left font-semibold">Description</th>
+                      <th className="border border-slate-300 px-4 py-2 text-left font-semibold">Due Date</th>
+                      <th className="border border-slate-300 px-4 py-2 text-left font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {currentDraft.action_items.map((item, idx) => (
+                      <tr key={item.id} className="hover:bg-slate-50 print:hover:bg-transparent">
+                        <td className="border border-slate-300 px-4 py-2">{idx + 1}</td>
+                        <td className="border border-slate-300 px-4 py-2">{item.description}</td>
+                        <td className="border border-slate-300 px-4 py-2">
+                          {item.due_date ? new Date(item.due_date).toLocaleDateString() : '—'}
+                        </td>
+                        <td className="border border-slate-300 px-4 py-2">
+                          <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${
+                            item.status === 'completed' ? 'bg-green-100 text-green-800' :
+                            item.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+                            'bg-yellow-100 text-yellow-800'
+                          }`}>
+                            {item.status.toUpperCase()}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Report Metadata Section */}
+          <div className="mt-8 pt-6 border-t-2 border-slate-200 text-sm text-slate-600 print:break-inside-avoid">
+            <h3 className="font-semibold text-slate-700 mb-2">Report Metadata</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <p><span className="font-medium">Report ID:</span> {currentDraft.id}</p>
+              <p><span className="font-medium">Created:</span> {new Date(currentDraft.created_at).toLocaleString()}</p>
+              <p><span className="font-medium">Last Updated:</span> {new Date(currentDraft.updated_at).toLocaleString()}</p>
+              {currentDraft.issued_at && (
+                <p><span className="font-medium">Issued:</span> {new Date(currentDraft.issued_at).toLocaleString()}</p>
+              )}
+            </div>
+          </div>
+        </Card>
       </div>
     );
   }

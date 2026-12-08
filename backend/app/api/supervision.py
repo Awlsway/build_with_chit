@@ -1,11 +1,15 @@
-"""Supervision API endpoints - Phase 7 WP-07H.
+"""Supervision API endpoints - Phase 7 WP-07H, WP-07I, and WP-07J.
 
-Endpoints for supervision report creation, editing, and listing.
+Endpoints for supervision report creation, editing, listing, comments, issuing, and export.
 """
 from typing import List, Optional, Literal
 from datetime import datetime
-from fastapi import APIRouter, Depends, Query, HTTPException, Request
+from io import BytesIO
+from fastapi import APIRouter, Depends, Query, HTTPException, Request, Response
 from pydantic import BaseModel, Field
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
 
 from ..core.guards import require_clinical_access
 from ..core.errors import ErrorCode, api_error, not_found
@@ -525,3 +529,270 @@ def issue_draft(
         raise api_error(403, ErrorCode.INSUFFICIENT_PERMISSIONS, message=str(e))
     except SupervisionError as e:
         raise api_error(500, ErrorCode.INTERNAL_ERROR, message=str(e))
+@router.get('/drafts/{draft_id}/export.xlsx')
+def export_supervision_draft(
+    request: Request,
+    draft_id: str,
+    user: dict = Depends(require_clinical_access)
+) -> Response:
+    """Export supervision draft to Excel format.
+
+    **Permission:** Creator or participants (supervisor/supervisee), or admin
+
+    **Returns:** Excel file (.xlsx) with all report data formatted for printing/archival
+
+    **Errors:**
+    - 403: Not authorized to view this draft
+    - 404: Draft not found
+    - 500: Internal error
+    """
+    service = _get_supervision_service(request)
+
+    try:
+        # Get draft using service layer (includes authorization)
+        draft = service.get_draft(user, draft_id)
+
+        # Create workbook
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Supervision Report"
+
+        # Set column widths
+        ws.column_dimensions['A'].width = 25
+        ws.column_dimensions['B'].width = 60
+
+        current_row = 1
+
+        # === HEADER SECTION ===
+        ws[f'A{current_row}'] = "SUPERVISION REPORT"
+        ws[f'A{current_row}'].font = Font(bold=True, size=16)
+        current_row += 2
+
+        # Status badge
+        ws[f'A{current_row}'] = "Status:"
+        ws[f'A{current_row}'].font = Font(bold=True)
+        ws[f'B{current_row}'] = draft['status'].upper()
+        status_cell = ws[f'B{current_row}']
+        if draft['status'] == 'draft':
+            status_cell.fill = PatternFill(start_color="FFF4CE", end_color="FFF4CE", fill_type="solid")
+        else:
+            status_cell.fill = PatternFill(start_color="D4EDDA", end_color="D4EDDA", fill_type="solid")
+        current_row += 2
+
+        # === VISIT DETAILS SECTION ===
+        ws[f'A{current_row}'] = "VISIT DETAILS"
+        _apply_section_header_style(ws[f'A{current_row}'])
+        ws.merge_cells(f'A{current_row}:B{current_row}')
+        current_row += 1
+
+        # Supervisor
+        ws[f'A{current_row}'] = "Supervisor:"
+        ws[f'A{current_row}'].font = Font(bold=True)
+        ws[f'B{current_row}'] = draft['supervisor']
+        _apply_text_style(ws[f'B{current_row}'])
+        current_row += 1
+
+        # Supervisee
+        ws[f'A{current_row}'] = "Supervisee:"
+        ws[f'A{current_row}'].font = Font(bold=True)
+        ws[f'B{current_row}'] = draft['supervisee']
+        _apply_text_style(ws[f'B{current_row}'])
+        current_row += 1
+
+        # Visit Date
+        ws[f'A{current_row}'] = "Visit Date:"
+        ws[f'A{current_row}'].font = Font(bold=True)
+        try:
+            visit_dt = datetime.fromisoformat(draft['visit_date'])
+            ws[f'B{current_row}'] = visit_dt.strftime('%Y-%m-%d (%A)')
+        except:
+            ws[f'B{current_row}'] = draft['visit_date']
+        _apply_text_style(ws[f'B{current_row}'])
+        current_row += 1
+
+        # Facility
+        ws[f'A{current_row}'] = "Facility:"
+        ws[f'A{current_row}'].font = Font(bold=True)
+        ws[f'B{current_row}'] = draft['facility']
+        _apply_text_style(ws[f'B{current_row}'])
+        current_row += 2
+
+        # === TOPICS COVERED SECTION ===
+        if draft.get('topics_covered'):
+            ws[f'A{current_row}'] = "TOPICS COVERED"
+            _apply_section_header_style(ws[f'A{current_row}'])
+            ws.merge_cells(f'A{current_row}:B{current_row}')
+            current_row += 1
+
+            for idx, topic in enumerate(draft['topics_covered'], 1):
+                ws[f'A{current_row}'] = f"{idx}."
+                ws[f'B{current_row}'] = topic
+                _apply_text_style(ws[f'B{current_row}'])
+                current_row += 1
+
+            current_row += 1
+
+        # === OBSERVATIONS SECTION ===
+        if draft.get('observations'):
+            ws[f'A{current_row}'] = "OBSERVATIONS"
+            _apply_section_header_style(ws[f'A{current_row}'])
+            ws.merge_cells(f'A{current_row}:B{current_row}')
+            current_row += 1
+
+            ws[f'A{current_row}'] = draft['observations']
+            ws.merge_cells(f'A{current_row}:B{current_row}')
+            cell = ws[f'A{current_row}']
+            _apply_text_style(cell)
+            ws.row_dimensions[current_row].height = None  # Auto height
+            current_row += 2
+
+        # === STRENGTHS SECTION ===
+        if draft.get('strengths'):
+            ws[f'A{current_row}'] = "STRENGTHS"
+            _apply_section_header_style(ws[f'A{current_row}'])
+            ws.merge_cells(f'A{current_row}:B{current_row}')
+            current_row += 1
+
+            ws[f'A{current_row}'] = draft['strengths']
+            ws.merge_cells(f'A{current_row}:B{current_row}')
+            cell = ws[f'A{current_row}']
+            _apply_text_style(cell)
+            current_row += 2
+
+        # === AREAS FOR IMPROVEMENT SECTION ===
+        if draft.get('areas_for_improvement'):
+            ws[f'A{current_row}'] = "AREAS FOR IMPROVEMENT"
+            _apply_section_header_style(ws[f'A{current_row}'])
+            ws.merge_cells(f'A{current_row}:B{current_row}')
+            current_row += 1
+
+            ws[f'A{current_row}'] = draft['areas_for_improvement']
+            ws.merge_cells(f'A{current_row}:B{current_row}')
+            cell = ws[f'A{current_row}']
+            _apply_text_style(cell)
+            current_row += 2
+
+        # === ACTION ITEMS SECTION ===
+        if draft.get('action_items'):
+            ws[f'A{current_row}'] = "ACTION ITEMS"
+            _apply_section_header_style(ws[f'A{current_row}'])
+            ws.merge_cells(f'A{current_row}:B{current_row}')
+            current_row += 1
+
+            # Create action items table with proper columns
+            # Adjust column widths for table
+            ws.column_dimensions['A'].width = 5
+            ws.column_dimensions['B'].width = 50
+            ws.column_dimensions['C'].width = 15
+            ws.column_dimensions['D'].width = 15
+
+            # Table headers
+            headers = ['#', 'Description', 'Due Date', 'Status']
+            for col_idx, header in enumerate(headers, 1):
+                cell = ws.cell(row=current_row, column=col_idx, value=header)
+                _apply_header_style(cell)
+            current_row += 1
+
+            # Table rows
+            for idx, item in enumerate(draft['action_items'], 1):
+                # Number
+                ws.cell(row=current_row, column=1, value=idx)
+
+                # Description
+                desc_cell = ws.cell(row=current_row, column=2, value=item['description'])
+                _apply_text_style(desc_cell)
+
+                # Due Date
+                due_date_value = item.get('due_date', '')
+                if due_date_value:
+                    try:
+                        due_dt = datetime.fromisoformat(due_date_value)
+                        due_date_value = due_dt.strftime('%Y-%m-%d')
+                    except:
+                        pass
+                due_cell = ws.cell(row=current_row, column=3, value=due_date_value)
+                _apply_text_style(due_cell)
+
+                # Status
+                status_cell = ws.cell(row=current_row, column=4, value=item['status'].upper())
+                _apply_text_style(status_cell)
+                if item['status'] == 'completed':
+                    status_cell.fill = PatternFill(start_color="D4EDDA", end_color="D4EDDA", fill_type="solid")
+                elif item['status'] == 'cancelled':
+                    status_cell.fill = PatternFill(start_color="F8D7DA", end_color="F8D7DA", fill_type="solid")
+
+                current_row += 1
+
+            current_row += 1
+
+        # === FOOTER SECTION ===
+        current_row += 1
+        ws[f'A{current_row}'] = "REPORT METADATA"
+        _apply_section_header_style(ws[f'A{current_row}'])
+        ws.merge_cells(f'A{current_row}:B{current_row}')
+        current_row += 1
+
+        # Reset column widths for metadata
+        ws.column_dimensions['A'].width = 25
+        ws.column_dimensions['B'].width = 60
+
+        ws[f'A{current_row}'] = "Report ID:"
+        ws[f'A{current_row}'].font = Font(bold=True)
+        ws[f'B{current_row}'] = draft['id']
+        current_row += 1
+
+        ws[f'A{current_row}'] = "Created:"
+        ws[f'A{current_row}'].font = Font(bold=True)
+        try:
+            created_dt = datetime.fromisoformat(draft['created_at'])
+            ws[f'B{current_row}'] = created_dt.strftime('%Y-%m-%d %H:%M:%S')
+        except:
+            ws[f'B{current_row}'] = draft['created_at']
+        current_row += 1
+
+        ws[f'A{current_row}'] = "Last Updated:"
+        ws[f'A{current_row}'].font = Font(bold=True)
+        try:
+            updated_dt = datetime.fromisoformat(draft['updated_at'])
+            ws[f'B{current_row}'] = updated_dt.strftime('%Y-%m-%d %H:%M:%S')
+        except:
+            ws[f'B{current_row}'] = draft['updated_at']
+        current_row += 1
+
+        if draft.get('issued_at'):
+            ws[f'A{current_row}'] = "Issued:"
+            ws[f'A{current_row}'].font = Font(bold=True)
+            try:
+                issued_dt = datetime.fromisoformat(draft['issued_at'])
+                ws[f'B{current_row}'] = issued_dt.strftime('%Y-%m-%d %H:%M:%S')
+            except:
+                ws[f'B{current_row}'] = draft['issued_at']
+            current_row += 1
+
+        ws[f'A{current_row}'] = "Exported:"
+        ws[f'A{current_row}'].font = Font(bold=True)
+        ws[f'B{current_row}'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+        # Save to BytesIO
+        output = BytesIO()
+        wb.save(output)
+        output.seek(0)
+
+        # Generate filename
+        date_str = datetime.now().strftime('%Y%m%d')
+        supervisee_clean = draft['supervisee'].replace(' ', '_')
+        filename = f"supervision_report_{supervisee_clean}_{date_str}.xlsx"
+
+        return Response(
+            content=output.getvalue(),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+        )
+
+    except NotFoundError:
+        raise not_found("Draft")
+    except AuthorizationError as e:
+        raise api_error(403, ErrorCode.INSUFFICIENT_PERMISSIONS, message=str(e))
+    except SupervisionError as e:
+        raise api_error(500, ErrorCode.INTERNAL_ERROR, message=str(e))
+
