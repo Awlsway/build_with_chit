@@ -30,7 +30,7 @@
 | WP-07F | ✅ MERGED | claude/wp-07f-847f7a | Documents Upload |
 | WP-07G | ✅ MERGED | claude/wp-07g-549f14 | Documents Delete |
 | WP-07I | ✅ MERGED | claude/wp-07i-8c5e36 | Supervision Comments/Issuing |
-| WP-07J | ⚠️ NOT MERGED | claude/wp-07j-ab1c52 | Supervision Export (commit f7af1b4 exists but not merged) |
+| WP-07J | ✅ MERGED | claude/wp-07j-ab1c52 | Supervision Export (Excel + Print) |
 
 **Integration Date:** 8 December 2026  
 **Latest Commit:** [c98dcfd](https://github.com/Awlsway/build_with_chit/commit/c98dcfd)
