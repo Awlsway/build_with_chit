@@ -505,6 +505,66 @@ class ClientNSDetailsResponse(BaseModel):
 
 
 # ============================================================================
+# NS Routes - WP-07C
+# ============================================================================
+
+@router.get('/ns/summary', response_model=NSSummaryResponse)
+def get_ns_summary_endpoint(
+    user: dict = Depends(require_clinical_access)
+) -> NSSummaryResponse:
+    """Get NS program summary statistics - WP-07C.
+    
+    **Permission:** admin or officer (clinical access required)
+    
+    **Returns:** Aggregate NS statistics including:
+    - Participant counts
+    - Distribution and return totals by syringe type
+    - Overall return rate
+    - Risk group breakdown
+    
+    **Errors:**
+    - 503: MIS data source not loaded
+    - 500: Retrieval error
+    """
+    # Get MIS snapshot
+    state_manager = get_state_manager()
+    snapshot = state_manager.get_snapshot()
+    
+    if snapshot is None:
+        _raise_source_unavailable()
+    
+    try:
+        # Get NS summary
+        summary = get_ns_summary(snapshot)
+        
+        # Add metadata
+        summary['snapshotVersion'] = snapshot.version
+        summary['timestamp'] = _format_timestamp()
+        
+        return NSSummaryResponse(**summary)
+    
+    except ValueError as e:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": ErrorCode.SOURCE_PAIR_UNAVAILABLE.value,
+                "message": str(e)
+            }
+        )
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": ErrorCode.INTERNAL_ERROR.value,
+                "message": f"NS summary error: {str(e)}"
+            }
+        )
+
+
+@router.get('/{ccode}/ns', response_model=ClientNSDetailsResponse)
 @router.get('/{ccode}', response_model=ClientDetailsResponse)
 def get_client_details_endpoint(
     ccode: str = Path(..., description="Client MIS ID (CCode)"),
@@ -575,66 +635,6 @@ def get_client_details_endpoint(
         )
 
 
-# NS Routes - WP-07C
-# ============================================================================
-
-@router.get('/ns/summary', response_model=NSSummaryResponse)
-def get_ns_summary_endpoint(
-    user: dict = Depends(require_clinical_access)
-) -> NSSummaryResponse:
-    """Get NS program summary statistics - WP-07C.
-    
-    **Permission:** admin or officer (clinical access required)
-    
-    **Returns:** Aggregate NS statistics including:
-    - Participant counts
-    - Distribution and return totals by syringe type
-    - Overall return rate
-    - Risk group breakdown
-    
-    **Errors:**
-    - 503: MIS data source not loaded
-    - 500: Retrieval error
-    """
-    # Get MIS snapshot
-    state_manager = get_state_manager()
-    snapshot = state_manager.get_snapshot()
-    
-    if snapshot is None:
-        _raise_source_unavailable()
-    
-    try:
-        # Get NS summary
-        summary = get_ns_summary(snapshot)
-        
-        # Add metadata
-        summary['snapshotVersion'] = snapshot.version
-        summary['timestamp'] = _format_timestamp()
-        
-        return NSSummaryResponse(**summary)
-    
-    except ValueError as e:
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "code": ErrorCode.SOURCE_PAIR_UNAVAILABLE.value,
-                "message": str(e)
-            }
-        )
-    except Exception as e:
-        import traceback
-        traceback.print_exc()
-        
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "code": ErrorCode.INTERNAL_ERROR.value,
-                "message": f"NS summary error: {str(e)}"
-            }
-        )
-
-
-@router.get('/{ccode}/ns', response_model=ClientNSDetailsResponse)
 def get_client_ns_details_endpoint(
     ccode: str = Path(..., description="Client MIS ID (CCode)"),
     user: dict = Depends(require_clinical_access)
