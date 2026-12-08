@@ -321,10 +321,8 @@ def load_test_snapshot(app, mis_data, lmis_data, mis_evidence, lmis_evidence):
     """Helper: Load test data into state manager."""
     state_manager = get_state_manager()
 
-    # Create snapshot with test data
-    snapshot = DataSnapshot(
-        version=1,
-        timestamp=datetime.now(),
+    # Create snapshot with test data using next version
+    snapshot = state_manager.create_next_snapshot(
         mis_data=mis_data,
         lmis_data=lmis_data,
         mis_evidence=mis_evidence,
@@ -402,9 +400,7 @@ def client_officer_with_phase1_mis(test_app, phase1_mis_data):
     # Load only MIS data (clients don't need LMIS)
     state_manager = get_state_manager()
 
-    snapshot = DataSnapshot(
-        version=1,
-        timestamp=datetime.now(),
+    snapshot = state_manager.create_next_snapshot(
         mis_data=phase1_mis_data,
         lmis_data=None,
         mis_evidence={'sha256': 'test_phase1_mis', 'schema': {}, 'counts': {'01Client': 3}, 'warnings': []},
