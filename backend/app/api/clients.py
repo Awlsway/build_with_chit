@@ -234,76 +234,6 @@ def search_clients_endpoint(
         )
 
 
-@router.get('/{ccode}', response_model=ClientDetailsResponse)
-def get_client_details_endpoint(
-    ccode: str = Path(..., description="Client MIS ID (CCode)"),
-    user: dict = Depends(require_clinical_access)
-) -> ClientDetailsResponse:
-    """Get complete client details by MIS ID.
-
-    **Permission:** admin or officer (clinical access required)
-
-    **Args:**
-    - ccode: Client MIS ID (CCode)
-
-    **Returns:** Complete client record with demographics and visit history
-
-    **Errors:**
-    - 404: Client not found
-    - 503: MIS data source not loaded
-    - 500: Retrieval error
-    """
-    # Get current snapshot
-    state_manager = get_state_manager()
-    snapshot = state_manager.get_snapshot()
-
-    # Check MIS data loaded
-    if not snapshot.has_mis():
-        _raise_source_unavailable()
-
-    try:
-        # Get client details
-        client = get_client_details(snapshot, ccode)
-
-        if not client:
-            raise HTTPException(
-                status_code=404,
-                detail={
-                    "code": ErrorCode.INVALID_FIELD_VALUE.value,
-                    "message": f"Client not found: {ccode}",
-                    "field": "ccode"
-                }
-            )
-
-        # Add metadata
-        client['snapshotVersion'] = snapshot.version
-        client['timestamp'] = _format_timestamp()
-
-        return ClientDetailsResponse(**client)
-
-    except HTTPException:
-        raise  # Re-raise 404
-    except ValueError as e:
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "code": ErrorCode.SOURCE_PAIR_UNAVAILABLE.value,
-                "message": str(e)
-            }
-        )
-    except Exception as e:
-        import traceback
-        traceback.print_exc()
-
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "code": ErrorCode.INTERNAL_ERROR.value,
-                "message": f"Client details error: {str(e)}"
-            }
-        )
-
-
 @router.get('/untested', response_model=UntestedClientsResponse)
 def get_untested_clients_endpoint(
     age_min: Optional[int] = Query(None, ge=0, le=120, description="Minimum age filter"),
@@ -575,6 +505,76 @@ class ClientNSDetailsResponse(BaseModel):
 
 
 # ============================================================================
+@router.get('/{ccode}', response_model=ClientDetailsResponse)
+def get_client_details_endpoint(
+    ccode: str = Path(..., description="Client MIS ID (CCode)"),
+    user: dict = Depends(require_clinical_access)
+) -> ClientDetailsResponse:
+    """Get complete client details by MIS ID.
+
+    **Permission:** admin or officer (clinical access required)
+
+    **Args:**
+    - ccode: Client MIS ID (CCode)
+
+    **Returns:** Complete client record with demographics and visit history
+
+    **Errors:**
+    - 404: Client not found
+    - 503: MIS data source not loaded
+    - 500: Retrieval error
+    """
+    # Get current snapshot
+    state_manager = get_state_manager()
+    snapshot = state_manager.get_snapshot()
+
+    # Check MIS data loaded
+    if not snapshot.has_mis():
+        _raise_source_unavailable()
+
+    try:
+        # Get client details
+        client = get_client_details(snapshot, ccode)
+
+        if not client:
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "code": ErrorCode.INVALID_FIELD_VALUE.value,
+                    "message": f"Client not found: {ccode}",
+                    "field": "ccode"
+                }
+            )
+
+        # Add metadata
+        client['snapshotVersion'] = snapshot.version
+        client['timestamp'] = _format_timestamp()
+
+        return ClientDetailsResponse(**client)
+
+    except HTTPException:
+        raise  # Re-raise 404
+    except ValueError as e:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": ErrorCode.SOURCE_PAIR_UNAVAILABLE.value,
+                "message": str(e)
+            }
+        )
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": ErrorCode.INTERNAL_ERROR.value,
+                "message": f"Client details error: {str(e)}"
+            }
+        )
+
+
 # NS Routes - WP-07C
 # ============================================================================
 
