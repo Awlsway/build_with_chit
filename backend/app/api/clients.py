@@ -564,9 +564,9 @@ def get_ns_summary_endpoint(
         )
 
 
-@router.get('/{ccode}/ns', response_model=ClientNSDetailsResponse)
+@router.get('/ns/detail', response_model=ClientNSDetailsResponse)
 def get_client_ns_details_endpoint(
-    ccode: str = Path(..., description="Client MIS ID (CCode)"),
+    participant_id: str = Query(..., description="Client MIS ID (CCode/Participant ID)"),
     user: dict = Depends(require_clinical_access)
 ) -> ClientNSDetailsResponse:
     """Get individual client NS distribution history and risk assessment - WP-07C.
@@ -574,7 +574,7 @@ def get_client_ns_details_endpoint(
     **Permission:** admin or officer (clinical access required)
 
     **Args:**
-    - ccode: Client MIS ID (CCode)
+    - participant_id: Client MIS ID (CCode/Participant ID)
 
     **Returns:** Complete NS history with:
     - Distribution and return history by service date
@@ -595,14 +595,14 @@ def get_client_ns_details_endpoint(
 
     try:
         # Get client NS details
-        details = get_client_ns_details(snapshot, ccode)
+        details = get_client_ns_details(snapshot, participant_id)
 
         if details is None:
             raise HTTPException(
                 status_code=404,
                 detail={
                     "code": ErrorCode.NOT_FOUND.value,
-                    "message": f"Client {ccode} not found or no NS services recorded"
+                    "message": f"Client {participant_id} not found or no NS services recorded"
                 }
             )
 
@@ -635,9 +635,9 @@ def get_client_ns_details_endpoint(
         )
 
 
-@router.get('/{ccode}', response_model=ClientDetailsResponse)
+@router.get('/detail', response_model=ClientDetailsResponse)
 def get_client_details_endpoint(
-    ccode: str = Path(..., description="Client MIS ID (CCode)"),
+    ccode: str = Query(..., description="Client MIS ID (CCode)"),
     user: dict = Depends(require_clinical_access)
 ) -> ClientDetailsResponse:
     """Get complete client details by MIS ID.
@@ -645,7 +645,7 @@ def get_client_details_endpoint(
     **Permission:** admin or officer (clinical access required)
 
     **Args:**
-    - ccode: Client MIS ID (CCode)
+    - ccode: Client MIS ID (CCode) passed as query parameter
 
     **Returns:** Complete client record with demographics and visit history
 

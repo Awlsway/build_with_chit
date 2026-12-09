@@ -78,7 +78,7 @@ export function NSDetails({ ccode, onBack }: NSDetailsProps) {
     setError('');
 
     try {
-      const result = await request(`/api/clients/${encodeURIComponent(ccode)}/ns`);
+      const result = await request(`/api/clients/ns/detail?participant_id=${encodeURIComponent(ccode)}`);
       setData(result);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

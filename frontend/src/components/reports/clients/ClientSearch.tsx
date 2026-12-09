@@ -132,7 +132,7 @@ export function ClientSearch() {
     setSelectedClient(null);
 
     try {
-      const result = await request(`/api/clients/${encodeURIComponent(ccode)}`);
+      const result = await request(`/api/clients/detail?ccode=${encodeURIComponent(ccode)}`);
       setSelectedClient(result);
     } catch (e) {
       setDetailsError(e instanceof Error ? e.message : String(e));
