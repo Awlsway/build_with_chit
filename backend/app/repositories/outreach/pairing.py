@@ -68,6 +68,31 @@ class PairingRepository(BaseRepository):
         finally:
             conn.close()
 
+    def get_code_by_id(self, code_id: int) -> Optional[dict]:
+        """Get pairing code by ID.
+
+        Args:
+            code_id: Pairing code database ID
+
+        Returns:
+            Pairing code dict or None
+        """
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute(
+                f"""
+                SELECT id, code_hash, device_id, worker_id, issued_by, issued_at,
+                       expires_at, attempt_count, status, consumed_at
+                FROM {TableName.PAIRING_CODES}
+                WHERE id = ?
+                """,
+                (code_id,)
+            )
+            row = cursor.fetchone()
+            return dict(row) if row else None
+        finally:
+            conn.close()
+
     def increment_attempt(self, code_id: int) -> bool:
         """Increment attempt count.
 

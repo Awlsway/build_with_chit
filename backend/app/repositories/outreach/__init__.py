@@ -11,6 +11,7 @@ Provides SQLite storage for Outreach phone-to-dashboard integration:
 - Audit logging
 """
 
+from pathlib import Path
 from .constants import (
     OutreachSchemaVersion,
     TableName,
@@ -38,6 +39,112 @@ from .schema import (
     enable_foreign_keys,
 )
 
+from .pairing import PairingRepository
+from .devices import DeviceRepository
+from .workers import WorkerRepository
+from .certificates import CertificateRepository
+from .backup import BackupRepository
+from .storage_repo import OutreachStorageRepo
+
+# Global repository instances (lazy-initialized)
+_pairing_repo = None
+_device_repo = None
+_worker_repo = None
+_certificate_repo = None
+_backup_repo = None
+_storage_repo = None
+
+
+def _get_outreach_db_path() -> Path:
+    """Get Outreach database path from config.
+
+    Returns:
+        Path to Outreach database file
+    """
+    from ..core.config import get_config
+    config = get_config()
+    outreach_path = config.storage.root / 'outreach.db'
+    return outreach_path
+
+
+def get_pairing_repository() -> PairingRepository:
+    """Get PairingRepository instance (singleton).
+
+    Returns:
+        PairingRepository instance
+    """
+    global _pairing_repo
+    if _pairing_repo is None:
+        db_path = _get_outreach_db_path()
+        _pairing_repo = PairingRepository(db_path)
+    return _pairing_repo
+
+
+def get_device_repository() -> DeviceRepository:
+    """Get DeviceRepository instance (singleton).
+
+    Returns:
+        DeviceRepository instance
+    """
+    global _device_repo
+    if _device_repo is None:
+        db_path = _get_outreach_db_path()
+        _device_repo = DeviceRepository(db_path)
+    return _device_repo
+
+
+def get_worker_repository() -> WorkerRepository:
+    """Get WorkerRepository instance (singleton).
+
+    Returns:
+        WorkerRepository instance
+    """
+    global _worker_repo
+    if _worker_repo is None:
+        db_path = _get_outreach_db_path()
+        _worker_repo = WorkerRepository(db_path)
+    return _worker_repo
+
+
+def get_certificate_repository() -> CertificateRepository:
+    """Get CertificateRepository instance (singleton).
+
+    Returns:
+        CertificateRepository instance
+    """
+    global _certificate_repo
+    if _certificate_repo is None:
+        db_path = _get_outreach_db_path()
+        _certificate_repo = CertificateRepository(db_path)
+    return _certificate_repo
+
+
+def get_backup_repository() -> BackupRepository:
+    """Get BackupRepository instance (singleton).
+
+    Returns:
+        BackupRepository instance
+    """
+    global _backup_repo
+    if _backup_repo is None:
+        db_path = _get_outreach_db_path()
+        _backup_repo = BackupRepository(db_path)
+    return _backup_repo
+
+
+def get_storage_repository() -> OutreachStorageRepo:
+    """Get OutreachStorageRepo instance (singleton).
+
+    Returns:
+        OutreachStorageRepo instance
+    """
+    global _storage_repo
+    if _storage_repo is None:
+        db_path = _get_outreach_db_path()
+        _storage_repo = OutreachStorageRepo(db_path)
+    return _storage_repo
+
+
 __all__ = [
     # Constants
     'OutreachSchemaVersion',
@@ -62,4 +169,12 @@ __all__ = [
     'create_schema_v1',
     'enable_wal_mode',
     'enable_foreign_keys',
+
+    # Repository getters
+    'get_pairing_repository',
+    'get_device_repository',
+    'get_worker_repository',
+    'get_certificate_repository',
+    'get_backup_repository',
+    'get_storage_repository',
 ]

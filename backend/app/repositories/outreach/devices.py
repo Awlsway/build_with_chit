@@ -276,3 +276,75 @@ class DeviceRepository(BaseRepository):
             return dict(row) if row else None
         finally:
             conn.close()
+
+    def get_all_devices(self) -> list[dict]:
+        """Get all devices.
+
+        Returns:
+            List of all device dicts
+        """
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute(
+                f"""
+                SELECT device_id, device_name, worker_id, credential_verifier, status,
+                       paired_at, last_sync_at, last_accepted_sequence, last_accepted_operation_id,
+                       certificate_sha256, certificate_generation, trust_status
+                FROM {TableName.DEVICES}
+                ORDER BY paired_at DESC
+                """
+            )
+            return [dict(row) for row in cursor.fetchall()]
+        finally:
+            conn.close()
+
+    def get_devices_by_status(self, status: str) -> list[dict]:
+        """Get devices filtered by status.
+
+        Args:
+            status: Device status (active, revoked, retired)
+
+        Returns:
+            List of device dicts matching status
+        """
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute(
+                f"""
+                SELECT device_id, device_name, worker_id, credential_verifier, status,
+                       paired_at, last_sync_at, last_accepted_sequence, last_accepted_operation_id,
+                       certificate_sha256, certificate_generation, trust_status
+                FROM {TableName.DEVICES}
+                WHERE status = ?
+                ORDER BY paired_at DESC
+                """,
+                (status,)
+            )
+            return [dict(row) for row in cursor.fetchall()]
+        finally:
+            conn.close()
+
+    def update_trust_status(self, device_id: str, trust_status: str) -> bool:
+        """Update device trust status.
+
+        Args:
+            device_id: Device UUID
+            trust_status: Trust status (pending_bootstrap, confirmed, etc.)
+
+        Returns:
+            True if device was updated, False if not found
+        """
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute(
+                f"""
+                UPDATE {TableName.DEVICES}
+                SET trust_status = ?
+                WHERE device_id = ?
+                """,
+                (trust_status, device_id)
+            )
+            conn.commit()
+            return cursor.rowcount > 0
+        finally:
+            conn.close()

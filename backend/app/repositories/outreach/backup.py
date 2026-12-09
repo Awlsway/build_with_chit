@@ -126,6 +126,27 @@ class BackupRepository(BaseRepository):
         finally:
             conn.close()
 
+    def get_all_backups(self) -> list[dict]:
+        """Get all backups.
+
+        Returns:
+            List of all backup dicts
+        """
+        conn = self._get_connection()
+        try:
+            cursor = conn.execute(
+                f"""
+                SELECT backup_id, filename, created_at, reason, file_size, sha256_checksum,
+                       schema_version, verified, verification_result,
+                       worker_count, device_count, operation_count, hotspot_count, encounter_count
+                FROM {TableName.BACKUPS}
+                ORDER BY created_at DESC
+                """
+            )
+            return [dict(row) for row in cursor.fetchall()]
+        finally:
+            conn.close()
+
     def count_entity(self, table_name: str, include_deleted: bool = False) -> int:
         """Count entities in a table.
 
