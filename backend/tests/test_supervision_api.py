@@ -12,11 +12,11 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
-from backend.app.api.supervision import router as supervision_router
-from backend.app.core.config import Config, StorageConfig
-from backend.app.services.supervision.supervision_storage import init_supervision_db
-from backend.app.services.supervision.repository import SupervisionRepository
-from backend.app.services.supervision.service import SupervisionService
+from app.api.supervision import router as supervision_router
+from app.core.config import Config, StorageConfig
+from app.services.supervision.supervision_storage import init_supervision_db
+from app.services.supervision.repository import SupervisionRepository
+from app.services.supervision.service import SupervisionService
 
 
 @pytest.fixture
@@ -132,7 +132,7 @@ def test_export_draft_as_supervisor(client, test_app, sample_draft):
         return {'username': 'alice', 'role': 'officer'}
 
     # Override dependency
-    from backend.app.api import supervision
+    from app.api import supervision
     supervision.require_clinical_access = mock_require_clinical_access
 
     # Export draft
@@ -154,7 +154,7 @@ def test_export_draft_as_supervisee(client, test_app, sample_draft):
     def mock_require_clinical_access():
         return {'username': 'bob', 'role': 'officer'}
 
-    from backend.app.api import supervision
+    from app.api import supervision
     supervision.require_clinical_access = mock_require_clinical_access
 
     response = client.get(f'/api/supervision/drafts/{sample_draft}/export.xlsx')
@@ -169,7 +169,7 @@ def test_export_draft_as_admin(client, test_app, sample_draft):
     def mock_require_clinical_access():
         return {'username': 'admin', 'role': 'admin'}
 
-    from backend.app.api import supervision
+    from app.api import supervision
     supervision.require_clinical_access = mock_require_clinical_access
 
     response = client.get(f'/api/supervision/drafts/{sample_draft}/export.xlsx')
@@ -184,7 +184,7 @@ def test_export_draft_unauthorized(client, test_app, sample_draft):
     def mock_require_clinical_access():
         return {'username': 'charlie', 'role': 'guest'}
 
-    from backend.app.api import supervision
+    from app.api import supervision
     supervision.require_clinical_access = mock_require_clinical_access
 
     response = client.get(f'/api/supervision/drafts/{sample_draft}/export.xlsx')
@@ -197,7 +197,7 @@ def test_export_draft_not_found(client, test_app):
     def mock_require_clinical_access():
         return {'username': 'alice', 'role': 'officer'}
 
-    from backend.app.api import supervision
+    from app.api import supervision
     supervision.require_clinical_access = mock_require_clinical_access
 
     response = client.get('/api/supervision/drafts/nonexistent-id/export.xlsx')
@@ -210,7 +210,7 @@ def test_export_excel_contains_all_fields(client, test_app, sample_draft):
     def mock_require_clinical_access():
         return {'username': 'alice', 'role': 'officer'}
 
-    from backend.app.api import supervision
+    from app.api import supervision
     supervision.require_clinical_access = mock_require_clinical_access
 
     response = client.get(f'/api/supervision/drafts/{sample_draft}/export.xlsx')
@@ -255,7 +255,7 @@ def test_export_minimal_draft(client, test_app, minimal_draft):
     def mock_require_clinical_access():
         return {'username': 'alice', 'role': 'officer'}
 
-    from backend.app.api import supervision
+    from app.api import supervision
     supervision.require_clinical_access = mock_require_clinical_access
 
     response = client.get(f'/api/supervision/drafts/{minimal_draft}/export.xlsx')
@@ -285,7 +285,7 @@ def test_export_filename_format(client, test_app, sample_draft):
     def mock_require_clinical_access():
         return {'username': 'alice', 'role': 'officer'}
 
-    from backend.app.api import supervision
+    from app.api import supervision
     supervision.require_clinical_access = mock_require_clinical_access
 
     response = client.get(f'/api/supervision/drafts/{sample_draft}/export.xlsx')
