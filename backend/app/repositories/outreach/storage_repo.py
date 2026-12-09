@@ -115,8 +115,17 @@ class OutreachStorageRepository:
 
         Returns:
             SQLite connection
+
+        Raises:
+            RuntimeError: If database not initialized
         """
+        if not self.db_path.exists():
+            raise RuntimeError(
+                f'Outreach database not initialized: {self.db_path}'
+            )
+
         conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
         conn.execute('PRAGMA foreign_keys=ON')
         return conn
 
