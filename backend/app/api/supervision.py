@@ -596,6 +596,9 @@ def export_supervision_draft(
         # Get draft using service layer (includes authorization)
         draft = service.get_draft(user, draft_id)
 
+        # Get comments for the draft
+        comments = service.get_draft_comments(user, draft_id)
+
         # Create workbook
         wb = Workbook()
         ws = wb.active
@@ -765,6 +768,45 @@ def export_supervision_draft(
                 elif item['status'] == 'cancelled':
                     status_cell.fill = PatternFill(start_color="F8D7DA", end_color="F8D7DA", fill_type="solid")
 
+                current_row += 1
+
+            current_row += 1
+
+        # === COMMENTS SECTION ===
+        if comments:
+            ws[f'A{current_row}'] = "COMMENTS"
+            _apply_section_header_style(ws[f'A{current_row}'])
+            ws.merge_cells(f'A{current_row}:B{current_row}')
+            current_row += 1
+
+            # Reset column widths for comments
+            ws.column_dimensions['A'].width = 25
+            ws.column_dimensions['B'].width = 60
+
+            for comment in comments:
+                # Author and timestamp header
+                author_line = f"{comment['author']}"
+                try:
+                    created_dt = datetime.fromisoformat(comment['created_at'])
+                    timestamp = created_dt.strftime('%Y-%m-%d %H:%M:%S')
+                    author_line += f" - {timestamp}"
+                except:
+                    author_line += f" - {comment['created_at']}"
+
+                ws[f'A{current_row}'] = author_line
+                ws[f'A{current_row}'].font = Font(bold=True, size=10)
+                ws.merge_cells(f'A{current_row}:B{current_row}')
+                current_row += 1
+
+                # Comment text
+                ws[f'A{current_row}'] = comment['comment_text']
+                ws.merge_cells(f'A{current_row}:B{current_row}')
+                cell = ws[f'A{current_row}']
+                _apply_text_style(cell)
+                ws.row_dimensions[current_row].height = None  # Auto height
+                current_row += 1
+
+                # Add spacing between comments
                 current_row += 1
 
             current_row += 1
