@@ -80,7 +80,7 @@ def scan_mis_dates(mis_data: Dict[str, List[Dict]]) -> Optional[datetime]:
     Returns:
         Maximum datetime found, or None if no dates
     """
-    from backend.app.services.clinical.helpers import parse_date
+    from app.services.clinical.helpers import parse_date
 
     max_date = None
 
@@ -119,7 +119,7 @@ def scan_lmis_dates(lmis_data: Dict[str, List[Dict]]) -> Optional[datetime]:
     Returns:
         Maximum datetime found, or None if no dates
     """
-    from backend.app.services.clinical.helpers import parse_date
+    from app.services.clinical.helpers import parse_date
 
     max_date = None
 
