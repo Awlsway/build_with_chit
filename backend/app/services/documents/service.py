@@ -172,6 +172,24 @@ def sanitize_tags(tags: Optional[List[str]]) -> Optional[str]:
     return json.dumps(cleaned) if cleaned else None
 
 
+def escape_fts5_query(query: str) -> str:
+    """Escape user query for safe use with FTS5 MATCH.
+
+    FTS5 uses special characters like hyphens (-) as operators.
+    This function wraps the query in double quotes to treat it as a literal phrase.
+
+    Args:
+        query: User search query string
+
+    Returns:
+        Escaped query safe for FTS5 MATCH operator
+    """
+    # Escape double quotes by doubling them
+    escaped = query.replace('"', '""')
+    # Wrap in double quotes to make it a literal phrase search
+    return f'"{escaped}"'
+
+
 def list_documents(
     db_path: Path,
     category: Optional[str] = None,
@@ -285,6 +303,9 @@ def search_documents(
     """
     conn = get_documents_db_connection(db_path)
     try:
+        # Escape query for safe FTS5 usage
+        escaped_query = escape_fts5_query(query)
+
         # Use FTS5 MATCH query
         cursor = conn.execute('''
             SELECT d.id, d.filename, d.category, d.description, d.uploader, d.upload_date,
@@ -294,7 +315,7 @@ def search_documents(
             WHERE documents_fts MATCH ? AND d.deleted = 0
             ORDER BY d.upload_date DESC
             LIMIT ? OFFSET ?
-        ''', (query, limit, offset))
+        ''', (escaped_query, limit, offset))
 
         rows = cursor.fetchall()
 
