@@ -142,6 +142,46 @@ class IssueResponse(BaseModel):
 # Helper Functions
 # ============================================================================
 
+def _apply_section_header_style(cell):
+    """Apply styling to section headers in Excel export."""
+    cell.font = Font(bold=True, size=12, color="FFFFFF")
+    cell.fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
+    cell.alignment = Alignment(horizontal="left", vertical="center")
+    thin_border = Border(
+        left=Side(style='thin'),
+        right=Side(style='thin'),
+        top=Side(style='thin'),
+        bottom=Side(style='thin')
+    )
+    cell.border = thin_border
+
+
+def _apply_header_style(cell):
+    """Apply styling to table headers in Excel export."""
+    cell.font = Font(bold=True, size=10)
+    cell.fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
+    cell.alignment = Alignment(horizontal="center", vertical="center")
+    thin_border = Border(
+        left=Side(style='thin'),
+        right=Side(style='thin'),
+        top=Side(style='thin'),
+        bottom=Side(style='thin')
+    )
+    cell.border = thin_border
+
+
+def _apply_text_style(cell):
+    """Apply styling to regular text cells in Excel export."""
+    cell.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
+    thin_border = Border(
+        left=Side(style='thin'),
+        right=Side(style='thin'),
+        top=Side(style='thin'),
+        bottom=Side(style='thin')
+    )
+    cell.border = thin_border
+
+
 def _get_supervision_service(request: Request) -> SupervisionService:
     """Get supervision service instance from app state.
 
@@ -185,7 +225,10 @@ def create_draft(
 ) -> CreateDraftResponse:
     """Create new supervision draft.
 
-    **Permission:** officer or admin (clinical access required)
+    **Permission:** admin only (supervisor role required)
+
+    Phase 7 UAT Fix: Only admins can create supervision drafts.
+    Basic officers without supervision permissions are denied.
 
     **Args:**
     - supervisee: Username of person being supervised
@@ -201,7 +244,7 @@ def create_draft(
 
     **Errors:**
     - 400: Validation error (invalid data, self-supervision, future date)
-    - 403: Authorization error (supervisor role required)
+    - 403: Authorization error (admin/supervisor role required)
     - 500: Internal error
     """
     service = _get_supervision_service(request)

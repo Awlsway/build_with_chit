@@ -74,7 +74,10 @@ class SupervisionService:
             raise ValidationError(f'User not found or inactive: {username}')
 
     def _validate_supervisor_role(self, username: str) -> None:
-        """Validate that user has supervisor role (officer or admin).
+        """Validate that user has supervisor role (admin only).
+
+        Phase 7 UAT Fix: Only admins can create supervision drafts.
+        Basic officers without supervision permissions are denied.
 
         Args:
             username: Username to validate
@@ -83,8 +86,8 @@ class SupervisionService:
             AuthorizationError: If user lacks supervisor role
         """
         role = self._get_user_role(username)
-        if role not in ('admin', 'officer'):
-            raise AuthorizationError(f'User {username} lacks supervisor role (admin or officer required)')
+        if role != 'admin':
+            raise AuthorizationError(f'User {username} lacks supervisor role (admin required)')
 
     def _validate_visit_date(self, visit_date: str) -> None:
         """Validate visit date is not in future.
