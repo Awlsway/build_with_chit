@@ -219,6 +219,224 @@ class TestDocumentService:
                 get_document_file_path(docs_root, '2026/../../etc/passwd')
 
 
+class TestDocumentSearch:
+    """Test document full-text search functionality."""
+
+    def test_search_one_word_filename(self):
+        """Test searching for single-word filename."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert test document
+            insert_test_document(db_path, doc_id='doc-1')
+
+            # Search for one word (should work)
+            results = search_documents(db_path, 'report')
+            assert len(results) == 1
+            assert results[0]['id'] == 'doc-1'
+
+    def test_search_hyphenated_filename(self):
+        """Test searching for hyphenated filename (UAT Finding #1 regression)."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert document with hyphenated filename
+            conn = get_documents_db_connection(db_path)
+            try:
+                conn.execute('''
+                    INSERT INTO documents
+                    (id, filename, category, description, uploader, upload_date,
+                     file_size, mime_type, storage_path, tags, deleted, deleted_at, deleted_by)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (
+                    'demo-doc-1',
+                    'demo-report-2026.pdf',
+                    'reports',
+                    'Demo report with hyphen',
+                    'testuser',
+                    datetime.now().isoformat(),
+                    1024,
+                    'application/pdf',
+                    '2026/12/demo-doc-1.pdf',
+                    None,
+                    0,
+                    None,
+                    None
+                ))
+                conn.commit()
+            finally:
+                conn.close()
+
+            # Search for hyphenated filename (previously returned 500 error)
+            results = search_documents(db_path, 'demo-report')
+            assert len(results) == 1
+            assert results[0]['id'] == 'demo-doc-1'
+            assert results[0]['filename'] == 'demo-report-2026.pdf'
+
+    def test_search_with_quotes(self):
+        """Test searching with double quotes in query."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert test document
+            conn = get_documents_db_connection(db_path)
+            try:
+                conn.execute('''
+                    INSERT INTO documents
+                    (id, filename, category, description, uploader, upload_date,
+                     file_size, mime_type, storage_path, tags, deleted, deleted_at, deleted_by)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (
+                    'quoted-doc',
+                    'annual "audit" report.pdf',
+                    'reports',
+                    'Report with quotes',
+                    'testuser',
+                    datetime.now().isoformat(),
+                    1024,
+                    'application/pdf',
+                    '2026/12/quoted-doc.pdf',
+                    None,
+                    0,
+                    None,
+                    None
+                ))
+                conn.commit()
+            finally:
+                conn.close()
+
+            # Search with quoted term
+            results = search_documents(db_path, 'annual "audit"')
+            assert len(results) == 1
+            assert results[0]['id'] == 'quoted-doc'
+
+    def test_search_empty_results(self):
+        """Test search returns empty list when no matches."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert test document
+            insert_test_document(db_path)
+
+            # Search for non-matching term
+            results = search_documents(db_path, 'nonexistent')
+            assert results == []
+
+    def test_search_excludes_deleted_documents(self):
+        """Test search excludes soft-deleted documents."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert and delete document
+            doc_data = insert_test_document(db_path)
+            soft_delete_document(
+                db_path=db_path,
+                doc_id=doc_data['id'],
+                deleted_by='admin',
+                reason='Test deletion'
+            )
+
+            # Search should not find deleted document
+            results = search_documents(db_path, 'report')
+            assert results == []
+
+    def test_search_description_match(self):
+        """Test search matches description field."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert document with distinctive description
+            conn = get_documents_db_connection(db_path)
+            try:
+                conn.execute('''
+                    INSERT INTO documents
+                    (id, filename, category, description, uploader, upload_date,
+                     file_size, mime_type, storage_path, tags, deleted, deleted_at, deleted_by)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (
+                    'desc-doc',
+                    'document.pdf',
+                    'reports',
+                    'Contains distinctive keyword',
+                    'testuser',
+                    datetime.now().isoformat(),
+                    1024,
+                    'application/pdf',
+                    '2026/12/desc-doc.pdf',
+                    None,
+                    0,
+                    None,
+                    None
+                ))
+                conn.commit()
+            finally:
+                conn.close()
+
+            # Search for word in description
+            results = search_documents(db_path, 'distinctive')
+            assert len(results) == 1
+            assert results[0]['id'] == 'desc-doc'
+
+    def test_search_pagination(self):
+        """Test search pagination with limit and offset."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            docs_root = Path(tmpdir) / 'documents'
+            db_path = docs_root / 'metadata.db'
+            init_documents_storage(docs_root, db_path)
+
+            # Insert multiple test documents
+            conn = get_documents_db_connection(db_path)
+            try:
+                for i in range(5):
+                    conn.execute('''
+                        INSERT INTO documents
+                        (id, filename, category, description, uploader, upload_date,
+                         file_size, mime_type, storage_path, tags, deleted, deleted_at, deleted_by)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ''', (
+                        f'test-doc-{i}',
+                        f'test-report-{i}.pdf',
+                        'reports',
+                        'Test document',
+                        'testuser',
+                        datetime.now().isoformat(),
+                        1024,
+                        'application/pdf',
+                        f'2026/12/test-doc-{i}.pdf',
+                        None,
+                        0,
+                        None,
+                        None
+                    ))
+                conn.commit()
+            finally:
+                conn.close()
+
+            # Test limit
+            results = search_documents(db_path, 'test', limit=2)
+            assert len(results) == 2
+
+            # Test offset
+            results_page1 = search_documents(db_path, 'test', limit=2, offset=0)
+            results_page2 = search_documents(db_path, 'test', limit=2, offset=2)
+            assert len(results_page1) == 2
+            assert len(results_page2) == 2
+            # Pages should have different documents
+            assert results_page1[0]['id'] != results_page2[0]['id']
+
+
 def insert_test_document(db_path: Path, doc_id: str = 'test-doc-123', deleted: int = 0) -> dict:
     """Helper function to insert a test document into the database.
 
