@@ -5,7 +5,7 @@ Phase 7 WP-07F: Document upload.
 """
 from typing import Optional, List, Dict, Any
 from pathlib import Path
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile, File, Form
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, UploadFile, File, Form
 from pydantic import BaseModel
 
 from ..core.guards import get_current_user, require_admin
@@ -53,7 +53,7 @@ class DocumentSearchResponse(BaseModel):
     total: int
 
 
-def get_documents_config(request):
+def get_documents_config(request: Request):
     """Get document storage configuration from app state."""
     if not hasattr(request.app.state, 'documents_root'):
         raise HTTPException(status_code=500, detail="Document storage not configured")
@@ -66,7 +66,7 @@ def get_documents_config(request):
 
 @router.get("/", response_model=DocumentListResponse)
 async def list_documents_endpoint(
-    request,
+    request: Request,
     category: Optional[str] = Query(None, description="Filter by category"),
     date_from: Optional[str] = Query(None, description="Filter by upload date (ISO date, YYYY-MM-DD)"),
     date_to: Optional[str] = Query(None, description="Filter by upload date (ISO date, YYYY-MM-DD)"),
@@ -156,7 +156,7 @@ async def list_documents_endpoint(
 
 @router.get("/search", response_model=DocumentSearchResponse)
 async def search_documents_endpoint(
-    request,
+    request: Request,
     q: str = Query(..., min_length=1, description="Search query"),
     limit: int = Query(50, ge=1, le=100, description="Maximum results"),
     offset: int = Query(0, ge=0, description="Pagination offset"),
@@ -231,7 +231,7 @@ async def search_documents_endpoint(
 
 @router.get("/{doc_id}")
 async def get_document_metadata_endpoint(
-    request,
+    request: Request,
     doc_id: str,
     user: dict = Depends(get_current_user)
 ):
@@ -292,7 +292,7 @@ async def get_document_metadata_endpoint(
 
 @router.get("/{doc_id}/download")
 async def download_document_endpoint(
-    request,
+    request: Request,
     doc_id: str,
     user: dict = Depends(get_current_user)
 ):
@@ -393,7 +393,7 @@ async def download_document_endpoint(
 
 @router.post("/upload", response_model=DocumentMetadata, status_code=201)
 async def upload_document_endpoint(
-    request,
+    request: Request,
     file: UploadFile = File(..., description="File to upload"),
     category: str = Form(..., description="Document category (reports, policies, forms, other)"),
     description: Optional[str] = Form(None, description="Optional description"),
@@ -512,7 +512,7 @@ class RestoreDocumentResponse(BaseModel):
 
 @router.delete("/{doc_id}", status_code=204)
 async def delete_document_endpoint(
-    request,
+    request: Request,
     doc_id: str,
     delete_request: DeleteDocumentRequest,
     user: dict = Depends(get_current_user)
@@ -585,7 +585,7 @@ async def delete_document_endpoint(
 
 @router.post("/{doc_id}/restore", response_model=RestoreDocumentResponse)
 async def restore_document_endpoint(
-    request,
+    request: Request,
     doc_id: str,
     user: dict = Depends(require_admin)
 ):
