@@ -75,7 +75,7 @@ def test_create_draft_success(service):
 
 
 def test_create_draft_validates_supervisor_role(service):
-    """Test that only admins can create drafts (Phase 7 UAT Fix)."""
+    """Test that admins and officers can create drafts, guests cannot (Phase 7 UAT Fix revised)."""
     # Guest should be denied
     current_user = {'username': 'charlie', 'role': 'guest'}
     draft_data = {
@@ -87,10 +87,15 @@ def test_create_draft_validates_supervisor_role(service):
     with pytest.raises(AuthorizationError, match='lacks supervisor role'):
         service.create_draft(current_user, draft_data)
 
-    # Officer should also be denied (Phase 7 UAT Fix)
+    # Officer should be allowed (Phase 7 UAT Fix revised)
     current_user = {'username': 'alice', 'role': 'officer'}
-    with pytest.raises(AuthorizationError, match='lacks supervisor role'):
-        service.create_draft(current_user, draft_data)
+    draft_data = {
+        'supervisee': 'bob',
+        'visit_date': '2026-12-01',
+        'facility': 'Central HC'
+    }
+    draft_id = service.create_draft(current_user, draft_data)
+    assert draft_id is not None
 
 
 def test_create_draft_prevents_self_supervision(service):
