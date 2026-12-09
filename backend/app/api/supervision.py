@@ -225,10 +225,11 @@ def create_draft(
 ) -> CreateDraftResponse:
     """Create new supervision draft.
 
-    **Permission:** admin only (supervisor role required)
+    **Permission:** admin or officer (clinical access required)
 
-    Phase 7 UAT Fix: Only admins can create supervision drafts.
-    Basic officers without supervision permissions are denied.
+    Phase 7 UAT Fix (revised): Officers with clinical access can create supervision drafts.
+    Aligns authorization with require_clinical_access guard.
+    Guests are denied.
 
     **Args:**
     - supervisee: Username of person being supervised
