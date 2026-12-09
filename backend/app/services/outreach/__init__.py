@@ -1,22 +1,14 @@
-"""Outreach services - Business logic layer for phone integration.
+"""Outreach services package.
 
-Services coordinate repository operations, enforce business rules,
-and implement transaction boundaries per WP-08A design.
+Provides business logic for Outreach phone-to-dashboard integration:
+- RecordHandlerService: Operation acceptance and validation
+- SyncService: Batch coordination
 """
 
-# Service imports will be added as services are implemented
-# from .record_handler import RecordHandlerService
-# from .enrollment import EnrollmentService
-# from .certificate import CertificateService
-# from .sync import SyncService
-# from .reporting import ReportingService
-# from .backup import BackupService
+from .record_handler import RecordHandlerService
+from .sync import SyncService
 
 __all__ = [
-    # 'RecordHandlerService',
-    # 'EnrollmentService',
-    # 'CertificateService',
-    # 'SyncService',
-    # 'ReportingService',
-    # 'BackupService',
+    'RecordHandlerService',
+    'SyncService',
 ]
