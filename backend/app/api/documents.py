@@ -17,6 +17,8 @@ from ..services.documents.service import (
     get_document_file_path,
     count_documents,
     upload_document,
+    soft_delete_document,
+    restore_document,
     DocumentNotFoundError,
     DocumentValidationError,
 )
