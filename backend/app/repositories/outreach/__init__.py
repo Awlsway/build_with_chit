@@ -12,6 +12,7 @@ Provides SQLite storage for Outreach phone-to-dashboard integration:
 """
 
 from pathlib import Path
+from typing import Optional
 from .constants import (
     OutreachSchemaVersion,
     TableName,
@@ -54,6 +55,19 @@ _certificate_repo = None
 _backup_repo = None
 _storage_repo = None
 
+# Override for testing (set before creating repositories)
+_db_path_override: Optional[Path] = None
+
+
+def set_outreach_db_path_override(path: Optional[Path]) -> None:
+    """Set override for outreach database path (for testing).
+
+    Args:
+        path: Path to outreach database, or None to clear override
+    """
+    global _db_path_override
+    _db_path_override = path
+
 
 def _get_outreach_db_path() -> Path:
     """Get Outreach database path from config.
@@ -61,7 +75,11 @@ def _get_outreach_db_path() -> Path:
     Returns:
         Path to Outreach database file
     """
-    from ..core.config import get_config
+    global _db_path_override
+    if _db_path_override is not None:
+        return _db_path_override
+
+    from ...core.config import get_config
     config = get_config()
     outreach_path = config.storage.root / 'outreach.db'
     return outreach_path
@@ -177,4 +195,7 @@ __all__ = [
     'get_certificate_repository',
     'get_backup_repository',
     'get_storage_repository',
+
+    # Test utilities
+    'set_outreach_db_path_override',
 ]

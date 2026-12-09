@@ -54,6 +54,13 @@ class Login(BaseModel):
     password: str
 
 
+class FirstAdmin(BaseModel):
+    """Request model for first-admin setup."""
+    model_config = ConfigDict(extra='forbid')
+    username: str
+    password: str
+
+
 def create_app(config: Optional[Config] = None, source_loader=None, service_control=None):
     """Create FastAPI application.
 
@@ -162,6 +169,47 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             'scope': 'phase-2-foundations',
             'reportingYear': config.app.reporting_year
         }
+
+    @app.post('/api/first-admin')
+    def first_admin(body: FirstAdmin):
+        """Create first admin user (self-disabling after first use).
+
+        Phase 3: First-admin setup endpoint.
+        Only works when no users exist in the system.
+        """
+        from fastapi import HTTPException
+
+        # Check if any users already exist
+        with accounts.connect() as db:
+            count = db.execute('SELECT COUNT(*) FROM users').fetchone()[0]
+            if count > 0:
+                raise HTTPException(status_code=403, detail={
+                    'code': 'first_admin_disabled',
+                    'message': 'First admin already created'
+                })
+
+        # Create the first admin user
+        try:
+            accounts.create(body.username, body.password, 'admin')
+
+            # Audit first admin creation
+            log_audit_event(
+                app.state.audit_db,
+                body.username,
+                AuditAction.USER_CREATED,
+                AuditResult.SUCCESS,
+                details={'role': 'admin', 'first_admin': True}
+            )
+
+            return {
+                'username': body.username,
+                'role': 'admin'
+            }
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail={
+                'code': 'invalid_request',
+                'message': str(e)
+            })
 
     @app.post('/api/login')
     def login(body: Login, request: Request, response: Response):

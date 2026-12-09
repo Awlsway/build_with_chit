@@ -6,9 +6,9 @@ from pathlib import Path
 import tempfile
 import shutil
 
-from backend.app.main_v2 import create_app
-from backend.app.core.config import Config, AppConfig, StorageConfig, SourceConfig
-from backend.app.repositories.outreach import init_outreach_db
+from app.main_v2 import create_app
+from app.core.config import Config, AppConfig, StorageConfig, SourceConfig
+from app.repositories.outreach import init_outreach_db, set_outreach_db_path_override
 
 
 @pytest.fixture
@@ -25,7 +25,13 @@ def test_config():
         outreach_db = Path(tmpdir) / 'outreach.db'
         init_outreach_db(outreach_db)
 
+        # Set override so repositories use the test database
+        set_outreach_db_path_override(outreach_db)
+
         yield config
+
+        # Clear override after test
+        set_outreach_db_path_override(None)
 
 
 @pytest.fixture

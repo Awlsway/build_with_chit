@@ -9,7 +9,7 @@ class OutreachSchemaVersion:
     V1 = 1  # Initial schema: operations, projections, devices, certificates
 
 
-class OutreachStorageRepository:
+class OutreachStorageRepo:
     """Repository for Outreach storage initialization and schema management."""
 
     def __init__(self, db_path: Path):

@@ -223,7 +223,7 @@ class SyncBatchRequest(BaseModel):
     """Batch synchronization request."""
     batch_id: str = Field(..., description="Batch UUID")
     worker_id: str = Field(..., description="Worker UUID")
-    operations: List[SyncOperation] = Field(..., min_items=1, max_items=100, description="Operations (1-100)")
+    operations: List[SyncOperation] = Field(..., min_length=1, max_length=100, description="Operations (1-100)")
 
 
 class OperationResult(BaseModel):
