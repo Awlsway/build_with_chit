@@ -226,7 +226,7 @@ class DataLoader:
                 self._last_error = None
 
             # Initialize COM for this thread (required for ADO)
-            from backend.app.repositories.windows_automation import initialize_com
+            from app.repositories.windows_automation import initialize_com
             initialize_com()
 
             logger.info(f'Worker thread started for {operation.operation_id}')
