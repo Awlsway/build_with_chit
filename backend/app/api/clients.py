@@ -565,6 +565,76 @@ def get_ns_summary_endpoint(
 
 
 @router.get('/{ccode}/ns', response_model=ClientNSDetailsResponse)
+def get_client_ns_details_endpoint(
+    ccode: str = Path(..., description="Client MIS ID (CCode)"),
+    user: dict = Depends(require_clinical_access)
+) -> ClientNSDetailsResponse:
+    """Get individual client NS distribution history and risk assessment - WP-07C.
+
+    **Permission:** admin or officer (clinical access required)
+
+    **Args:**
+    - ccode: Client MIS ID (CCode)
+
+    **Returns:** Complete NS history with:
+    - Distribution and return history by service date
+    - Lifetime totals
+    - Risk assessment (frequency, quantity, consistency, return rate)
+
+    **Errors:**
+    - 404: Client not found or no NS services
+    - 503: MIS data source not loaded
+    - 500: Retrieval error
+    """
+    # Get MIS snapshot
+    state_manager = get_state_manager()
+    snapshot = state_manager.get_snapshot()
+
+    if snapshot is None:
+        _raise_source_unavailable()
+
+    try:
+        # Get client NS details
+        details = get_client_ns_details(snapshot, ccode)
+
+        if details is None:
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "code": ErrorCode.NOT_FOUND.value,
+                    "message": f"Client {ccode} not found or no NS services recorded"
+                }
+            )
+
+        # Add metadata
+        details['snapshotVersion'] = snapshot.version
+        details['timestamp'] = _format_timestamp()
+
+        return ClientNSDetailsResponse(**details)
+
+    except HTTPException:
+        raise
+    except ValueError as e:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": ErrorCode.SOURCE_PAIR_UNAVAILABLE.value,
+                "message": str(e)
+            }
+        )
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": ErrorCode.INTERNAL_ERROR.value,
+                "message": f"Client NS details error: {str(e)}"
+            }
+        )
+
+
 @router.get('/{ccode}', response_model=ClientDetailsResponse)
 def get_client_details_endpoint(
     ccode: str = Path(..., description="Client MIS ID (CCode)"),
@@ -631,75 +701,5 @@ def get_client_details_endpoint(
             detail={
                 "code": ErrorCode.INTERNAL_ERROR.value,
                 "message": f"Client details error: {str(e)}"
-            }
-        )
-
-
-def get_client_ns_details_endpoint(
-    ccode: str = Path(..., description="Client MIS ID (CCode)"),
-    user: dict = Depends(require_clinical_access)
-) -> ClientNSDetailsResponse:
-    """Get individual client NS distribution history and risk assessment - WP-07C.
-    
-    **Permission:** admin or officer (clinical access required)
-    
-    **Args:**
-    - ccode: Client MIS ID (CCode)
-    
-    **Returns:** Complete NS history with:
-    - Distribution and return history by service date
-    - Lifetime totals
-    - Risk assessment (frequency, quantity, consistency, return rate)
-    
-    **Errors:**
-    - 404: Client not found or no NS services
-    - 503: MIS data source not loaded
-    - 500: Retrieval error
-    """
-    # Get MIS snapshot
-    state_manager = get_state_manager()
-    snapshot = state_manager.get_snapshot()
-    
-    if snapshot is None:
-        _raise_source_unavailable()
-    
-    try:
-        # Get client NS details
-        details = get_client_ns_details(snapshot, ccode)
-        
-        if details is None:
-            raise HTTPException(
-                status_code=404,
-                detail={
-                    "code": ErrorCode.NOT_FOUND.value,
-                    "message": f"Client {ccode} not found or no NS services recorded"
-                }
-            )
-        
-        # Add metadata
-        details['snapshotVersion'] = snapshot.version
-        details['timestamp'] = _format_timestamp()
-        
-        return ClientNSDetailsResponse(**details)
-    
-    except HTTPException:
-        raise
-    except ValueError as e:
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "code": ErrorCode.SOURCE_PAIR_UNAVAILABLE.value,
-                "message": str(e)
-            }
-        )
-    except Exception as e:
-        import traceback
-        traceback.print_exc()
-        
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "code": ErrorCode.INTERNAL_ERROR.value,
-                "message": f"Client NS details error: {str(e)}"
             }
         )
