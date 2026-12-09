@@ -1,0 +1,7 @@
+# Environment files (keep .env.example for documentation)
+.env
+.env.local
+.env.development
+.env.production
+.env.*.local
+

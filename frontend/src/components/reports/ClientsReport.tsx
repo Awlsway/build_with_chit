@@ -15,6 +15,7 @@ import { NSSummary } from './clients/NSSummary';
 import { useSnapshotVersion } from '../../hooks/useSnapshotVersion';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { ErrorMessage } from '../ui/ErrorMessage';
+import { getApiUrl } from '../../config/api';
 
 type ClientView = 'search' | 'untested' | 'ns' | 'archived';
 
@@ -107,7 +108,7 @@ interface UntestedFilters {
 
 export function ClientsReport() {
   // View state
-  const [activeView, setActiveView] = useState<'search' | 'untested'>('search');
+  const [activeView, setActiveView] = useState<ClientView>('search');
 
   // Search state (WP-07A)
   const [query, setQuery] = useState('');
@@ -151,8 +152,7 @@ export function ClientsReport() {
   }, [activeView]);
 
   async function request(path: string, init?: RequestInit) {
-    const baseURL = 'http://localhost:8000';
-    const url = path.startsWith('http') ? path : `${baseURL}${path}`;
+    const url = path.startsWith('http') ? path : getApiUrl(path);
     const response = await fetch(url, { credentials: 'include', ...init });
     const result = await response.json();
     if (!response.ok) {
@@ -236,7 +236,7 @@ export function ClientsReport() {
       if (filters.sort_by) params.append('sort_by', filters.sort_by);
       if (filters.sort_order) params.append('sort_order', filters.sort_order);
 
-      const url = `http://localhost:8000/api/clients/untested/export?${params.toString()}`;
+      const url = getApiUrl(`/api/clients/untested/export?${params.toString()}`);
       const link = document.createElement('a');
       link.href = url;
       link.download = `untested_clients_${new Date().toISOString().split('T')[0]}.csv`;
@@ -494,6 +494,26 @@ export function ClientsReport() {
           }`}
         >
           Untested Clients
+        </button>
+        <button
+          onClick={() => setActiveView('ns')}
+          className={`px-4 py-2 font-medium text-sm border-b-2 transition whitespace-nowrap ${
+            activeView === 'ns'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+          }`}
+        >
+          NS Summary
+        </button>
+        <button
+          onClick={() => setActiveView('archived')}
+          className={`px-4 py-2 font-medium text-sm border-b-2 transition whitespace-nowrap ${
+            activeView === 'archived'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+          }`}
+        >
+          Archived
         </button>
       </div>
 
@@ -765,6 +785,29 @@ export function ClientsReport() {
             </div>
           )}
         </>
+      )}
+
+      {/* NS Summary view (WP-07C) */}
+      {activeView === 'ns' && <NSSummary />}
+
+      {/* Archived view - pending WP-07D merge */}
+      {activeView === 'archived' && (
+        <div className="bg-white border border-slate-200 rounded-xl p-8">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+            <div className="flex items-start gap-3">
+              <svg className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div>
+                <h3 className="font-semibold text-blue-900 mb-1">Feature Pending</h3>
+                <p className="text-sm text-blue-800">
+                  Archived Clients feature is implemented in WP-07D but not yet merged to the integration branch.
+                  This feature will be available after WP-07D is merged.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

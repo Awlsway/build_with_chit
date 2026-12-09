@@ -14,6 +14,7 @@ import {TargetsView} from './components/reports/TargetsView';
 import {ClientsReport} from './components/reports/ClientsReport';
 import {DocumentsView} from './components/reports/DocumentsView';
 import {Supervision} from './components/supervision/Supervision';
+import {getApiUrl} from './config/api';
 
 // Main App with Authentication and Tabs
 function App() {
@@ -30,8 +31,7 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   async function request(path:string,init?:RequestInit) {
-    const baseURL = 'http://localhost:8000';
-    const url = path.startsWith('http') ? path : `${baseURL}${path}`;
+    const url = path.startsWith('http') ? path : getApiUrl(path);
     const response=await fetch(url,{credentials:'include',...init});
     const result=await response.json();
     if (!response.ok) {

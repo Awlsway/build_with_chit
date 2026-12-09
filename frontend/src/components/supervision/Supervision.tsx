@@ -10,6 +10,7 @@ import { Card } from '../ui/Card';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { ErrorMessage } from '../ui/ErrorMessage';
 import { PrintButton } from '../ui/PrintButton';
+import { getApiUrl } from '../../config/api';
 
 interface SupervisionProps {
   authUser: any;
@@ -68,8 +69,7 @@ export function Supervision({ authUser }: SupervisionProps) {
   const [topicInput, setTopicInput] = useState('');
 
   async function request(path: string, init?: RequestInit) {
-    const baseURL = 'http://localhost:8000';
-    const url = path.startsWith('http') ? path : `${baseURL}${path}`;
+    const url = path.startsWith('http') ? path : getApiUrl(path);
     const response = await fetch(url, { credentials: 'include', ...init });
     const result = await response.json();
     if (!response.ok) {
@@ -309,7 +309,7 @@ export function Supervision({ authUser }: SupervisionProps) {
 
     const handleExport = async () => {
       try {
-        const response = await fetch(`http://localhost:8000/api/supervision/drafts/${currentDraft.id}/export.xlsx`, {
+        const response = await fetch(getApiUrl(`/api/supervision/drafts/${currentDraft.id}/export.xlsx`), {
           credentials: 'include'
         });
 

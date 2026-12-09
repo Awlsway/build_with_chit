@@ -12,6 +12,7 @@ import React, { useState, useEffect } from 'react';
 import { useSnapshotVersion } from '../../../hooks/useSnapshotVersion';
 import { LoadingSpinner } from '../../ui/LoadingSpinner';
 import { ErrorMessage } from '../../ui/ErrorMessage';
+import { getApiUrl } from '../../../config/api';
 
 interface ClientSearchResult {
   ccode: string;
@@ -95,8 +96,7 @@ export function ClientSearch() {
   }, [version]);
 
   async function request(path: string, init?: RequestInit) {
-    const baseURL = 'http://localhost:8000';
-    const url = path.startsWith('http') ? path : `${baseURL}${path}`;
+    const url = path.startsWith('http') ? path : getApiUrl(path);
     const response = await fetch(url, { credentials: 'include', ...init });
     const result = await response.json();
     if (!response.ok) {
