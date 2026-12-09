@@ -211,7 +211,7 @@ def get_clinical_data(
     # Extract cutoff date from snapshot
     cutoff_date = None
     if snapshot.cutoff and 'date' in snapshot.cutoff:
-        from backend.app.services.clinical.helpers import parse_date
+        from app.services.clinical.helpers import parse_date
         cutoff_date = parse_date(snapshot.cutoff['date'])
 
     try:

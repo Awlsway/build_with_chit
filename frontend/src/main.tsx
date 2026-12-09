@@ -11,6 +11,10 @@ import {LogisticsReport} from './components/reports/LogisticsReport';
 import {CrossChecksReport} from './components/reports/CrossChecksReport';
 import {SohReport} from './components/reports/SohReport';
 import {TargetsView} from './components/reports/TargetsView';
+import {ClientsReport} from './components/reports/ClientsReport';
+import {DocumentsView} from './components/reports/DocumentsView';
+import {Supervision} from './components/supervision/Supervision';
+import {getApiUrl} from './config/api';
 
 // Main App with Authentication and Tabs
 function App() {
@@ -27,8 +31,7 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   async function request(path:string,init?:RequestInit) {
-    const baseURL = 'http://localhost:8000';
-    const url = path.startsWith('http') ? path : `${baseURL}${path}`;
+    const url = path.startsWith('http') ? path : getApiUrl(path);
     const response=await fetch(url,{credentials:'include',...init});
     const result=await response.json();
     if (!response.ok) {
@@ -212,6 +215,36 @@ function App() {
         >
           Targets
         </button>
+        <button
+          onClick={() => setActiveTab('clients')}
+          className={`px-4 py-2 font-medium text-sm border-b-2 transition whitespace-nowrap ${
+            activeTab === 'clients'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+          }`}
+        >
+          Clients
+        </button>
+        <button
+          onClick={() => setActiveTab('documents')}
+          className={`px-4 py-2 font-medium text-sm border-b-2 transition whitespace-nowrap ${
+            activeTab === 'documents'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+          }`}
+        >
+          Documents
+        </button>
+        <button
+          onClick={() => setActiveTab('supervision')}
+          className={`px-4 py-2 font-medium text-sm border-b-2 transition whitespace-nowrap ${
+            activeTab === 'supervision'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+          }`}
+        >
+          Supervision
+        </button>
       </div>
 
       {/* Tab Navigation - Mobile (Hamburger Menu) */}
@@ -228,6 +261,9 @@ function App() {
             {activeTab === 'crosschecks' && 'Cross-Checks'}
             {activeTab === 'soh' && 'SOH Report'}
             {activeTab === 'targets' && 'Targets'}
+            {activeTab === 'clients' && 'Clients'}
+            {activeTab === 'documents' && 'Documents'}
+            {activeTab === 'supervision' && 'Supervision'}
           </span>
           <svg
             className={`w-5 h-5 text-slate-600 transition-transform ${mobileMenuOpen ? 'rotate-180' : ''}`}
@@ -291,6 +327,36 @@ function App() {
             >
               Targets
             </button>
+            <button
+              onClick={() => {setActiveTab('clients'); setMobileMenuOpen(false);}}
+              className={`w-full text-left px-4 py-3 text-sm font-medium transition min-h-[44px] border-t border-slate-100 ${
+                activeTab === 'clients'
+                  ? 'bg-indigo-50 text-indigo-600'
+                  : 'text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              Clients
+            </button>
+            <button
+              onClick={() => {setActiveTab('documents'); setMobileMenuOpen(false);}}
+              className={`w-full text-left px-4 py-3 text-sm font-medium transition min-h-[44px] border-t border-slate-100 ${
+                activeTab === 'documents'
+                  ? 'bg-indigo-50 text-indigo-600'
+                  : 'text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              Documents
+            </button>
+            <button
+              onClick={() => {setActiveTab('supervision'); setMobileMenuOpen(false);}}
+              className={`w-full text-left px-4 py-3 text-sm font-medium transition min-h-[44px] border-t border-slate-100 ${
+                activeTab === 'supervision'
+                  ? 'bg-indigo-50 text-indigo-600'
+                  : 'text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              Supervision
+            </button>
           </div>
         )}
       </div>
@@ -302,6 +368,9 @@ function App() {
         {activeTab === 'crosschecks' && <CrossChecksReport year={year} />}
         {activeTab === 'soh' && <SohReport />}
         {activeTab === 'targets' && <TargetsView period={period} year={year} />}
+        {activeTab === 'clients' && <ClientsReport />}
+        {activeTab === 'documents' && <DocumentsView request={request} />}
+        {activeTab === 'supervision' && <Supervision authUser={authUser} />}
       </ErrorBoundary>
     </>}
   </main>;

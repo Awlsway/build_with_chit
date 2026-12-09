@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import pytest
 
-from backend.app.core.config import (
+from app.core.config import (
     Config, AppConfig, StorageConfig, SourceConfig,
     load_config, get_config, set_config
 )

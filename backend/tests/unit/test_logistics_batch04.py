@@ -11,13 +11,13 @@ Target: 15-20+ integration tests covering:
 
 import pytest
 from datetime import datetime
-from backend.app.services.logistics.integration import (
+from app.services.logistics.integration import (
     get_logistics_report,
     calculate_summary,
     get_items_list,
     get_essentials_list
 )
-from backend.app.services.logistics.reports import (
+from app.services.logistics.reports import (
     format_soh_report,
     format_consumption_report,
     format_alert_summary,

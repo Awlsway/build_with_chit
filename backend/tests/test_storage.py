@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import pytest
 
-from backend.app.core.storage import (
+from app.core.storage import (
     init_accounts_db, get_schema_version, SchemaVersion
 )
 

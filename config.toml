@@ -37,6 +37,10 @@ accounts_db = "D:/LAN2/.private/accounts.db"
 # Audit log database
 audit_db = "D:/LAN2/.private/audit.db"
 
+# Document storage (Phase 7)
+documents_root = "D:/LAN2/.private/documents"
+documents_db = "D:/LAN2/.private/documents/metadata.db"
+
 [logging]
 # Logging configuration
 level = "INFO"

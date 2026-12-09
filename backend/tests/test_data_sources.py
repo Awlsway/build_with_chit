@@ -5,7 +5,7 @@ Updated to support all tables and fix Codex findings.
 """
 import pytest
 from pathlib import Path
-from backend.app.services.data_sources import (
+from app.services.data_sources import (
     MISReader,
     LMISReader,
     read_mis,
@@ -246,7 +246,7 @@ import json
 from datetime import datetime
 from decimal import Decimal
 from unittest.mock import patch
-from backend.app.services.data_sources.connection import read_tables
+from app.services.data_sources.connection import read_tables
 
 PROOF = json.loads((Path(__file__).resolve().parents[2] /
                     'docs/phase_1_evidence/ADO_CANDIDATE_RESULT.json').read_text(encoding='utf-8'))

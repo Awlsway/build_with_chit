@@ -4,10 +4,10 @@ import pytest
 from fastapi import FastAPI, Depends
 from fastapi.testclient import TestClient
 
-from backend.app.core.guards import (
+from app.core.guards import (
     get_current_user, require_clinical_access, optional_user
 )
-from backend.app.core.errors import authentication_required, clinical_access_denied
+from app.core.errors import authentication_required, clinical_access_denied
 
 
 def test_get_current_user_valid_session():

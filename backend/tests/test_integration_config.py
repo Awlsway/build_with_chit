@@ -9,9 +9,9 @@ import tempfile
 from pathlib import Path
 import pytest
 
-from backend.app.main_v2 import create_app
-from backend.app.core.config import Config, AppConfig, StorageConfig, SourceConfig
-from backend.app.services.reach import calculate_reach
+from app.main_v2 import create_app
+from app.core.config import Config, AppConfig, StorageConfig, SourceConfig
+from app.services.reach import calculate_reach
 
 
 def test_config_based_app_creation(tmp_path):

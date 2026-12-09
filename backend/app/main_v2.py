@@ -30,7 +30,11 @@ from .api.data_sources_status import router as data_sources_status_router
 from .api.calculations import router as calculations_router
 from .api.config_api import router as config_router
 from .api.exports import router as exports_router
+from .api.clients import router as clients_router
+from .api.documents import router as documents_router
+from .api.supervision import router as supervision_router
 from .services.data_sources import get_data_loader, get_state_manager
+from .services.documents import init_documents_storage
 from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
 
 
@@ -90,6 +94,13 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     audit_db_path = config.storage.root / 'audit.db'
     init_audit_db(audit_db_path)
     app.state.audit_db = audit_db_path
+
+    # Initialize documents storage (Phase 7 WP-07E)
+    documents_root = config.storage.root / 'documents'
+    documents_db = documents_root / 'metadata.db'
+    init_documents_storage(documents_root, documents_db)
+    app.state.documents_root = documents_root
+    app.state.documents_db = documents_db
 
     # Sessions in memory (cleared on restart)
     sessions = {}
@@ -603,12 +614,15 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     # Legacy Phase 1/2 /api/data handler removed - replaced by Phase 5 calculations router
     # Phase 5 calculations_router (line 615) provides complete clinical data with all 98 KPIs
 
-    # Include API routers (Phase 4, Phase 6)
+    # Include API routers (Phase 4, Phase 6, Phase 7)
     app.include_router(data_sources_router, prefix='/api', tags=['data-sources'])
     app.include_router(data_sources_status_router, prefix='/api', tags=['data-sources'])
     app.include_router(calculations_router, prefix='/api', tags=['calculations'])
     app.include_router(config_router, prefix='/api/config', tags=['config'])
     app.include_router(exports_router, tags=['exports'])  # Phase 6 WP-06G: Export functionality
+    app.include_router(clients_router, prefix='/api/clients', tags=['clients'])  # Phase 7 WP-07A: Client search & details
+    app.include_router(documents_router, tags=['documents'])  # Phase 7 WP-07E: Document management
+    app.include_router(supervision_router, prefix='/api/supervision', tags=['supervision'])  # Phase 7 WP-07H: Supervision
 
     if service_control is not None:
         app.include_router(service_control)

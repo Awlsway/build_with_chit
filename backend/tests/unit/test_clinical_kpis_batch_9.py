@@ -18,7 +18,7 @@ Test Structure:
 
 import pytest
 from datetime import datetime
-from backend.app.services.clinical.kpis.batch_09 import (
+from app.services.clinical.kpis.batch_09 import (
     calculate_r_no_81,
     calculate_r_no_82,
     calculate_r_no_83,

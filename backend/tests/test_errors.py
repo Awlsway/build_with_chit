@@ -2,7 +2,7 @@
 import pytest
 from fastapi import HTTPException
 
-from backend.app.core.errors import (
+from app.core.errors import (
     ErrorCode, api_error,
     authentication_required, invalid_credentials,
     access_denied, clinical_access_denied,

@@ -6,7 +6,7 @@ and HIV co-infections (TB, HBV, HCV).
 
 import pytest
 from datetime import datetime
-from backend.app.services.clinical.kpis.batch_10 import (
+from app.services.clinical.kpis.batch_10 import (
     calculate_r_no_91,
     calculate_r_no_92,
     calculate_r_no_93,
