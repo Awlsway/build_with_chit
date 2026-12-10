@@ -16,7 +16,7 @@ from app.services.backup.crypto import encrypt_archive
 from app.services.backup.archive_format import (
     MAGIC,
     ArchiveManifest,
-    ArchiveGroups,
+    GroupPresence,
     FileMetadata
 )
 
@@ -111,12 +111,14 @@ class TestRestoreCheckService:
 
         # Create manifest
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=1,
             backup_id="test-backup",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(accounts=True),
+            groups=GroupPresence(accounts=True),
             files=[]
         )
 
@@ -282,12 +284,14 @@ class TestRestoreCheckService:
     def test_check_compatibility_incompatible_format(self, service):
         """Test compatibility check - incompatible format version."""
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=999,  # Incompatible
             backup_id="test",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(),
+            groups=GroupPresence(),
             files=[]
         )
 
@@ -300,12 +304,14 @@ class TestRestoreCheckService:
     def test_check_required_groups_missing_accounts(self, service):
         """Test required groups check - missing accounts."""
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=1,
             backup_id="test",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(accounts=False),  # Missing
+            groups=GroupPresence(accounts=False),  # Missing
             files=[]
         )
 
@@ -318,12 +324,14 @@ class TestRestoreCheckService:
     def test_check_required_groups_no_data_warning(self, service):
         """Test required groups check - no MIS or LMIS warning."""
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=1,
             backup_id="test",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(accounts=True, mis=False, lmis=False),
+            groups=GroupPresence(accounts=True, mis=False, lmis=False),
             files=[]
         )
 
@@ -336,12 +344,14 @@ class TestRestoreCheckService:
     def test_validate_file_references_no_files_warning(self, service):
         """Test file references validation - no files warning."""
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=1,
             backup_id="test",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(),
+            groups=GroupPresence(),
             files=[]  # No files
         )
 
@@ -355,12 +365,14 @@ class TestRestoreCheckService:
     def test_validate_file_references_unsafe_paths(self, service):
         """Test file references validation - unsafe paths detected."""
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=1,
             backup_id="test",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(),
+            groups=GroupPresence(),
             files=[
                 FileMetadata(name="../etc/passwd", sha256="abc123", size=100),
                 FileMetadata(name="/etc/shadow", sha256="def456", size=100)

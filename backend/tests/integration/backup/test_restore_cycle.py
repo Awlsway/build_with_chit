@@ -15,7 +15,7 @@ from pathlib import Path
 from app.services.backup.crypto import encrypt_archive
 from app.services.backup.archive_format import (
     ArchiveManifest,
-    ArchiveGroups,
+    GroupPresence,
     FileMetadata
 )
 from app.services.backup.restore_check import RestoreCheckService
@@ -30,12 +30,14 @@ def test_archive(tmp_path):
     """Create complete test archive."""
     # Create manifest
     manifest = ArchiveManifest(
+        format="ksc-lan-data",
         version=1,
         backup_id="test-restore-cycle",
+        dashboard_id="test-dashboard",
         created_at="2026-01-01T00:00:00Z",
         application_version="2.0.0",
         outreach_schema=1,
-        groups=ArchiveGroups(accounts=True, mis=True),
+        groups=GroupPresence(accounts=True, mis=True),
         files=[
             FileMetadata(
                 name="accounts/users.db",

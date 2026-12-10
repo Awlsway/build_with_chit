@@ -17,7 +17,7 @@ from app.services.backup.restore_stage import (
 from app.services.backup.crypto import encrypt_archive
 from app.services.backup.archive_format import (
     ArchiveManifest,
-    ArchiveGroups,
+    GroupPresence,
     FileMetadata
 )
 
@@ -61,12 +61,14 @@ class TestRestoreStageService:
         """Create mock archive data."""
         # Create manifest
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=1,
             backup_id="test-backup-123",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(accounts=True),
+            groups=GroupPresence(accounts=True),
             files=[
                 FileMetadata(
                     name="accounts/users.db",
@@ -198,12 +200,14 @@ class TestRestoreStageService:
     def test_validate_file_paths_safe(self, service):
         """Test file path validation - safe paths."""
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=1,
             backup_id="test",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(),
+            groups=GroupPresence(),
             files=[
                 FileMetadata(name="accounts/users.db", sha256="abc", size=100),
                 FileMetadata(name="mis/data.accdb", sha256="def", size=200)
@@ -216,12 +220,14 @@ class TestRestoreStageService:
     def test_validate_file_paths_path_traversal(self, service):
         """Test file path validation - path traversal attempt."""
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=1,
             backup_id="test",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(),
+            groups=GroupPresence(),
             files=[
                 FileMetadata(name="../etc/passwd", sha256="abc", size=100)
             ]
@@ -235,12 +241,14 @@ class TestRestoreStageService:
     def test_validate_file_paths_absolute_path(self, service):
         """Test file path validation - absolute path."""
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=1,
             backup_id="test",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(),
+            groups=GroupPresence(),
             files=[
                 FileMetadata(name="/etc/passwd", sha256="abc", size=100)
             ]
@@ -252,12 +260,14 @@ class TestRestoreStageService:
     def test_validate_file_paths_windows_drive(self, service):
         """Test file path validation - Windows drive letter."""
         manifest = ArchiveManifest(
+            format="ksc-lan-data",
             version=1,
             backup_id="test",
+            dashboard_id="test-dashboard",
             created_at="2026-01-01T00:00:00Z",
             application_version="2.0.0",
             outreach_schema=1,
-            groups=ArchiveGroups(),
+            groups=GroupPresence(),
             files=[
                 FileMetadata(name="C:\\Windows\\System32\\config\\SAM", sha256="abc", size=100)
             ]
