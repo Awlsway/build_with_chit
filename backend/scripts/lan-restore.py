@@ -41,8 +41,8 @@ import json
 from pathlib import Path
 from typing import Optional
 
-# Add parent directory to path for imports
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+# Add backend directory to path for imports
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.services.backup.restore_check import RestoreCheckService
 from app.services.backup.restore_stage import RestoreStageService
