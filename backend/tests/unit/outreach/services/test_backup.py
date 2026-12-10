@@ -7,7 +7,7 @@ import hashlib
 from pathlib import Path
 from datetime import datetime, timezone
 
-from app.repositories.outreach.storage_repo import OutreachStorageRepository
+from app.repositories.outreach.storage_repo import OutreachStorageRepo
 from app.repositories.outreach.backup import BackupRepository
 from app.repositories.outreach.workers import WorkerRepository
 from app.repositories.outreach.encounters import EncounterRepository
@@ -19,7 +19,7 @@ def temp_db():
     """Create temporary database for testing."""
     with tempfile.TemporaryDirectory() as tmpdir:
         db_path = Path(tmpdir) / 'test_outreach.db'
-        storage_repo = OutreachStorageRepository(db_path)
+        storage_repo = OutreachStorageRepo(db_path)
         storage_repo.initialize()
         yield db_path
 
@@ -27,7 +27,7 @@ def temp_db():
 @pytest.fixture
 def storage_repo(temp_db):
     """Create storage repository instance."""
-    return OutreachStorageRepository(temp_db)
+    return OutreachStorageRepo(temp_db)
 
 
 @pytest.fixture
