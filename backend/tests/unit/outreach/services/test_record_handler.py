@@ -3,7 +3,7 @@ import pytest
 import uuid
 from pathlib import Path
 
-from app.repositories.outreach.storage_repo import OutreachStorageRepository
+from app.repositories.outreach.storage_repo import OutreachStorageRepo
 from app.repositories.outreach.operations import OperationRepository
 from app.repositories.outreach.workers import WorkerRepository
 from app.repositories.outreach.hotspots import HotspotRepository
@@ -21,7 +21,7 @@ def db_path(tmp_path):
 @pytest.fixture
 def storage_repo(db_path):
     """Initialize test database."""
-    repo = OutreachStorageRepository(db_path)
+    repo = OutreachStorageRepo(db_path)
     repo.initialize()
     return repo
 
