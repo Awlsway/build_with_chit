@@ -1,0 +1,67 @@
+{
+  "created_at": "2026-12-10T03:37:08.663149+00:00",
+  "password": "test-password-2026",
+  "format_version": 1,
+  "magic_header": "KSCLAN01",
+  "encryption": "AES-256-GCM",
+  "key_derivation": "scrypt(N=32768, r=8, p=1)",
+  "manifest": {
+    "format": "ksc-lan-data",
+    "version": 1,
+    "backupId": "sample-backup-20261210-033708",
+    "dashboardId": "00000000-0000-0000-0000-000000000000",
+    "applicationVersion": "phase-9-test-sample",
+    "createdAt": "2026-12-10T03:37:08.168816+00:00",
+    "outreachSchema": 1,
+    "groups": {
+      "mis": {
+        "present": true
+      },
+      "lmis": {
+        "present": false
+      },
+      "accounts": {
+        "present": true
+      },
+      "reviews": {
+        "present": false
+      },
+      "documents": {
+        "present": false
+      },
+      "registry": {
+        "present": true
+      },
+      "outreach": {
+        "present": false
+      }
+    },
+    "files": [
+      {
+        "name": "accounts/test-users.json",
+        "size": 124,
+        "sha256": "c66661dc7fe6d8484a7c2f66b90b2c620f659c555dca6e7c7b6071075af1c758"
+      },
+      {
+        "name": "mis/test-data.txt",
+        "size": 43,
+        "sha256": "2bbbfd399ca815036065f076e4957b6e69c9669865f0c5d85a36fa7a03b93b92"
+      },
+      {
+        "name": "registry/test-clients.csv",
+        "size": 45,
+        "sha256": "7e514fb281c034e5a16021f443b3a2b06716b4e163c0bb56df7043c4a33e5989"
+      }
+    ]
+  },
+  "encryption_info": {
+    "salt": "3fd1f2242144ee4b2b4abd267bfd9ae0",
+    "iv": "6942a293f1b993cd5a29ecb4",
+    "tag": "fd666c4a66d5899569ab7090111d73b8",
+    "plaintext_size": 24576,
+    "ciphertext_size": 24576,
+    "total_size": 24628
+  },
+  "file_path": "docs\\execution\\samples\\sample-backup-compatible.lanbackup",
+  "notes": "Format-compatible archive sample for Phase 9 testing. Created to match old D:\\LAN backup system format exactly."
+}
