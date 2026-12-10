@@ -1,358 +1,346 @@
 # Phase 9 Performance Results
 
-**Phase:** Phase 9 - Backup and Recovery System  
+**Phase:** 9 - Complete Dashboard Backup/Restore  
 **Work Package:** WP-09E - Integration Testing & UAT  
-**Date:** [To be completed during testing]  
-**Tester:** [Name]
+**Test Date:** _______________  
+**Build:** _______________
 
 ---
 
 ## Test Environment
 
-### Build Identity
+### Hardware Configuration
 
-- **Git Commit SHA:** _______________
-- **Branch:** _______________
-- **Build Date:** _______________
-- **Python Version:** _______________
-- **Operating System:** _______________
-- **Windows Version:** _______________
-- **Hardware:**
-  - CPU: _______________
-  - RAM: _______________
-  - Disk Type: _______________ (SSD/HDD)
+| Component | Specification |
+|-----------|---------------|
+| CPU | _______________ |
+| RAM | _______________ |
+| Disk Type | _______________ |
+| Disk Free Space | _______________ |
 
-### Python Package Versions
+### Software Configuration
 
-```
-cryptography: _______________
-pytest: _______________
-pytest-benchmark: _______________
-psutil: _______________
-```
+| Component | Version |
+|-----------|---------|
+| OS | _______________ |
+| Python | _______________ |
+| Dashboard Version | _______________ |
+| Git SHA | _______________ |
 
-**Collection Command:**
-```bash
-python -c "import cryptography, pytest; print(f'cryptography: {cryptography.__version__}'); print(f'pytest: {pytest.__version__}')"
-```
+### Data Configuration
+
+| Metric | Value |
+|--------|-------|
+| MIS Database Size | _______________ |
+| LMIS Database Size | _______________ |
+| Identity Store Size | _______________ |
+| Audit Log Size | _______________ |
+| Config Store Size | _______________ |
+| **Total Data Size** | **_______________** |
 
 ---
 
 ## Encryption Performance
 
-### Test: Encryption Speed by Data Size
+### Key Derivation (scrypt)
 
-**Test File:** `backend/tests/performance/backup/test_performance.py::TestEncryptionPerformance`
-
-**Command:**
-```bash
-pytest backend/tests/performance/backup/test_performance.py::TestEncryptionPerformance -v
-```
-
-**Results:**
-
-| Data Size | Time (ms) | Throughput (MB/s) | Notes |
-|-----------|-----------|-------------------|-------|
-| 1 KB      |           |                   |       |
-| 10 KB     |           |                   |       |
-| 100 KB    |           |                   |       |
-| 1 MB      |           |                   |       |
-| 10 MB     |           |                   |       |
-
-**Analysis:**
-- Encryption scales linearly with data size: ⬜ YES / ⬜ NO
-- Throughput consistent across sizes: ⬜ YES / ⬜ NO
-- Performance acceptable (> 10 MB/s): ⬜ YES / ⬜ NO
+| Test | N Value | Time (seconds) | Target | Status |
+|------|---------|----------------|--------|--------|
+| Key derivation | 32768 | _______________ | < 1.0s | ☐ PASS ☐ FAIL |
 
 **Notes:**
-
----
-
-## Decryption Performance
-
-### Test: Decryption Speed by Data Size
-
-**Test File:** `backend/tests/performance/backup/test_performance.py::TestDecryptionPerformance`
-
-**Command:**
-```bash
-pytest backend/tests/performance/backup/test_performance.py::TestDecryptionPerformance -v
+```
+[Any observations about key derivation performance]
 ```
 
-**Results:**
+### Encryption Throughput
 
-| Data Size | Time (ms) | Throughput (MB/s) | Notes |
-|-----------|-----------|-------------------|-------|
-| 1 KB      |           |                   |       |
-| 10 KB     |           |                   |       |
-| 100 KB    |           |                   |       |
-| 1 MB      |           |                   |       |
-| 10 MB     |           |                   |       |
+| Data Size | Time (seconds) | Throughput (MB/s) | Target | Status |
+|-----------|----------------|-------------------|--------|--------|
+| 512 bytes | _______________ | _______________ | < 0.1s | ☐ PASS ☐ FAIL |
+| 1 MB | _______________ | _______________ | < 0.5s | ☐ PASS ☐ FAIL |
+| 10 MB | _______________ | _______________ | < 3.0s | ☐ PASS ☐ FAIL |
+| 50 MB | _______________ | _______________ | < 60s | ☐ PASS ☐ FAIL |
+| 100 MB | _______________ | _______________ | - | ☐ PASS ☐ FAIL |
 
-**Analysis:**
-- Decryption faster than encryption: ⬜ YES / ⬜ NO
-- Performance acceptable: ⬜ YES / ⬜ NO
+**Average Throughput:** _______________ MB/s
 
 **Notes:**
-
----
-
-## Key Derivation Performance
-
-### Test: Password-Based Key Derivation (scrypt)
-
-**Test File:** `backend/tests/performance/backup/test_performance.py::TestKeyDerivationPerformance`
-
-**Command:**
-```bash
-pytest backend/tests/performance/backup/test_performance.py::TestKeyDerivationPerformance::test_key_derivation_time -v
+```
+[Any observations about encryption performance]
 ```
 
-**Results:**
+### Decryption Throughput
 
-| Metric | Value | Target | Pass/Fail |
-|--------|-------|--------|-----------|
-| Mean time (ms) |  | 100-500 ms |  |
-| Std deviation (ms) |  | < 50 ms |  |
-| Min time (ms) |  | > 10 ms (security) |  |
-| Max time (ms) |  | < 1000 ms (usability) |  |
+| Data Size | Time (seconds) | Throughput (MB/s) | Target | Status |
+|-----------|----------------|-------------------|--------|--------|
+| 1 MB | _______________ | _______________ | < 0.5s | ☐ PASS ☐ FAIL |
+| 10 MB | _______________ | _______________ | < 3.0s | ☐ PASS ☐ FAIL |
+| 50 MB | _______________ | _______________ | < 60s | ☐ PASS ☐ FAIL |
 
-**Analysis:**
-- Key derivation intentionally slow (security): ⬜ CONFIRMED
-- Time consistent across runs: ⬜ YES / ⬜ NO
-- Balance of security vs usability: ⬜ ACCEPTABLE / ⬜ NEEDS ADJUSTMENT
+**Average Throughput:** _______________ MB/s
 
 **Notes:**
-> Key derivation uses scrypt with high work factor to resist brute-force attacks.
-> Times in the 100-500ms range are expected and desired for security.
+```
+[Any observations about decryption performance]
+```
 
 ---
 
-## Memory Usage
+## Backup Operation Performance
 
-### Test: Memory Consumption During Operations
+### Complete Backup Cycle
 
-**Test File:** `backend/tests/performance/backup/test_performance.py::TestMemoryUsage`
-
-**Command:**
-```bash
-pytest backend/tests/performance/backup/test_performance.py::TestMemoryUsage::test_large_file_memory -v -s
-```
-
-**Results (10 MB test file):**
-
-| Stage | Memory (MB) | Delta from Baseline (MB) |
-|-------|-------------|--------------------------|
-| Baseline (before) |  |  |
-| During encryption |  |  |
-| After encryption |  |  |
-| After cleanup |  |  |
-
-**Analysis:**
-- Memory increases proportional to file size: ⬜ YES / ⬜ NO
-- Memory released after operation: ⬜ YES / ⬜ NO
-- No significant memory leaks: ⬜ CONFIRMED / ⬜ SUSPECTED LEAK
-- Peak memory acceptable: ⬜ YES / ⬜ NO
+| Metric | Value | Target | Status |
+|--------|-------|--------|--------|
+| Data size | _______________ | - | - |
+| Write barrier activation | _______________ | < 1s | ☐ PASS ☐ FAIL |
+| Snapshot capture | _______________ | < 30s | ☐ PASS ☐ FAIL |
+| Archive assembly | _______________ | < 60s | ☐ PASS ☐ FAIL |
+| Encryption | _______________ | < 120s | ☐ PASS ☐ FAIL |
+| Verification | _______________ | < 60s | ☐ PASS ☐ FAIL |
+| Catalog update | _______________ | < 5s | ☐ PASS ☐ FAIL |
+| **Total backup time** | **_______________** | **< 10 min** | **☐ PASS ☐ FAIL** |
 
 **Notes:**
-
----
-
-## Real-World Performance
-
-### Test: SQLite Database Backup
-
-**Test File:** `backend/tests/performance/backup/test_performance.py::TestRealWorldPerformance::test_sqlite_database_backup_performance`
-
-**Command:**
-```bash
-pytest backend/tests/performance/backup/test_performance.py::TestRealWorldPerformance::test_sqlite_database_backup_performance -v -s
+```
+[Breakdown of time spent in each phase]
 ```
 
-**Results:**
+### Backup Performance by Data Size
 
-| Metric | Value | Notes |
-|--------|-------|-------|
-| Database size (MB) |  |  |
-| Encryption time (ms) |  |  |
-| Decryption time (ms) |  |  |
-| Encrypt throughput (MB/s) |  |  |
-| Decrypt throughput (MB/s) |  |  |
-| Encrypted file size (MB) |  |  |
-| Size overhead (%) |  | Should be < 10% |
+| Data Size | Backup Time | Archive Size | Compression Ratio | Status |
+|-----------|-------------|--------------|-------------------|--------|
+| < 100 MB | _______________ | _______________ | _______________ | ☐ PASS ☐ FAIL |
+| 100-500 MB | _______________ | _______________ | _______________ | ☐ PASS ☐ FAIL |
+| > 500 MB | _______________ | _______________ | _______________ | ☐ PASS ☐ FAIL |
 
-**Analysis:**
-- Realistic backup completes quickly: ⬜ YES / ⬜ NO
-- Acceptable for production use: ⬜ YES / ⬜ NO
-
----
-
-### Test: Multiple Stores Backup
-
-**Test File:** `backend/tests/performance/backup/test_performance.py::TestRealWorldPerformance::test_multiple_stores_backup_performance`
-
-**Results:**
-
-| Metric | Value | Notes |
-|--------|-------|-------|
-| Total archive size (MB) |  |  |
-| Number of stores | 3 | identity, audit, config |
-| Encryption time (ms) |  |  |
-| Decryption time (ms) |  |  |
-| Throughput (MB/s) |  |  |
-
----
-
-## Integration Tests Performance
-
-### Test: Complete Encryption/Decryption Cycles
-
-**Test File:** `backend/tests/integration/backup/test_e2e_encryption.py`
-
-**Command:**
-```bash
-pytest backend/tests/integration/backup/test_e2e_encryption.py -v --durations=10
+**Notes:**
 ```
-
-**Slowest Tests:**
-
-| Test Name | Duration (s) | Acceptable |
-|-----------|--------------|------------|
-|           |              |            |
-|           |              |            |
-|           |              |            |
-
-**Total Suite Time:** _______________
-
-**Analysis:**
-- All tests complete in reasonable time: ⬜ YES / ⬜ NO
-- No unexpectedly slow tests: ⬜ CONFIRMED / ⬜ INVESTIGATE
-
----
-
-## Performance Targets
-
-### WP-09A Targets (Current Phase)
-
-| Operation | Target | Measured | Status |
-|-----------|--------|----------|--------|
-| Encrypt 1MB | < 100ms |  |  |
-| Decrypt 1MB | < 100ms |  |  |
-| Key derivation | 100-500ms |  |  |
-| Memory overhead | < 50MB |  |  |
-
-### Future Phase Targets (WP-09B/C/D)
-
-| Operation | Target | Measured | Status |
-|-----------|--------|----------|--------|
-| Full backup (10MB) | < 5s | TBD | Pending WP-09B |
-| Full restore (10MB) | < 10s | TBD | Pending WP-09D |
-| Catalog query | < 100ms | TBD | Pending WP-09B |
-| Retention scan | < 1s | TBD | Pending WP-09C |
-
----
-
-## Performance Comparison
-
-### Comparison with Phase 1 Baseline
-
-| Metric | Phase 1 | Phase 9 | Delta | Notes |
-|--------|---------|---------|-------|-------|
-| Memory footprint |  |  |  | Backend process |
-| Startup time |  |  |  | Service start to ready |
-| Response time |  |  |  | Average API response |
-
----
-
-## Performance Issues Identified
-
-### Issue 1: [Title]
-
-**Description:**
-
-**Impact:** ⬜ CRITICAL / ⬜ MAJOR / ⬜ MINOR
-
-**Recommendation:**
-
----
-
-### Issue 2: [Title]
-
-**Description:**
-
-**Impact:** ⬜ CRITICAL / ⬜ MAJOR / ⬜ MINOR
-
-**Recommendation:**
-
----
-
-## Benchmark Execution Log
-
-### Run 1: [Date/Time]
-
-**Command:**
-```bash
-pytest backend/tests/performance/backup/ -v --benchmark-only
-```
-
-**Output:**
-```
-[Paste benchmark output here]
+[Observations about scalability]
 ```
 
 ---
 
-### Run 2: [Date/Time]
+## Password Operations Performance
 
-**Command:**
-```bash
-pytest backend/tests/integration/backup/test_e2e_encryption.py -v --durations=10
-```
+### Password Setup
 
-**Output:**
+| Operation | Time (seconds) | Target | Status |
+|-----------|----------------|--------|--------|
+| DPAPI protection | _______________ | < 1s | ☐ PASS ☐ FAIL |
+| Credential file write | _______________ | < 1s | ☐ PASS ☐ FAIL |
+| Total setup time | _______________ | < 2s | ☐ PASS ☐ FAIL |
+
+### Password Retrieval
+
+| Operation | Time (seconds) | Target | Status |
+|-----------|----------------|--------|--------|
+| Credential file read | _______________ | < 0.1s | ☐ PASS ☐ FAIL |
+| DPAPI unprotection | _______________ | < 0.5s | ☐ PASS ☐ FAIL |
+| Total retrieval time | _______________ | < 0.5s | ☐ PASS ☐ FAIL |
+
+**Notes:**
 ```
-[Paste test duration output here]
+[Any observations about password operations]
 ```
 
 ---
 
-## Recommendations
+## Catalog Operations Performance
 
-### Performance Optimization Opportunities
+### Catalog Operations
 
-1. 
-2. 
-3. 
+| Operation | Record Count | Time (seconds) | Target | Status |
+|-----------|--------------|----------------|--------|--------|
+| Add backup record | 1 | _______________ | < 0.1s | ☐ PASS ☐ FAIL |
+| List all backups | 10 | _______________ | < 0.5s | ☐ PASS ☐ FAIL |
+| List all backups | 100 | _______________ | < 1s | ☐ PASS ☐ FAIL |
+| List all backups | 500 | _______________ | < 2s | ☐ PASS ☐ FAIL |
+| Get backup by ID | 500 total | _______________ | < 0.1s | ☐ PASS ☐ FAIL |
+| Update backup status | 1 | _______________ | < 0.1s | ☐ PASS ☐ FAIL |
 
-### Acceptable Performance?
-
-⬜ **YES** - Performance meets all targets  
-⬜ **YES WITH NOTES** - Minor optimizations recommended  
-⬜ **NO** - Critical performance issues require resolution
-
-### Sign-Off
-
-**Performance Testing Completed By:** _______________  
-**Date:** _______________
+**Notes:**
+```
+[Observations about catalog performance and scalability]
+```
 
 ---
 
-## Appendix: Raw Data
+## Retention Policy Performance
 
-### Full pytest-benchmark Output
+### Retention Calculation
+
+| Backup Count | Calculation Time | Target | Status |
+|--------------|------------------|--------|--------|
+| 20 | _______________ | < 0.1s | ☐ PASS ☐ FAIL |
+| 100 | _______________ | < 0.5s | ☐ PASS ☐ FAIL |
+| 500 | _______________ | < 1s | ☐ PASS ☐ FAIL |
+
+### File Deletion
+
+| Files Deleted | Deletion Time | Target | Status |
+|---------------|---------------|--------|--------|
+| 10 | _______________ | < 5s | ☐ PASS ☐ FAIL |
+| 50 | _______________ | < 30s | ☐ PASS ☐ FAIL |
+
+**Notes:**
+```
+[Observations about retention performance]
+```
+
+---
+
+## Resource Usage
+
+### Memory Usage
+
+| Phase | Memory (MB) | Peak Memory (MB) | Target | Status |
+|-------|-------------|------------------|--------|--------|
+| Idle | _______________ | - | < 100 MB | ☐ PASS ☐ FAIL |
+| Snapshot capture | _______________ | _______________ | < 200 MB | ☐ PASS ☐ FAIL |
+| Encryption | _______________ | _______________ | < 300 MB | ☐ PASS ☐ FAIL |
+| Verification | _______________ | _______________ | < 200 MB | ☐ PASS ☐ FAIL |
+
+**Memory Leak Test:**
+- Baseline: _______________ MB
+- After 10 operations: _______________ MB
+- After 100 operations: _______________ MB
+- Leak detected: ☐ YES ☐ NO
+
+**Notes:**
+```
+[Observations about memory usage]
+```
+
+### CPU Usage
+
+| Phase | Avg CPU % | Peak CPU % | Notes |
+|-------|-----------|------------|-------|
+| Idle | _______________ | _______________ | _______________ |
+| Snapshot capture | _______________ | _______________ | _______________ |
+| Encryption | _______________ | _______________ | _______________ |
+| Verification | _______________ | _______________ | _______________ |
+
+**Notes:**
+```
+[Observations about CPU usage]
+```
+
+### Disk I/O
+
+| Phase | Read (MB/s) | Write (MB/s) | IOPS | Notes |
+|-------|-------------|--------------|------|-------|
+| Snapshot capture | _______________ | _______________ | _______________ | _______________ |
+| Encryption | _______________ | _______________ | _______________ | _______________ |
+| Archive write | _______________ | _______________ | _______________ | _______________ |
+
+**Notes:**
+```
+[Observations about disk I/O patterns]
+```
+
+---
+
+## API Response Times
+
+### Backup API Endpoints
+
+| Endpoint | Average (ms) | p95 (ms) | p99 (ms) | Target | Status |
+|----------|--------------|----------|----------|--------|--------|
+| POST /api/backup/setup/password | _______________ | _______________ | _______________ | < 2000ms | ☐ PASS ☐ FAIL |
+| GET /api/backup/setup/status | _______________ | _______________ | _______________ | < 500ms | ☐ PASS ☐ FAIL |
+| POST /api/backup/trigger | _______________ | _______________ | _______________ | < 1000ms | ☐ PASS ☐ FAIL |
+| GET /api/backup/history | _______________ | _______________ | _______________ | < 1000ms | ☐ PASS ☐ FAIL |
+| GET /api/backup/status/:id | _______________ | _______________ | _______________ | < 500ms | ☐ PASS ☐ FAIL |
+
+**Notes:**
+```
+[Observations about API performance]
+```
+
+---
+
+## Concurrent Operations
+
+### Dashboard Responsiveness During Backup
+
+| Operation | Response Time (ms) | During Backup | Target | Status |
+|-----------|-------------------|---------------|--------|--------|
+| GET /api/kpi/reach | _______________ | _______________ | < 1s | ☐ PASS ☐ FAIL |
+| GET /api/kpi/immunization | _______________ | _______________ | < 1s | ☐ PASS ☐ FAIL |
+| POST /api/identity/login | _______________ | _______________ | < 2s | ☐ PASS ☐ FAIL |
+
+**Write Barrier Test:**
+- GET requests during backup: ☐ ALLOWED ☐ BLOCKED
+- POST requests during backup: ☐ ALLOWED ☐ BLOCKED (expected: BLOCKED)
+- 503 error returned: ☐ YES ☐ NO (expected: YES)
+
+**Notes:**
+```
+[Observations about concurrent operations]
+```
+
+---
+
+## Scalability Projections
+
+### Projected Performance
+
+| Data Size | Estimated Backup Time | Based On |
+|-----------|----------------------|----------|
+| 1 GB | _______________ | Extrapolated from tests |
+| 2 GB | _______________ | Extrapolated from tests |
+| 4 GB | _______________ | Extrapolated from tests |
+
+**Notes:**
+```
+[Methodology for extrapolation and confidence level]
+```
+
+---
+
+## Performance Issues
+
+### Issues Identified
+
+| Issue # | Description | Impact | Severity | Status |
+|---------|-------------|--------|----------|--------|
+| 1 | _______________ | _______________ | _______________ | _______________ |
+| 2 | _______________ | _______________ | _______________ | _______________ |
+
+**Notes:**
+```
+[Details of any performance issues found]
+```
+
+---
+
+## Performance Summary
+
+### Overall Assessment
+
+☐ **PASS** - All performance targets met  
+☐ **PASS WITH NOTES** - Most targets met, minor issues documented  
+☐ **FAIL** - Critical performance targets not met
+
+### Key Findings
 
 ```
-[To be collected during testing]
+[Summary of key performance findings and recommendations]
 ```
 
-### Full Test Suite Results
+---
 
-```
-[To be collected during testing]
-```
+## Test Execution
 
-### System Resource Monitoring
+**Tester:** _________________________  
+**Date:** _________________________  
+**Duration:** _________________________  
+**Build Version:** _________________________  
+**Git SHA:** _________________________
 
-```
-[To be collected during testing - CPU, memory, disk I/O during tests]
-```
+---
+
+**Document Version:** 1.0  
+**Template Owner:** Project Team

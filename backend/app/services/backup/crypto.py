@@ -1,7 +1,7 @@
 """Cryptographic services for backup archive encryption and decryption.
 
 This module provides AES-256-GCM authenticated encryption with scrypt key
-derivation, maintaining compatibility with the existing D:\LAN backup system.
+derivation, maintaining compatibility with the existing D:\\LAN backup system.
 
 Security Features:
 - AES-256-GCM: Authenticated encryption with tamper detection

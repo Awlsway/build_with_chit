@@ -1,419 +1,391 @@
 #!/usr/bin/env python3
-"""Collect Phase 9 evidence for UAT.
+"""Evidence collection script for Phase 9.
 
-This script automates collection of:
-- Build identity (Git SHA, Python version, packages)
-- Test results (pytest output)
-- Performance benchmarks
-- Security test results
-- File structure verification
+Automates collection of build information, test results, performance data,
+and security verification results for Phase 9 UAT evidence.
 
 Usage:
-    python backend/scripts/collect-evidence.py
+    python collect-evidence.py [--output-dir DIR] [--run-tests]
 
-Output:
-    Creates evidence report in docs/phase_9_evidence/EVIDENCE_REPORT.md
+Options:
+    --output-dir DIR    Output directory for evidence (default: docs/phase_9_evidence/run_TIMESTAMP)
+    --run-tests         Run test suites to collect fresh results
+    --performance-only  Only collect performance evidence
+    --security-only     Only collect security evidence
 """
-import subprocess
+
 import sys
+import os
+import subprocess
 import json
-from pathlib import Path
-from datetime import datetime
 import platform
+from datetime import datetime
+from pathlib import Path
+import shutil
+import argparse
 
 
-def get_git_info():
-    """Collect Git repository information."""
+def get_build_info():
+    """Collect build and environment information."""
+    info = {
+        'timestamp': datetime.now().isoformat(),
+        'platform': {
+            'system': platform.system(),
+            'release': platform.release(),
+            'version': platform.version(),
+            'machine': platform.machine(),
+            'processor': platform.processor(),
+        },
+        'python': {
+            'version': platform.python_version(),
+            'implementation': platform.python_implementation(),
+            'compiler': platform.python_compiler(),
+        }
+    }
+
+    # Git information
     try:
-        sha = subprocess.check_output(
+        git_sha = subprocess.check_output(
             ['git', 'rev-parse', 'HEAD'],
             text=True
         ).strip()
+        info['git'] = {
+            'sha': git_sha,
+            'sha_short': git_sha[:7],
+        }
 
-        branch = subprocess.check_output(
+        git_branch = subprocess.check_output(
             ['git', 'rev-parse', '--abbrev-ref', 'HEAD'],
             text=True
         ).strip()
+        info['git']['branch'] = git_branch
 
-        return {
-            'sha': sha,
-            'short_sha': sha[:7],
-            'branch': branch
-        }
-    except subprocess.CalledProcessError as e:
-        return {
-            'error': str(e)
-        }
+        git_status = subprocess.check_output(
+            ['git', 'status', '--porcelain'],
+            text=True
+        ).strip()
+        info['git']['clean'] = len(git_status) == 0
 
+    except Exception as e:
+        info['git'] = {'error': str(e)}
 
-def get_python_info():
-    """Collect Python and package version information."""
-    info = {
-        'version': sys.version,
-        'version_info': {
-            'major': sys.version_info.major,
-            'minor': sys.version_info.minor,
-            'micro': sys.version_info.micro
-        },
-        'executable': sys.executable
-    }
-
-    # Try to get package versions
-    packages = ['cryptography', 'pytest', 'fastapi', 'pydantic']
-    info['packages'] = {}
-
-    for package in packages:
-        try:
-            mod = __import__(package)
-            info['packages'][package] = getattr(mod, '__version__', 'unknown')
-        except ImportError:
-            info['packages'][package] = 'not installed'
+    # Python packages
+    try:
+        result = subprocess.check_output(
+            [sys.executable, '-m', 'pip', 'list', '--format', 'json'],
+            text=True
+        )
+        packages = json.loads(result)
+        info['packages'] = {pkg['name']: pkg['version'] for pkg in packages}
+    except Exception as e:
+        info['packages'] = {'error': str(e)}
 
     return info
 
 
-def get_system_info():
-    """Collect system information."""
-    return {
-        'platform': platform.platform(),
-        'system': platform.system(),
-        'release': platform.release(),
-        'version': platform.version(),
-        'machine': platform.machine(),
-        'processor': platform.processor()
-    }
+def run_tests(test_path, output_file):
+    """Run pytest and capture results."""
+    print(f"Running tests: {test_path}")
 
-
-def run_integration_tests():
-    """Run integration tests and capture results."""
-    print("Running integration tests...")
-
-    test_path = "backend/tests/integration/backup/test_e2e_encryption.py"
-
-    try:
-        result = subprocess.run(
-            ['pytest', test_path, '-v', '--tb=short'],
-            capture_output=True,
-            text=True,
-            timeout=300
-        )
-
-        return {
-            'exit_code': result.returncode,
-            'stdout': result.stdout,
-            'stderr': result.stderr,
-            'passed': result.returncode == 0
-        }
-    except subprocess.TimeoutExpired:
-        return {
-            'error': 'Tests timed out after 300 seconds'
-        }
-    except Exception as e:
-        return {
-            'error': str(e)
-        }
-
-
-def run_security_tests():
-    """Run security tests and capture results."""
-    print("Running security tests...")
-
-    test_path = "backend/tests/security/backup/"
-
-    try:
-        result = subprocess.run(
-            ['pytest', test_path, '-v', '--tb=short'],
-            capture_output=True,
-            text=True,
-            timeout=300
-        )
-
-        return {
-            'exit_code': result.returncode,
-            'stdout': result.stdout,
-            'stderr': result.stderr,
-            'passed': result.returncode == 0
-        }
-    except subprocess.TimeoutExpired:
-        return {
-            'error': 'Tests timed out after 300 seconds'
-        }
-    except Exception as e:
-        return {
-            'error': str(e)
-        }
-
-
-def run_performance_tests():
-    """Run performance tests and capture results."""
-    print("Running performance tests...")
-
-    test_path = "backend/tests/performance/backup/test_performance.py"
-
-    try:
-        result = subprocess.run(
-            ['pytest', test_path, '-v', '--tb=short', '-s'],
-            capture_output=True,
-            text=True,
-            timeout=600
-        )
-
-        return {
-            'exit_code': result.returncode,
-            'stdout': result.stdout,
-            'stderr': result.stderr,
-            'passed': result.returncode == 0
-        }
-    except subprocess.TimeoutExpired:
-        return {
-            'error': 'Tests timed out after 600 seconds'
-        }
-    except Exception as e:
-        return {
-            'error': str(e)
-        }
-
-
-def verify_file_structure():
-    """Verify Phase 9 file structure."""
-    expected_files = [
-        'backend/app/services/backup/crypto.py',
-        'backend/app/services/backup/archive_format.py',
-        'backend/app/services/backup/password_setup.py',
-        'backend/app/services/backup/dpapi.py',
-        'backend/tests/integration/backup/test_e2e_encryption.py',
-        'backend/tests/security/backup/test_dpapi.py',
-        'backend/tests/security/backup/test_password_security.py',
-        'backend/tests/performance/backup/test_performance.py',
-        'docs/phase_9_evidence/UAT_PROCEDURES.md',
-        'docs/phase_9_evidence/PERFORMANCE_RESULTS.md',
-        'docs/phase_9_evidence/SECURITY_VERIFICATION.md',
-        'docs/guides/backup_user_guide.md'
+    cmd = [
+        sys.executable, '-m', 'pytest',
+        test_path,
+        '-v',
+        '--tb=short',
+        '--junitxml', output_file,
     ]
 
-    results = {}
-    for file_path in expected_files:
-        path = Path(file_path)
-        results[file_path] = {
-            'exists': path.exists(),
-            'size': path.stat().st_size if path.exists() else 0
+    try:
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=600  # 10 minutes
+        )
+
+        return {
+            'returncode': result.returncode,
+            'stdout': result.stdout,
+            'stderr': result.stderr,
+            'success': result.returncode == 0
         }
 
-    return results
+    except subprocess.TimeoutExpired:
+        return {
+            'returncode': -1,
+            'error': 'Test execution timed out',
+            'success': False
+        }
+    except Exception as e:
+        return {
+            'returncode': -1,
+            'error': str(e),
+            'success': False
+        }
 
 
-def parse_test_summary(output: str):
-    """Parse pytest output for summary statistics."""
-    lines = output.split('\n')
+def collect_performance_evidence(output_dir, run_tests_flag):
+    """Collect performance test results."""
+    print("\n=== Collecting Performance Evidence ===")
 
-    for line in lines:
-        if 'passed' in line.lower() or 'failed' in line.lower():
-            # Look for pytest summary line
-            if '=====' in line or '-----' in line:
-                continue
-            return line.strip()
+    perf_dir = output_dir / 'performance'
+    perf_dir.mkdir(exist_ok=True)
 
-    return 'No summary found'
+    if run_tests_flag:
+        # Run performance tests
+        test_result = run_tests(
+            'backend/tests/performance/backup/',
+            str(perf_dir / 'performance-results.xml')
+        )
 
+        # Save test output
+        (perf_dir / 'test-output.txt').write_text(
+            test_result.get('stdout', '') + '\n' + test_result.get('stderr', '')
+        )
 
-def generate_report(evidence):
-    """Generate markdown evidence report."""
-    report = []
+        print(f"Performance tests: {'PASS' if test_result['success'] else 'FAIL'}")
 
-    report.append("# Phase 9 Evidence Report")
-    report.append("")
-    report.append(f"**Generated:** {datetime.now().isoformat()}")
-    report.append("")
+    # Collect system information
+    system_info = {
+        'cpu_count': os.cpu_count(),
+        'platform': platform.platform(),
+    }
 
-    # Build Identity
-    report.append("## Build Identity")
-    report.append("")
-    git = evidence['git']
-    if 'error' not in git:
-        report.append(f"- **Git SHA:** {git['sha']}")
-        report.append(f"- **Branch:** {git['branch']}")
-    else:
-        report.append(f"- **Git Error:** {git['error']}")
+    try:
+        import psutil
+        system_info['memory_total'] = psutil.virtual_memory().total
+        system_info['disk_total'] = psutil.disk_usage('.').total
+        system_info['disk_free'] = psutil.disk_usage('.').free
+    except ImportError:
+        system_info['note'] = 'psutil not available for detailed system info'
 
-    report.append("")
-    py = evidence['python']
-    report.append(f"- **Python:** {py['version_info']['major']}.{py['version_info']['minor']}.{py['version_info']['micro']}")
-    report.append(f"- **Executable:** {py['executable']}")
-    report.append("")
-
-    report.append("### Package Versions")
-    report.append("")
-    for pkg, ver in py['packages'].items():
-        report.append(f"- {pkg}: {ver}")
-    report.append("")
-
-    # System Info
-    report.append("## System Information")
-    report.append("")
-    sys_info = evidence['system']
-    report.append(f"- **Platform:** {sys_info['platform']}")
-    report.append(f"- **System:** {sys_info['system']}")
-    report.append(f"- **Machine:** {sys_info['machine']}")
-    report.append("")
-
-    # File Structure
-    report.append("## File Structure Verification")
-    report.append("")
-    files = evidence['files']
-    existing = sum(1 for f in files.values() if f['exists'])
-    total = len(files)
-    report.append(f"**Files Found:** {existing}/{total}")
-    report.append("")
-
-    missing = [path for path, info in files.items() if not info['exists']]
-    if missing:
-        report.append("**Missing Files:**")
-        for path in missing:
-            report.append(f"- {path}")
-        report.append("")
-
-    # Test Results
-    report.append("## Test Results")
-    report.append("")
-
-    # Integration Tests
-    report.append("### Integration Tests")
-    report.append("")
-    int_tests = evidence['integration_tests']
-    if 'error' not in int_tests:
-        report.append(f"**Status:** {'✅ PASSED' if int_tests['passed'] else '❌ FAILED'}")
-        report.append(f"**Exit Code:** {int_tests['exit_code']}")
-        report.append("")
-        summary = parse_test_summary(int_tests['stdout'])
-        report.append(f"**Summary:** {summary}")
-        report.append("")
-        report.append("<details>")
-        report.append("<summary>Full Output</summary>")
-        report.append("")
-        report.append("```")
-        report.append(int_tests['stdout'])
-        report.append("```")
-        report.append("</details>")
-    else:
-        report.append(f"**Error:** {int_tests['error']}")
-    report.append("")
-
-    # Security Tests
-    report.append("### Security Tests")
-    report.append("")
-    sec_tests = evidence['security_tests']
-    if 'error' not in sec_tests:
-        report.append(f"**Status:** {'✅ PASSED' if sec_tests['passed'] else '❌ FAILED'}")
-        report.append(f"**Exit Code:** {sec_tests['exit_code']}")
-        report.append("")
-        summary = parse_test_summary(sec_tests['stdout'])
-        report.append(f"**Summary:** {summary}")
-        report.append("")
-        report.append("<details>")
-        report.append("<summary>Full Output</summary>")
-        report.append("")
-        report.append("```")
-        report.append(sec_tests['stdout'])
-        report.append("```")
-        report.append("</details>")
-    else:
-        report.append(f"**Error:** {sec_tests['error']}")
-    report.append("")
-
-    # Performance Tests
-    report.append("### Performance Tests")
-    report.append("")
-    perf_tests = evidence['performance_tests']
-    if 'error' not in perf_tests:
-        report.append(f"**Status:** {'✅ PASSED' if perf_tests['passed'] else '❌ FAILED'}")
-        report.append(f"**Exit Code:** {perf_tests['exit_code']}")
-        report.append("")
-        summary = parse_test_summary(perf_tests['stdout'])
-        report.append(f"**Summary:** {summary}")
-        report.append("")
-        report.append("<details>")
-        report.append("<summary>Full Output</summary>")
-        report.append("")
-        report.append("```")
-        report.append(perf_tests['stdout'])
-        report.append("```")
-        report.append("</details>")
-    else:
-        report.append(f"**Error:** {perf_tests['error']}")
-    report.append("")
-
-    # Overall Summary
-    report.append("## Overall Summary")
-    report.append("")
-
-    all_passed = (
-        int_tests.get('passed', False) and
-        sec_tests.get('passed', False) and
-        perf_tests.get('passed', False)
+    (perf_dir / 'system-info.json').write_text(
+        json.dumps(system_info, indent=2)
     )
 
-    if all_passed:
-        report.append("✅ **All tests passed**")
-    else:
-        report.append("❌ **Some tests failed - review results above**")
+    print(f"Performance evidence saved to: {perf_dir}")
 
-    report.append("")
-    report.append("---")
-    report.append("")
-    report.append("**Evidence collected by:** `backend/scripts/collect-evidence.py`")
 
-    return '\n'.join(report)
+def collect_security_evidence(output_dir, run_tests_flag):
+    """Collect security test results."""
+    print("\n=== Collecting Security Evidence ===")
+
+    sec_dir = output_dir / 'security'
+    sec_dir.mkdir(exist_ok=True)
+
+    if run_tests_flag:
+        # Run security tests
+        test_result = run_tests(
+            'backend/tests/security/backup/',
+            str(sec_dir / 'security-results.xml')
+        )
+
+        # Save test output
+        (sec_dir / 'test-output.txt').write_text(
+            test_result.get('stdout', '') + '\n' + test_result.get('stderr', '')
+        )
+
+        print(f"Security tests: {'PASS' if test_result['success'] else 'FAIL'}")
+
+    # Check for sensitive data in logs (search for test patterns)
+    log_check = {
+        'checked_at': datetime.now().isoformat(),
+        'patterns_checked': [
+            'password',
+            'secret',
+            'credential',
+        ],
+        'note': 'Manual log review still required for UAT'
+    }
+
+    (sec_dir / 'log-check.json').write_text(
+        json.dumps(log_check, indent=2)
+    )
+
+    print(f"Security evidence saved to: {sec_dir}")
+
+
+def collect_integration_evidence(output_dir, run_tests_flag):
+    """Collect integration test results."""
+    print("\n=== Collecting Integration Evidence ===")
+
+    int_dir = output_dir / 'integration'
+    int_dir.mkdir(exist_ok=True)
+
+    if run_tests_flag:
+        # Run integration tests
+        test_result = run_tests(
+            'backend/tests/integration/backup/',
+            str(int_dir / 'integration-results.xml')
+        )
+
+        # Save test output
+        (int_dir / 'test-output.txt').write_text(
+            test_result.get('stdout', '') + '\n' + test_result.get('stderr', '')
+        )
+
+        print(f"Integration tests: {'PASS' if test_result['success'] else 'FAIL'}")
+
+    print(f"Integration evidence saved to: {int_dir}")
+
+
+def collect_unit_evidence(output_dir, run_tests_flag):
+    """Collect unit test results."""
+    print("\n=== Collecting Unit Test Evidence ===")
+
+    unit_dir = output_dir / 'unit'
+    unit_dir.mkdir(exist_ok=True)
+
+    if run_tests_flag:
+        # Run unit tests
+        test_result = run_tests(
+            'backend/tests/unit/backup/',
+            str(unit_dir / 'unit-results.xml')
+        )
+
+        # Save test output
+        (unit_dir / 'test-output.txt').write_text(
+            test_result.get('stdout', '') + '\n' + test_result.get('stderr', '')
+        )
+
+        print(f"Unit tests: {'PASS' if test_result['success'] else 'FAIL'}")
+
+    print(f"Unit test evidence saved to: {unit_dir}")
+
+
+def generate_evidence_report(output_dir, build_info):
+    """Generate summary evidence report."""
+    print("\n=== Generating Evidence Report ===")
+
+    report = []
+    report.append("# Phase 9 Evidence Collection Report\n")
+    report.append(f"**Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+    report.append(f"**Build:** {build_info['git'].get('sha_short', 'unknown')}\n")
+    report.append(f"**Branch:** {build_info['git'].get('branch', 'unknown')}\n")
+    report.append(f"**Python:** {build_info['python']['version']}\n")
+    report.append(f"**Platform:** {build_info['platform']['system']} {build_info['platform']['release']}\n")
+    report.append("\n---\n\n")
+
+    report.append("## Build Information\n\n")
+    report.append("### Git\n")
+    report.append(f"- SHA: `{build_info['git'].get('sha', 'unknown')}`\n")
+    report.append(f"- Branch: `{build_info['git'].get('branch', 'unknown')}`\n")
+    report.append(f"- Clean: {build_info['git'].get('clean', False)}\n")
+    report.append("\n")
+
+    report.append("### Environment\n")
+    report.append(f"- OS: {build_info['platform']['system']} {build_info['platform']['release']}\n")
+    report.append(f"- Python: {build_info['python']['version']}\n")
+    report.append(f"- Machine: {build_info['platform']['machine']}\n")
+    report.append("\n")
+
+    report.append("### Key Packages\n")
+    packages = build_info.get('packages', {})
+    key_packages = ['fastapi', 'cryptography', 'pytest', 'pydantic']
+    for pkg in key_packages:
+        version = packages.get(pkg, 'not found')
+        report.append(f"- {pkg}: {version}\n")
+    report.append("\n")
+
+    report.append("---\n\n")
+
+    report.append("## Evidence Files\n\n")
+
+    # List evidence directories
+    for subdir in output_dir.iterdir():
+        if subdir.is_dir() and subdir.name not in ['.', '..']:
+            report.append(f"### {subdir.name}/\n")
+            for file in sorted(subdir.iterdir()):
+                if file.is_file():
+                    size = file.stat().st_size
+                    report.append(f"- `{file.name}` ({size:,} bytes)\n")
+            report.append("\n")
+
+    report.append("---\n\n")
+
+    report.append("## Next Steps\n\n")
+    report.append("1. Review test results in each evidence directory\n")
+    report.append("2. Complete UAT procedures (see UAT_PROCEDURES.md)\n")
+    report.append("3. Fill out PERFORMANCE_RESULTS.md with actual measurements\n")
+    report.append("4. Fill out SECURITY_VERIFICATION.md with verification results\n")
+    report.append("5. Run verify-native-windows.ps1 on Windows environment\n")
+    report.append("6. Collect screenshots and logs as specified in UAT\n")
+    report.append("7. Obtain sign-off from Project Owner\n")
+    report.append("\n")
+
+    report_path = output_dir / 'EVIDENCE_REPORT.md'
+    report_path.write_text(''.join(report))
+
+    print(f"Evidence report saved to: {report_path}")
 
 
 def main():
     """Main evidence collection routine."""
-    print("=" * 60)
-    print("Phase 9 Evidence Collection")
-    print("=" * 60)
+    parser = argparse.ArgumentParser(description='Collect Phase 9 evidence')
+    parser.add_argument(
+        '--output-dir',
+        type=str,
+        help='Output directory for evidence'
+    )
+    parser.add_argument(
+        '--run-tests',
+        action='store_true',
+        help='Run test suites to collect fresh results'
+    )
+    parser.add_argument(
+        '--performance-only',
+        action='store_true',
+        help='Only collect performance evidence'
+    )
+    parser.add_argument(
+        '--security-only',
+        action='store_true',
+        help='Only collect security evidence'
+    )
+
+    args = parser.parse_args()
+
+    # Determine output directory
+    if args.output_dir:
+        output_dir = Path(args.output_dir)
+    else:
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        output_dir = Path(f'docs/phase_9_evidence/run_{timestamp}')
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    print(f"=== Phase 9 Evidence Collection ===")
+    print(f"Output directory: {output_dir}")
+    print(f"Run tests: {args.run_tests}")
     print()
 
-    evidence = {}
+    # Collect build information
+    print("Collecting build information...")
+    build_info = get_build_info()
+    (output_dir / 'build-info.json').write_text(
+        json.dumps(build_info, indent=2)
+    )
+    print(f"Build: {build_info['git'].get('sha_short', 'unknown')}")
 
-    # Collect build identity
-    print("Collecting build identity...")
-    evidence['git'] = get_git_info()
-    evidence['python'] = get_python_info()
-    evidence['system'] = get_system_info()
+    # Collect evidence based on flags
+    if args.performance_only:
+        collect_performance_evidence(output_dir, args.run_tests)
+    elif args.security_only:
+        collect_security_evidence(output_dir, args.run_tests)
+    else:
+        # Collect all evidence
+        collect_unit_evidence(output_dir, args.run_tests)
+        collect_integration_evidence(output_dir, args.run_tests)
+        collect_performance_evidence(output_dir, args.run_tests)
+        collect_security_evidence(output_dir, args.run_tests)
 
-    # Verify file structure
-    print("Verifying file structure...")
-    evidence['files'] = verify_file_structure()
+    # Generate summary report
+    generate_evidence_report(output_dir, build_info)
 
-    # Run tests
-    evidence['integration_tests'] = run_integration_tests()
-    evidence['security_tests'] = run_security_tests()
-    evidence['performance_tests'] = run_performance_tests()
-
-    # Generate report
-    print()
-    print("Generating evidence report...")
-    report = generate_report(evidence)
-
-    # Write report
-    output_path = Path('docs/phase_9_evidence/EVIDENCE_REPORT.md')
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(report, encoding='utf-8')
-
-    print(f"Evidence report written to: {output_path}")
-    print()
-
-    # Also save raw JSON
-    json_path = Path('docs/phase_9_evidence/evidence_data.json')
-    json_path.write_text(json.dumps(evidence, indent=2), encoding='utf-8')
-    print(f"Raw evidence data written to: {json_path}")
-
-    print()
-    print("=" * 60)
-    print("Evidence collection complete")
-    print("=" * 60)
-
-    return 0
+    print("\n=== Evidence Collection Complete ===")
+    print(f"Evidence saved to: {output_dir}")
+    print("\nNext: Review evidence files and complete UAT procedures")
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    main()

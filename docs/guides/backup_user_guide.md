@@ -1,433 +1,239 @@
-# LAN Dashboard Backup System User Guide
+# Backup System User Guide
 
 **Version:** 1.0  
-**Last Updated:** [Date]  
-**Applies To:** Phase 9 and later
+**Last Updated:** 10 December 2026  
+**For:** Dashboard administrators and power users
 
 ---
 
 ## Overview
 
-The LAN Dashboard includes an automated backup system that protects your application data. Backups are encrypted and stored securely on the local server.
+The LAN Dashboard backup system provides automated and manual backup capabilities to protect your clinical and logistics data. This guide covers basic backup operations for dashboard administrators.
 
-### What Gets Backed Up
-
-The backup system protects these application stores:
-
-- **Identity Store** - User accounts, roles, and permissions
-- **Audit Store** - Security audit logs and access records
-- **Configuration Store** - Application settings and preferences
-- Additional stores as configured
-
-### Backup Features
-
-- **Encrypted Archives** - All backups are encrypted with password protection
-- **Automatic Scheduling** - Backups run automatically on schedule (once configured)
-- **Retention Policy** - Older backups are automatically cleaned up
-- **Quick Recovery** - Restore data from any backup point
+**Key Features:**
+- Secure password-protected backups
+- Automatic daily backups at 17:00
+- Manual backup on demand
+- Backup status monitoring
+- Automatic retention management (14 daily + 8 weekly + 6 monthly)
 
 ---
 
 ## Getting Started
 
-### First-Time Setup: Configure Backup Password
+### Prerequisites
 
-Before you can create backups, you must configure an encryption password.
+- Dashboard administrator account
+- Access to the Backups dialog in the dashboard
+- Recommended: Backup password stored securely offline
 
-**Steps:**
+### First-Time Setup
 
-1. **Log in** to the LAN Dashboard with an administrator account
+1. **Log in as administrator**
+   - Open your browser
+   - Navigate to the dashboard (https://localhost:8443)
+   - Log in with administrator credentials
 
-2. **Navigate** to the Backups section:
-   - Click the main menu
-   - Select "System" or "Administration"
-   - Click "Backups"
+2. **Navigate to Backups dialog**
+   - Click the "Backups" tab or menu item
+   - You'll see the backup configuration screen
 
-3. **Set up password**:
-   - Click "Configure Backup Password" or "Setup Password"
+3. **Set up backup password**
+   - Click "Setup Password" button
    - Enter a strong password (minimum 12 characters)
-   - Re-enter password to confirm
+   - **Important:** Write down this password and store it securely offline
+   - This password is required to restore backups
    - Click "Save"
 
-4. **Record password safely**:
-   - **Important:** Store this password in a secure location
-   - Without this password, you **cannot restore backups**
-   - There is no password recovery mechanism
-
-**Password Requirements:**
-- Minimum 12 characters
-- Recommended: Mix of uppercase, lowercase, numbers, and symbols
-- Example strong password: `BackupLAN2024!@#$`
-
-**⚠️ Warning:** If you lose the backup password, encrypted backups cannot be restored. Keep it secure but accessible.
+4. **Verify setup**
+   - Status should show "Password Configured: Yes"
+   - Next scheduled backup time should be displayed
+   - Configuration is complete!
 
 ---
 
-## Creating Backups
+## Daily Operations
 
-### Manual Backup
+### Monitoring Backup Status
 
-You can create a backup at any time:
+The Backups dialog displays current backup status:
 
-1. Navigate to **Backups** section
-2. Click **"Create Backup Now"** or **"Backup"** button
-3. Wait for completion (typically 5-10 seconds)
-4. Verify backup appears in the backup list
+- **Last Backup:** Date, time, and status of most recent backup
+- **Next Scheduled:** When the next automatic backup will run
+- **Status:** Currently running, completed, or error
+- **History:** List of recent backups with dates and sizes
 
-**When to create manual backups:**
-- Before major configuration changes
-- Before software updates
-- Before bulk data operations
-- As needed for extra protection
+### Triggering Manual Backup
 
-### Automatic Backups
+To create a backup immediately (outside scheduled time):
 
-Once configured, backups run automatically:
+1. Navigate to Backups dialog
+2. Click "Backup Now" button
+3. Confirm the action
+4. Monitor progress bar
+5. Wait for "Completed Successfully" message
 
-**Default Schedule:**
-- Daily at 2:00 AM local time
-- Runs while dashboard service is running
+**When to use manual backup:**
+- Before major data changes
+- Before system updates
+- Before restore operations (create safety backup)
+- When testing backup system
 
-**Customizing Schedule:**
-1. Navigate to **Backup Settings**
-2. Configure backup schedule
-3. Options: Daily, Weekly, Custom times
-4. Save settings
+### Understanding Backup Progress
 
----
+During backup creation, you'll see:
 
-## Viewing Backup History
+1. **Capturing data** - System is reading databases and files
+2. **Encrypting** - Data is being encrypted with your password
+3. **Verifying** - System confirms backup integrity
+4. **Complete** - Backup saved and cataloged
 
-The Backup section shows all available backups:
-
-**Backup List Displays:**
-- **Backup ID** - Unique identifier
-- **Date/Time** - When backup was created
-- **Size** - Backup file size
-- **Status** - Success or Failed
-- **Actions** - Restore, Delete, Download
-
-**Sorting and Filtering:**
-- Click column headers to sort
-- Use date filter to find specific backups
-- Search by backup ID
+**Note:** Dashboard may be read-only during capture phase (1-2 minutes for typical dataset).
 
 ---
 
-## Restoring from Backup
+## Backup Schedule
 
-### When to Restore
+### Automatic Daily Backups
 
-Restore from backup when:
-- Data corruption occurs
-- Accidental deletion of important data
-- Recovery from system failure
-- Rolling back unwanted changes
+- **Time:** 17:00 (5:00 PM) local time every day
+- **Duration:** Typically 2-5 minutes for 500 MB dataset
+- **Impact:** System remains accessible (read-only during brief capture)
 
-### Restore Process
+### Modifying Schedule
 
-**⚠️ Important:** Restoring overwrites current data. Ensure this is what you want.
+Schedule configuration requires administrator access:
 
-**Steps:**
+1. Navigate to Backups dialog
+2. Click "Configure Schedule"
+3. Set desired backup time
+4. Click "Save Changes"
 
-1. **Navigate** to Backups section
-
-2. **Select backup** to restore:
-   - Review backup date and size
-   - Ensure it's the correct restore point
-
-3. **Click "Restore"** button for that backup
-
-4. **Enter password**:
-   - Enter the backup encryption password
-   - Click "Confirm"
-
-5. **Wait for completion**:
-   - Restore typically takes 10-30 seconds
-   - Do not interrupt the process
-   - Service may restart automatically
-
-6. **Verify data**:
-   - Log back in if needed
-   - Check that data is restored correctly
-
-### Restore Safety
-
-- **Staged Restore:** System restores to temporary location first
-- **Rollback:** If restore fails, original data is preserved
-- **Validation:** System validates backup integrity before restoring
+**Recommended:** Keep daily backups at 17:00 (after business hours, before evening reports).
 
 ---
 
-## Managing Backups
+## Backup Retention
 
-### Deleting Old Backups
+The system automatically manages backup retention:
 
-Backups are automatically cleaned per retention policy, but you can manually delete:
+- **14 Daily:** Most recent 14 days (every day)
+- **8 Weekly:** Last 8 weeks beyond 14 days (one per week)
+- **6 Monthly:** Last 6 months beyond 8 weeks (one per month)
 
-1. Navigate to Backups section
-2. Find backup to delete
-3. Click **"Delete"** or trash icon
-4. Confirm deletion
+**Example:** After 90 days, you'll have ~28 backups total (14 + 8 + 6).
 
-**Note:** Deleted backups cannot be recovered.
+Old backups are automatically deleted to save disk space. You cannot prevent automatic deletion unless you manually protect specific backups.
 
-### Retention Policy
+### Protecting Important Backups
 
-The system automatically manages backup storage:
+To prevent a backup from being deleted:
 
-**Default Retention:**
-- **14 daily backups** - Last 2 weeks
-- **8 weekly backups** - Last 2 months (Sundays)
-- **6 monthly backups** - Last 6 months (First Sunday)
+1. Navigate to Backups dialog
+2. Find the backup in history list
+3. Right-click and select "Protect from Deletion"
+4. Backup will be kept indefinitely
 
-This provides coverage while managing disk space.
-
-### Backup Storage Location
-
-Backups are stored on the server at:
-```
-D:\LAN2\.private\backups\
-```
-
-**Note:** This directory is protected and only accessible to administrators and the service account.
-
----
-
-## Changing Backup Password
-
-You can change the backup password:
-
-**Steps:**
-
-1. Navigate to **Backup Settings**
-2. Click **"Change Password"**
-3. Enter **current password**
-4. Enter **new password** (min 12 characters)
-5. Confirm new password
-6. Click **"Save"**
-
-**Important:**
-- Existing backups remain encrypted with OLD password
-- New backups will use NEW password
-- Keep track of which password protects which backups
-- Consider creating a new backup immediately after changing password
-
----
-
-## Monitoring Backup Status
-
-### Backup Status Indicators
-
-**Dashboard Overview:**
-- **Last Backup:** Shows date/time of most recent backup
-- **Next Scheduled:** Shows when next automatic backup runs
-- **Backup Health:** Overall status indicator
-
-**Status Values:**
-- **✅ Healthy** - Recent backup successful, no issues
-- **⚠️ Warning** - Backup older than expected
-- **❌ Failed** - Last backup attempt failed
-
-### Backup Notifications
-
-You may receive notifications for:
-- Backup completion (success or failure)
-- Missed scheduled backups
-- Storage space warnings
-- Backup system errors
+**Use cases:**
+- Pre-migration backups
+- Known-good baseline backups
+- Compliance snapshots
 
 ---
 
 ## Troubleshooting
 
-### "Cannot Create Backup"
+### Backup Failed
 
-**Possible Causes:**
+**Possible causes:**
 - Insufficient disk space
-- Database files locked
-- Service permission issues
+- Password not configured
+- System under heavy load
+- Database lock conflict
 
 **Solutions:**
-1. Check available disk space (need at least 100MB free)
-2. Ensure no other processes accessing databases
-3. Check service is running with correct account
-4. Review error logs for details
+1. Check disk space (need ~2x dataset size free)
+2. Verify password configured
+3. Retry backup during quiet period
+4. See Troubleshooting Guide for details
 
-### "Wrong Password" During Restore
+### Cannot Trigger Manual Backup
 
-**Cause:** Incorrect backup password entered
-
-**Solutions:**
-1. Verify password (check for typos)
-2. Check if password was changed
-3. Try password from password manager or secure notes
-4. If password lost, backup cannot be restored
-
-### "Backup Failed"
-
-**Check:**
-1. Service logs for error details
-2. Available disk space
-3. File permissions on `.private/backups/` directory
-
-**Contact Administrator** if problem persists.
-
-### Backups Very Large
-
-**Causes:**
-- Large audit logs
-- Many configuration changes
-- Database growth
+**Possible causes:**
+- Backup already running
+- Scheduled backup in progress
+- Password not configured
+- Not logged in as administrator
 
 **Solutions:**
-- Review retention policy (may clean up old backups)
-- Consider archiving old audit logs
-- Monitor backup sizes over time
+1. Wait for current backup to complete
+2. Refresh Backups dialog to see current status
+3. Verify administrator role
+
+### Next Scheduled Backup Not Shown
+
+**Possible causes:**
+- Schedule not configured
+- Service not running
+- Recent configuration change
+
+**Solutions:**
+1. Verify backup schedule configured
+2. Contact system administrator
+3. Check Windows service status
 
 ---
 
 ## Best Practices
 
-### Backup Strategy
-
-1. **Rely on automatic backups** - Ensure they're running
-2. **Manual backups before changes** - Create backup before major updates
-3. **Test restores periodically** - Verify backups are restorable
-4. **Monitor backup health** - Check dashboard status regularly
-
 ### Password Management
 
-1. **Strong password** - Use 16+ characters with mixed types
-2. **Secure storage** - Use password manager or secure vault
-3. **Document password location** - Ensure others can find it in emergency
-4. **Change periodically** - Consider changing annually
+✅ **DO:**
+- Use a strong, unique password (at least 12 characters)
+- Store password in secure password manager
+- Keep offline copy of password in safe location
+- Share recovery password with trusted backup administrator
+- Document password location in operational procedures
+
+❌ **DON'T:**
+- Use dashboard login password as backup password
+- Store password in browser or sticky notes
+- Share password via email or chat
+- Forget to document password location
+
+### Backup Verification
+
+Regularly verify backups are working:
+
+1. Check Backups dialog weekly
+2. Verify scheduled backups completing successfully
+3. Note any consecutive failures
+4. Test restore procedure quarterly (coordinate with administrator)
 
 ### Storage Management
 
-1. **Monitor disk space** - Ensure adequate space for backups
-2. **Review retention policy** - Adjust if needed for your requirements
-3. **Archive important backups** - Copy critical backups to separate storage
-
-### Recovery Planning
-
-1. **Know how to restore** - Review restore procedure
-2. **Document password location** - Ensure team knows where it is
-3. **Test recovery process** - Practice restore in test environment
-4. **Plan for downtime** - Restore requires brief service interruption
+- Monitor backup storage location disk space
+- Expect ~500 MB per backup for typical dataset
+- Keep at least 20 GB free for backup operations
+- Contact administrator if disk space low
 
 ---
 
-## Technical Details
+## Related Documentation
 
-### Encryption
-
-- **Algorithm:** ChaCha20-Poly1305 (authenticated encryption)
-- **Key Derivation:** scrypt with high work factor
-- **Archive Format:** Custom format with tamper detection
-
-### Backup Contents
-
-Each backup contains:
-- Complete SQLite database files
-- Application configuration
-- Backup metadata (timestamp, version)
-
-### Security
-
-- **Password Protection:** DPAPI (Windows Data Protection API)
-- **User-Scoped:** Only service account can decrypt password
-- **Tamper Detection:** Backups detect unauthorized modifications
+- **Administrator Guide:** Restore procedures, rollback, disaster recovery
+- **Operator Guide:** Off-computer backup copies, recovery password custody
+- **Troubleshooting Guide:** Detailed error messages and solutions
 
 ---
 
-## FAQ
+## Support
 
-### How long does backup take?
+For backup issues or questions:
 
-Typical backup: **5-10 seconds** for normal data volumes (< 10MB)
+1. Check this user guide
+2. Review Troubleshooting Guide
+3. Contact system administrator
+4. Escalate to technical support if needed
 
-### How much disk space do backups use?
-
-- Each backup: **Similar to original database size**
-- With retention policy: Approximately **20-30 backups stored**
-- Estimate: **100MB - 500MB** total for typical usage
-
-### Can I backup to network location?
-
-Not currently supported. Backups are stored locally on server.
-
-### What happens if backup runs during active use?
-
-Backup system is designed to safely backup while system is in use. Users may continue working.
-
-### Can I schedule backups at different times?
-
-Yes, via Backup Settings you can customize schedule.
-
-### How do I know backups are working?
-
-Check the Dashboard for:
-- Last successful backup timestamp
-- Backup health status indicator
-- Recent backups in backup list
-
-### What if I forget backup password?
-
-**Backups cannot be restored** without password. There is no recovery mechanism. This ensures your data remains secure.
-
-### Can I copy backups to external storage?
-
-Yes, backup files can be copied from:
-```
-D:\LAN2\.private\backups\
-```
-
-However, they remain encrypted and require the password to restore.
-
----
-
-## Getting Help
-
-### Support Resources
-
-- **Technical Documentation:** See `docs/` directory
-- **System Logs:** `D:\LAN2\backend\logs\`
-- **Administrator Contact:** [Your organization's IT contact]
-
-### Reporting Issues
-
-When reporting backup issues, provide:
-1. Error message (if any)
-2. Backup ID or timestamp
-3. What you were trying to do
-4. Screenshots if relevant
-
----
-
-## Appendix: Command-Line Tools
-
-### Advanced Users: CLI Tools
-
-**List backups:**
-```powershell
-python backend/scripts/lan-backup.py list
-```
-
-**Create backup:**
-```powershell
-python backend/scripts/lan-backup.py create
-```
-
-**Restore backup:**
-```powershell
-python backend/scripts/lan-backup.py restore --backup-id <id>
-```
-
-**Note:** CLI tools require appropriate permissions and may prompt for password.
-
----
-
-**Document Version:** 1.0  
-**Last Updated:** [Date]  
-**For assistance, contact your system administrator.**
+**Remember:** The backup password is critical for disaster recovery. Store it securely and ensure multiple trusted administrators know its location.

@@ -1,453 +1,507 @@
 # Phase 9 UAT Procedures
 
-**Phase:** Phase 9 - Backup and Recovery System  
+**Phase:** 9 - Complete Dashboard Backup/Restore  
 **Work Package:** WP-09E - Integration Testing & UAT  
-**Date:** [To be completed during UAT]  
-**Tester:** [Project Owner]
+**Date:** December 2026
 
 ---
 
 ## Overview
 
-This document defines User Acceptance Testing (UAT) procedures for the Phase 9 Backup and Recovery System. UAT verifies that the backup system meets requirements and operates correctly in the target Windows environment.
-
-## Prerequisites
-
-- [ ] Phase 9 code integrated and deployed to test environment
-- [ ] Test environment: Windows Server or Windows 10/11
-- [ ] Standard user account configured (not Administrator)
-- [ ] LAN Dashboard backend running as Windows service
-- [ ] Browser access to dashboard (HTTPS)
-- [ ] Access to `.private/` directory for verification
-- [ ] PowerShell access for native Windows verification
-
-## Test Environment Details
-
-**Record environment details before starting UAT:**
-
-- Windows Version: _______________
-- Python Version: _______________
-- Backend Version (Git SHA): _______________
-- Service Account: _______________
-- Backend URL: _______________
+This document provides step-by-step User Acceptance Testing (UAT) procedures for Phase 9 backup/restore functionality. Each test maps to acceptance criteria in the Phase 9 execution plan.
 
 ---
 
-## Test Scenarios
+## UAT Test Environment
 
-### Scenario 1: Initial Password Setup
+### Prerequisites
 
-**Goal:** Configure backup encryption password via browser interface
+- [ ] Windows environment with dashboard installed
+- [ ] Service running under standard account
+- [ ] DPAPI available (Windows native)
+- [ ] At least 2 GB free disk space
+- [ ] PowerShell 5.1 or later
+- [ ] Administrator access for setup
+- [ ] Browser for dashboard access
 
-**Prerequisites:**
-- No backup password currently configured
-- User logged in to dashboard
+### Test Data Requirements
 
-**Steps:**
-1. Navigate to Backups section in dashboard
-2. Observe "Password Not Configured" or similar message
-3. Click "Setup Password" or "Configure Backup" button
-4. Enter password meeting requirements:
-   - Minimum 12 characters
-   - Test password: `TestBackup2024!@#`
-5. Confirm password by entering again
-6. Submit form
+- Active MIS/LMIS data sources
+- Configured identity store with users
+- Some audit history
+- Configuration settings
+
+---
+
+## UAT-01: Backup Password Setup
+
+**Acceptance Criteria:** AC-9.1 - Password setup and DPAPI protection
+
+### Test Steps
+
+1. **Initial Setup**
+   - [ ] Log in as administrator
+   - [ ] Navigate to Backups dialog
+   - [ ] Verify "Setup Required" message displayed
+
+2. **Set Password**
+   - [ ] Click "Setup Backup Password"
+   - [ ] Enter password: `Test@Backup2026!` (minimum 12 characters)
+   - [ ] Click "Save"
+   - [ ] Verify success message
+
+3. **Verify DPAPI Protection**
+   - [ ] Check credential file exists: `C:\ProgramData\LANDashboard\backup-credential.bin`
+   - [ ] Verify file is binary (not plaintext)
+   - [ ] Open file in text editor - should NOT contain password in plaintext
+
+4. **Verify Setup Status**
+   - [ ] Refresh Backups dialog
+   - [ ] Verify "Configured" status shown
+   - [ ] Verify "Last backup: Never" initially
 
 **Expected Results:**
-- ✅ Form validates password meets requirements
-- ✅ Form validates passwords match
-- ✅ Success message displayed
-- ✅ Password stored with DPAPI protection
-- ✅ No plaintext password visible in logs or files
-- ✅ Dashboard shows "Password Configured" status
+- ✅ Password setup succeeds
+- ✅ Credential file created with DPAPI protection
+- ✅ No plaintext password in file
+- ✅ Status shows "Configured"
 
-**Verification:**
-```powershell
-# Verify password protected file exists
-Test-Path "D:\LAN2\.private\backup_password.dpapi"
-
-# Verify plaintext not in file
-Select-String -Path "D:\LAN2\.private\backup_password.dpapi" -Pattern "TestBackup2024"
-# Should return nothing
-```
-
-**Result:** ⬜ PASS / ⬜ FAIL  
-**Notes:**
+**Evidence Required:**
+- Screenshot: Setup dialog
+- Screenshot: Success message
+- File listing showing credential file exists
+- Hex dump of credential file (redacted)
 
 ---
 
-### Scenario 2: Password Change
+## UAT-02: Manual Backup Trigger
 
-**Goal:** Change existing backup password
+**Acceptance Criteria:** AC-9.2 - Manual backup trigger and progress
 
-**Prerequisites:**
-- Backup password already configured (from Scenario 1)
+### Test Steps
 
-**Steps:**
-1. Navigate to Backup Settings
-2. Click "Change Password"
-3. Enter current password: `TestBackup2024!@#`
-4. Enter new password: `NewBackup2024!@#`
-5. Confirm new password
-6. Submit
+1. **Trigger Backup**
+   - [ ] Click "Backup Now" button
+   - [ ] Verify confirmation dialog appears
+   - [ ] Click "Start Backup"
+   - [ ] Observe progress indicator
+
+2. **Monitor Progress**
+   - [ ] Verify progress messages update
+   - [ ] Wait for completion (expect 1-3 minutes)
+   - [ ] Verify success notification
+
+3. **Verify Archive Created**
+   - [ ] Check archive directory: `C:\ProgramData\LANDashboard\backups\`
+   - [ ] Verify `.lanbackup` file exists
+   - [ ] Check file size (should be 10-100 MB typically)
+   - [ ] Check filename format: `backup-YYYYMMDD-HHMMSS.lanbackup`
+
+4. **Verify Catalog Entry**
+   - [ ] Open Backups dialog
+   - [ ] Verify backup listed in history
+   - [ ] Check displayed information: date, size, status
 
 **Expected Results:**
-- ✅ Current password validated
-- ✅ New password accepted
-- ✅ Success message displayed
-- ✅ Old password no longer works
+- ✅ Backup completes successfully
+- ✅ Archive file created with correct format
+- ✅ Catalog entry appears in history
+- ✅ File size reasonable for data volume
 
-**Verification:**
-Attempt to trigger backup with old password - should fail
-
-**Result:** ⬜ PASS / ⬜ FAIL  
-**Notes:**
+**Evidence Required:**
+- Screenshot: Backup progress
+- Screenshot: Success notification
+- Screenshot: Backup history list
+- File listing of backup directory
+- Archive file size
 
 ---
 
-### Scenario 3: Manual Backup Trigger
+## UAT-03: Archive Encryption Verification
 
-**Goal:** Trigger backup manually via browser interface
+**Acceptance Criteria:** AC-9.3 - Archive encrypted with AES-256-GCM
 
-**Prerequisites:**
-- Backup password configured
-- Dashboard running
-- Sufficient disk space (check at least 100MB free)
+### Test Steps
 
-**Steps:**
-1. Navigate to Backups section
-2. Click "Create Backup Now" or similar button
-3. Observe progress indicator
-4. Wait for completion (should be < 10 seconds for typical data)
+1. **Locate Archive**
+   - [ ] Find latest `.lanbackup` file
+   - [ ] Note file path and size
+
+2. **Verify Not Plaintext**
+   - [ ] Open file in text editor
+   - [ ] Verify content is binary/encrypted (not readable text)
+   - [ ] Should NOT see: database table names, user data, plaintext JSON
+
+3. **Verify Archive Header**
+   - [ ] Run: `python backend/scripts/verify-archive.py <archive-path>`
+   - [ ] Verify magic bytes: `LANBACK!`
+   - [ ] Verify version: `1`
+   - [ ] Verify manifest parsed successfully
+
+4. **Test Wrong Password**
+   - [ ] Attempt to decrypt with wrong password (use test script)
+   - [ ] Verify decryption fails with authentication error
+   - [ ] Verify no data exposed
 
 **Expected Results:**
-- ✅ Backup starts immediately
-- ✅ Progress indicator shows activity
-- ✅ Success message after completion
-- ✅ New backup appears in backup list
-- ✅ Backup has timestamp, ID, and size
+- ✅ Archive content is encrypted (not plaintext)
+- ✅ Header format correct
+- ✅ Wrong password rejected cleanly
+- ✅ No sensitive data visible in hex dump
 
-**Verification:**
-```powershell
-# Verify backup file created
-Get-ChildItem "D:\LAN2\.private\backups\" -Filter "*.backup" | 
-    Sort-Object LastWriteTime -Descending | 
-    Select-Object -First 1
-
-# Verify catalog updated
-Get-Content "D:\LAN2\.private\backups\catalog.json" | ConvertFrom-Json
-```
-
-**Result:** ⬜ PASS / ⬜ FAIL  
-**Notes:**
+**Evidence Required:**
+- Hex dump of first 1000 bytes (redacted)
+- Archive header verification output
+- Wrong password test output
 
 ---
 
-### Scenario 4: Backup List Display
+## UAT-04: Automatic Scheduled Backups
 
-**Goal:** View list of available backups
+**Acceptance Criteria:** AC-9.4 - Automatic backups run on schedule
 
-**Prerequisites:**
-- At least one backup completed (from Scenario 3)
+### Test Steps
 
-**Steps:**
-1. Navigate to Backups section
-2. View backup history/list
+1. **Configure Schedule**
+   - [ ] Open Backups settings
+   - [ ] Set schedule: "Daily at 2:00 AM"
+   - [ ] Save configuration
+   - [ ] Verify schedule shown in UI
+
+2. **Wait for Scheduled Run** (or simulate)
+   - [ ] Option A: Wait until 2:00 AM next day
+   - [ ] Option B: Adjust system clock to 2:00 AM (test only)
+   - [ ] Verify backup starts automatically
+   - [ ] Verify notification sent (if enabled)
+
+3. **Verify Automatic Backup**
+   - [ ] Check new archive created
+   - [ ] Verify catalog updated
+   - [ ] Check log files for scheduled execution
 
 **Expected Results:**
-- ✅ All backups listed with:
-  - Backup ID
-  - Timestamp (readable format)
-  - Size (human-readable)
-  - Status (success/failed)
-- ✅ List sorted by timestamp (newest first)
-- ✅ Each backup has action buttons (restore, delete, etc.)
+- ✅ Schedule configured successfully
+- ✅ Backup runs automatically at scheduled time
+- ✅ Archive created without manual intervention
+- ✅ Logs show scheduled execution
 
-**Result:** ⬜ PASS / ⬜ FAIL  
-**Notes:**
+**Evidence Required:**
+- Screenshot: Schedule configuration
+- Log excerpt showing scheduled run
+- New archive file listing with timestamp
 
 ---
 
-### Scenario 5: Backup Encryption Verification
+## UAT-05: Retention Policy Application
 
-**Goal:** Verify backup is encrypted and cannot be read without password
+**Acceptance Criteria:** AC-9.5 - Retention policy keeps correct backups
 
-**Prerequisites:**
-- At least one backup file exists
+### Test Steps
 
-**Steps:**
-1. Locate backup file in `.private/backups/`
-2. Attempt to open with text editor
-3. Attempt to open with SQLite browser
-4. Verify file starts with LANBAK magic header
+1. **Create Multiple Backups**
+   - [ ] Create 20+ backups over several days (or use test data)
+   - [ ] Verify all backups listed in history
+
+2. **Verify Retention Policy**
+   - [ ] Check retention settings: 14 daily + 8 weekly + 6 monthly
+   - [ ] Trigger retention prune (after new backup)
+   - [ ] Observe which backups kept/deleted
+
+3. **Verify Correct Buckets**
+   - [ ] Check daily bucket: Last 14 days
+   - [ ] Check weekly bucket: Last 8 weeks
+   - [ ] Check monthly bucket: Last 6 months
+   - [ ] Verify old backups beyond policy deleted
+
+4. **Check Disk Space**
+   - [ ] Verify old archives removed from disk
+   - [ ] Verify catalog updated (marked as deleted)
+   - [ ] Check disk space freed
 
 **Expected Results:**
-- ✅ File is binary (not plaintext)
-- ✅ SQLite tools cannot read it (not a database)
-- ✅ Starts with `LANBAK` magic bytes
-- ✅ No recognizable plaintext visible in hex editor
+- ✅ Retention policy applied correctly
+- ✅ Correct backups kept per bucket rules
+- ✅ Old backups pruned automatically
+- ✅ Disk space freed
 
-**Verification:**
-```powershell
-# Check magic header
-$backup = Get-ChildItem "D:\LAN2\.private\backups\" -Filter "*.backup" | 
-    Select-Object -First 1
-$bytes = [System.IO.File]::ReadAllBytes($backup.FullName)
-$magic = [System.Text.Encoding]::ASCII.GetString($bytes[0..5])
-Write-Host "Magic header: $magic"
-# Should show: LANBAK
-```
-
-**Result:** ⬜ PASS / ⬜ FAIL  
-**Notes:**
+**Evidence Required:**
+- Backup history before/after retention
+- Retention policy report
+- Disk space before/after
 
 ---
 
-### Scenario 6: Backup Catalog Persistence
+## UAT-06: Backup Verification
 
-**Goal:** Verify backup catalog persists across service restarts
+**Acceptance Criteria:** AC-9.6 - Backup integrity verification
 
-**Prerequisites:**
-- At least one backup in catalog
+### Test Steps
 
-**Steps:**
-1. Note current backup count and latest backup ID
-2. Restart backend service:
-   ```powershell
-   Restart-Service LanDashboard
-   ```
-3. Wait for service to start (10-15 seconds)
-4. Navigate to Backups section
-5. Verify backup list
+1. **Automatic Verification**
+   - [ ] Trigger backup
+   - [ ] Verify post-backup verification runs
+   - [ ] Check verification result: PASS
+
+2. **Manual Verification**
+   - [ ] Select backup from history
+   - [ ] Click "Verify" button
+   - [ ] Observe verification process
+   - [ ] Check result: PASS or FAIL
+
+3. **Verify Checks**
+   - [ ] SHA-256 hash matches
+   - [ ] Archive format valid
+   - [ ] Manifest complete
+   - [ ] Can decrypt header
+
+4. **Corrupt Archive Test** (destructive - use copy)
+   - [ ] Copy archive to test location
+   - [ ] Corrupt archive (modify bytes)
+   - [ ] Run verification on corrupted copy
+   - [ ] Verify verification FAILS appropriately
 
 **Expected Results:**
-- ✅ All backups still listed
-- ✅ Backup count matches pre-restart
-- ✅ Backup metadata unchanged
+- ✅ Automatic verification runs after backup
+- ✅ Manual verification available
+- ✅ Valid archives pass verification
+- ✅ Corrupted archives fail verification
 
-**Result:** ⬜ PASS / ⬜ FAIL  
-**Notes:**
+**Evidence Required:**
+- Screenshot: Verification in progress
+- Screenshot: Verification pass result
+- Screenshot: Verification fail result (corrupted test)
+- Verification report
 
 ---
 
-### Scenario 7: Security - Password Not in Logs
+## UAT-07: Restore Check (Dry Run)
 
-**Goal:** Verify password never appears in logs
+**Acceptance Criteria:** AC-9.7 - Restore check validates archive
 
-**Prerequisites:**
-- Logging enabled
-- Recent backup operations performed
+### Test Steps
 
-**Steps:**
-1. Locate log files (check `backend/logs/` or Windows Event Log)
-2. Search logs for password strings
-3. Check recent backup operations in logs
+1. **Run Restore Check**
+   - [ ] Open command prompt as administrator
+   - [ ] Run: `lan-restore.exe check <backup-id>`
+   - [ ] Enter password when prompted
+   - [ ] Observe check process
+
+2. **Verify Check Steps**
+   - [ ] Archive exists: ✓
+   - [ ] Archive readable: ✓
+   - [ ] Password correct: ✓
+   - [ ] Manifest valid: ✓
+   - [ ] All stores present: ✓
+   - [ ] No fatal issues: ✓
+
+3. **Review Compatibility**
+   - [ ] Check dashboard version compatibility
+   - [ ] Check schema version compatibility
+   - [ ] Review warnings (if any)
+
+4. **Review Report**
+   - [ ] Check detailed report output
+   - [ ] Verify "READY TO RESTORE" or issues listed
+   - [ ] Save report for evidence
 
 **Expected Results:**
-- ✅ Password never appears in plaintext
-- ✅ Backup operations logged without password
-- ✅ Error messages do not contain password
+- ✅ Check completes without errors
+- ✅ All validations pass
+- ✅ Compatibility confirmed
+- ✅ Report generated
 
-**Verification:**
-```powershell
-# Search all logs for test password
-Get-ChildItem "D:\LAN2\backend\logs\" -Filter "*.log" -Recurse |
-    Select-String -Pattern "TestBackup2024" -SimpleMatch
-# Should return nothing
-```
-
-**Result:** ⬜ PASS / ⬜ FAIL  
-**Notes:**
+**Evidence Required:**
+- Full check command output
+- Restore check report
+- Any warnings or compatibility notes
 
 ---
 
-### Scenario 8: Security - DPAPI User Isolation
+## UAT-08: Security Verification
 
-**Goal:** Verify DPAPI-protected password is user-scoped
+**Acceptance Criteria:** AC-9.8 - Security requirements met
 
-**Prerequisites:**
-- Backup password configured under service account
-- Access to different user account (optional - may skip if not feasible)
+### Test Steps
 
-**Steps:**
-1. Note service account running backend
-2. As different user, attempt to unprotect password file
-3. Verify access denied
+1. **Password Never Logged**
+   - [ ] Trigger backup with logging at DEBUG level
+   - [ ] Search log files for password string
+   - [ ] Verify password NOT in logs
+
+2. **Password Not in Process Args**
+   - [ ] Run backup
+   - [ ] Check task manager / process list
+   - [ ] Verify password not visible in command line
+
+3. **DPAPI Binding**
+   - [ ] Check credential file ownership
+   - [ ] Verify service account access
+   - [ ] Verify other users cannot read (if testable)
+
+4. **Archive Tampering Detection**
+   - [ ] Copy archive
+   - [ ] Modify 1 byte in copy
+   - [ ] Attempt to decrypt modified archive
+   - [ ] Verify authentication error (not silent corruption)
+
+5. **TLS for Password Entry**
+   - [ ] Open backup setup page
+   - [ ] Verify HTTPS connection
+   - [ ] Check certificate valid
+   - [ ] Verify no mixed content
 
 **Expected Results:**
-- ✅ Password file protected by DPAPI
-- ✅ Other users cannot decrypt password
-- ✅ Only service account can access password
+- ✅ Password never in logs
+- ✅ Password never in process arguments
+- ✅ DPAPI protection verified
+- ✅ Tampering detected
+- ✅ HTTPS used for password entry
 
-**Verification:**
-```powershell
-# Attempt to read DPAPI-protected data as different user
-# This requires logging in as different user - may skip if not feasible
-# Document current user:
-whoami
-```
-
-**Result:** ⬜ PASS / ⬜ FAIL / ⬜ SKIP (not feasible)  
-**Notes:**
+**Evidence Required:**
+- Log file excerpts (search results for password string)
+- Process list screenshot
+- Tampering test output
+- HTTPS certificate screenshot
 
 ---
 
-### Scenario 9: Performance - Backup Speed
+## UAT-09: Performance Verification
 
-**Goal:** Measure backup performance with realistic data
+**Acceptance Criteria:** AC-9.9 - Performance targets met
 
-**Prerequisites:**
-- Application stores have realistic data
-- At least 1MB total data in stores
+### Test Steps
 
-**Steps:**
-1. Note current time
-2. Trigger manual backup
-3. Note completion time
-4. Record backup size
+1. **Measure Backup Time**
+   - [ ] Note data size (MIS + LMIS + stores)
+   - [ ] Trigger backup
+   - [ ] Record start time
+   - [ ] Record end time
+   - [ ] Calculate duration
+
+2. **Verify Targets**
+   - [ ] Small dataset (<100 MB): < 2 minutes
+   - [ ] Medium dataset (100-500 MB): < 10 minutes
+   - [ ] Large dataset (>500 MB): Note actual time
+
+3. **Measure Resource Usage**
+   - [ ] Check CPU usage during backup
+   - [ ] Check memory usage during backup
+   - [ ] Check disk I/O
+   - [ ] Verify service remains responsive
+
+4. **UI Responsiveness**
+   - [ ] Access other dashboard features during backup
+   - [ ] Verify no blocking or freezing
+   - [ ] Check API response times
 
 **Expected Results:**
-- ✅ Backup completes in < 10 seconds for typical data (< 10MB)
-- ✅ Encrypted backup size ≈ original size + overhead (< 10% larger)
-- ✅ No memory leaks or excessive memory usage
+- ✅ Backup time within targets
+- ✅ Resource usage reasonable
+- ✅ Dashboard remains responsive
+- ✅ No service interruption
 
-**Measurements:**
-- Start time: _______________
-- End time: _______________
-- Duration: _______________
-- Original size: _______________
-- Backup size: _______________
-
-**Result:** ⬜ PASS / ⬜ FAIL  
-**Notes:**
+**Evidence Required:**
+- Backup duration measurements
+- Resource usage graphs/screenshots
+- Performance test results
 
 ---
 
-### Scenario 10: Error Handling - Wrong Password
+## UAT-10: Native Windows Operation
 
-**Goal:** Verify clear error when wrong password provided
+**Acceptance Criteria:** AC-9.10 - Native Windows integration
 
-**Prerequisites:**
-- At least one backup exists
+### Test Steps
 
-**Steps:**
-1. Attempt to restore backup (Scenario 11) OR
-2. Use CLI tool with wrong password
-3. Observe error message
+1. **Run Native Verification Script**
+   - [ ] Open PowerShell as administrator
+   - [ ] Run: `.\verify-native-windows.ps1`
+   - [ ] Review all checks
+
+2. **Verify Service Account**
+   - [ ] Check service runs as standard account (not SYSTEM)
+   - [ ] Verify account has minimal permissions
+   - [ ] Check DPAPI uses service account context
+
+3. **Verify File ACLs**
+   - [ ] Check backup directory ACLs
+   - [ ] Check credential file ACLs
+   - [ ] Verify service account: Read/Write
+   - [ ] Verify Administrators: Full control
+   - [ ] Verify others: No access
+
+4. **Verify Windows Integration**
+   - [ ] Check Windows Event Log entries
+   - [ ] Verify service installed correctly
+   - [ ] Check service recovery settings
+   - [ ] Verify service starts automatically
 
 **Expected Results:**
-- ✅ Clear error message indicating wrong password
-- ✅ Operation fails safely (no corruption)
-- ✅ Error logged appropriately
+- ✅ Native verification script passes all checks
+- ✅ Service account appropriate
+- ✅ ACLs configured correctly
+- ✅ Windows integration proper
 
-**Result:** ⬜ PASS / ⬜ FAIL  
-**Notes:**
-
----
-
-## Scenarios Requiring WP-09B/C/D Integration
-
-**The following scenarios require work packages 09B, 09C, and 09D to be integrated. Mark as DEFERRED for now.**
-
-### Scenario 11: Restore from Backup (DEFERRED)
-
-**Status:** ⬜ DEFERRED - Requires WP-09D restore functionality
-
-**Goal:** Restore data from backup archive
+**Evidence Required:**
+- Native verification script output
+- Service account details
+- ACL listings
+- Event log excerpts
 
 ---
 
-### Scenario 12: Scheduled Backup (DEFERRED)
+## Acceptance Sign-Off
 
-**Status:** ⬜ DEFERRED - Requires WP-09C scheduling
+### Test Summary
 
-**Goal:** Configure and verify scheduled backups
+| UAT Test | Status | Date | Tester | Notes |
+|----------|--------|------|--------|-------|
+| UAT-01: Password Setup | ☐ PASS ☐ FAIL | _____ | _____ | _____ |
+| UAT-02: Manual Backup | ☐ PASS ☐ FAIL | _____ | _____ | _____ |
+| UAT-03: Encryption | ☐ PASS ☐ FAIL | _____ | _____ | _____ |
+| UAT-04: Scheduled Backups | ☐ PASS ☐ FAIL | _____ | _____ | _____ |
+| UAT-05: Retention Policy | ☐ PASS ☐ FAIL | _____ | _____ | _____ |
+| UAT-06: Verification | ☐ PASS ☐ FAIL | _____ | _____ | _____ |
+| UAT-07: Restore Check | ☐ PASS ☐ FAIL | _____ | _____ | _____ |
+| UAT-08: Security | ☐ PASS ☐ FAIL | _____ | _____ | _____ |
+| UAT-09: Performance | ☐ PASS ☐ FAIL | _____ | _____ | _____ |
+| UAT-10: Native Windows | ☐ PASS ☐ FAIL | _____ | _____ | _____ |
 
----
+### Overall Result
 
-### Scenario 13: Retention Policy (DEFERRED)
-
-**Status:** ⬜ DEFERRED - Requires WP-09C retention
-
-**Goal:** Verify old backups are pruned per retention policy
-
----
-
-## UAT Sign-Off
-
-### Completed Scenarios
-
-- Scenario 1: Initial Password Setup - ⬜ PASS / ⬜ FAIL
-- Scenario 2: Password Change - ⬜ PASS / ⬜ FAIL
-- Scenario 3: Manual Backup Trigger - ⬜ PASS / ⬜ FAIL
-- Scenario 4: Backup List Display - ⬜ PASS / ⬜ FAIL
-- Scenario 5: Backup Encryption - ⬜ PASS / ⬜ FAIL
-- Scenario 6: Catalog Persistence - ⬜ PASS / ⬜ FAIL
-- Scenario 7: Password Not in Logs - ⬜ PASS / ⬜ FAIL
-- Scenario 8: DPAPI Isolation - ⬜ PASS / ⬜ FAIL / ⬜ SKIP
-- Scenario 9: Backup Performance - ⬜ PASS / ⬜ FAIL
-- Scenario 10: Error Handling - ⬜ PASS / ⬜ FAIL
-
-### Overall Assessment
-
-**Pass Count:** ___ / 10 (excluding deferred)  
-**Fail Count:** ___ / 10  
-**Skip Count:** ___ / 10
-
-### Issues Found
-
-1. 
-2. 
-3. 
-
-### Recommendation
-
-⬜ **ACCEPT** - All critical tests passed, Phase 9A ready for production  
-⬜ **ACCEPT WITH RESERVATIONS** - Minor issues, can be addressed in Phase 9B  
-⬜ **REJECT** - Critical issues found, requires fixes before acceptance
+☐ **ACCEPTED** - All tests pass, Phase 9 ready for deployment  
+☐ **ACCEPTED WITH ISSUES** - Minor issues documented, acceptable for deployment  
+☐ **REJECTED** - Major issues found, remediation required
 
 ### Sign-Off
 
-**Tester Name:** _______________  
-**Date:** _______________  
-**Signature:** _______________
+**Project Owner:** _________________________ Date: _______
 
-**Project Owner Approval:** _______________  
-**Date:** _______________
+**Developer:** _________________________ Date: _______
+
+### Notes and Issues
+
+```
+[Document any issues, observations, or follow-up items here]
+```
 
 ---
 
-## Appendix: Test Data
+## Evidence Archive
 
-### Sample Passwords for Testing
+All evidence collected during UAT should be archived in:
 
-- Minimum valid: `TestPass1234` (12 chars)
-- Strong password: `TestBackup2024!@#$%^&*()` (22 chars)
-- Very long: `ThisIsAVeryLongPasswordForTestingPurposes123!@#` (47 chars)
-
-### Expected File Locations
-
-- Backup directory: `D:\LAN2\.private\backups\`
-- Password file: `D:\LAN2\.private\backup_password.dpapi`
-- Catalog: `D:\LAN2\.private\backups\catalog.json`
-- Logs: `D:\LAN2\backend\logs\`
-
-### PowerShell Quick Reference
-
-```powershell
-# Check service status
-Get-Service LanDashboard
-
-# View recent backups
-Get-ChildItem "D:\LAN2\.private\backups\" -Filter "*.backup" |
-    Sort-Object LastWriteTime -Descending |
-    Select-Object Name, Length, LastWriteTime
-
-# Check DPAPI file
-Get-Item "D:\LAN2\.private\backup_password.dpapi" |
-    Select-Object FullName, Length, LastWriteTime
-
-# Search logs for password
-Get-ChildItem "D:\LAN2\backend\logs\" -Recurse |
-    Select-String -Pattern "TestBackup" -SimpleMatch
 ```
+docs/phase_9_evidence/uat_run_YYYYMMDD/
+├── screenshots/
+├── logs/
+├── reports/
+├── measurements/
+└── summary.md
+```
+
+---
+
+**Document Version:** 1.0  
+**Last Updated:** December 2026  
+**Owner:** Project Team

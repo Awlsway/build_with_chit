@@ -1,538 +1,635 @@
 # Phase 9 Security Verification
 
-**Phase:** Phase 9 - Backup and Recovery System  
+**Phase:** 9 - Complete Dashboard Backup/Restore  
 **Work Package:** WP-09E - Integration Testing & UAT  
-**Date:** [To be completed during testing]  
-**Security Reviewer:** [Name]
+**Test Date:** _______________  
+**Build:** _______________
 
 ---
 
-## Overview
+## Security Test Environment
 
-This document records security verification for the Phase 9 Backup and Recovery System. It covers password handling, encryption, DPAPI protection, and security best practices.
+### Environment Configuration
 
-## Security Requirements
-
-### Password Security
-
-- ✅ Passwords never stored in plaintext
-- ✅ Passwords never logged
-- ✅ Passwords never in process arguments
-- ✅ Passwords never in error messages
-- ✅ Minimum password length enforced (12 characters)
-- ✅ DPAPI protection for password storage
-
-### Encryption Security
-
-- ✅ ChaCha20-Poly1305 authenticated encryption
-- ✅ Strong key derivation (scrypt)
-- ✅ Random salt per archive
-- ✅ Random nonce per encryption
-- ✅ Tamper detection via authentication tag
-- ✅ Magic header validation
-
-### Access Control
-
-- ✅ Backup files protected by filesystem ACLs
-- ✅ DPAPI protection user-scoped
-- ✅ Service runs under standard account (not Administrator)
-- ✅ `.private/` directory access restricted
+| Component | Value |
+|-----------|-------|
+| OS | _______________ |
+| Dashboard Version | _______________ |
+| Git SHA | _______________ |
+| Service Account | _______________ |
+| Test User | _______________ |
 
 ---
 
-## Test Results
+## SEC-01: Password Never in Logs
 
-### Test Category 1: Password Safety
+**Requirement:** Passwords must never appear in log files
 
-#### Test 1.1: Password Not in Logs
+### Test Procedure
 
-**Test File:** `backend/tests/security/backup/test_password_security.py::TestPasswordNotInLogs`
+1. Enable DEBUG logging
+2. Set backup password: `TestSecretPassword2026!`
+3. Trigger backup operation
+4. Search all log files for password string
 
-**Command:**
+### Test Results
+
+| Log File | Search Pattern | Found | Status |
+|----------|----------------|-------|--------|
+| application.log | `TestSecretPassword2026!` | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| error.log | `TestSecretPassword2026!` | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| debug.log | `TestSecretPassword2026!` | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| backup.log | `TestSecretPassword2026!` | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+
+**Search Command:**
 ```bash
-pytest backend/tests/security/backup/test_password_security.py::TestPasswordNotInLogs -v
+grep -r "TestSecretPassword2026!" C:\ProgramData\LANDashboard\logs\
 ```
 
-**Result:** ⬜ PASS / ⬜ FAIL
-
-**Tests Executed:**
-- `test_password_not_logged_during_encryption` - ⬜ PASS / ⬜ FAIL
-- `test_password_not_logged_during_decryption` - ⬜ PASS / ⬜ FAIL
-- `test_password_not_logged_on_wrong_password` - ⬜ PASS / ⬜ FAIL
-- `test_password_not_in_error_messages` - ⬜ PASS / ⬜ FAIL
+**Result:** ☐ PASS ☐ FAIL
 
 **Evidence:**
 ```
-[Paste test output showing passwords not found in logs]
+[Paste grep output or screenshot showing password NOT found]
 ```
-
-**Manual Verification:**
-```powershell
-# Search all logs for test passwords
-Get-ChildItem "D:\LAN2\backend\logs\" -Recurse | 
-    Select-String -Pattern "SECRET-PASSWORD" -SimpleMatch
-# Should return: nothing
-```
-
-**Result:** ⬜ VERIFIED / ⬜ FAILED
 
 **Notes:**
+```
+[Any observations about logging]
+```
 
 ---
 
-#### Test 1.2: Password Not in Process Arguments
+## SEC-02: Password Not in Process Arguments
 
-**Test File:** `backend/tests/security/backup/test_password_security.py::TestPasswordNotInProcessArguments`
+**Requirement:** Passwords must never appear in process command-line arguments
 
-**Result:** ⬜ PASS / ⬜ FAIL
+### Test Procedure
 
-**Manual Verification:**
+1. Start backup operation
+2. Check process list while backup running
+3. Verify password not in command line
+
+### Test Results
+
+**PowerShell Command:**
 ```powershell
-# Check process command line
-Get-Process python | Select-Object Id, ProcessName, CommandLine
-# Should NOT contain any passwords
+Get-Process | Where-Object {$_.ProcessName -like "*python*" -or $_.ProcessName -like "*powershell*"} | 
+    Select-Object ProcessName, CommandLine
 ```
 
-**Result:** ⬜ VERIFIED / ⬜ FAILED
+**Password found in process args:** ☐ YES ☐ NO
 
-**Notes:**
-
----
-
-#### Test 1.3: Plaintext Password Not Stored
-
-**Test File:** `backend/tests/security/backup/test_password_security.py::TestPasswordSetupServiceSecurity::test_plaintext_password_not_stored`
-
-**Result:** ⬜ PASS / ⬜ FAIL
-
-**Manual Verification:**
-```powershell
-# Search .private directory for plaintext password
-Get-ChildItem "D:\LAN2\.private\" -Recurse -File | 
-    Select-String -Pattern "TestBackup2024" -SimpleMatch
-# Should return: nothing
-```
-
-**Result:** ⬜ VERIFIED / ⬜ FAILED
-
-**Notes:**
-
----
-
-### Test Category 2: DPAPI Protection
-
-#### Test 2.1: DPAPI Round-Trip
-
-**Test File:** `backend/tests/security/backup/test_dpapi.py::TestDPAPIRoundTrip`
-
-**Command:**
-```bash
-pytest backend/tests/security/backup/test_dpapi.py::TestDPAPIRoundTrip -v
-```
-
-**Result:** ⬜ PASS / ⬜ FAIL
-
-**Tests Executed:**
-- `test_protect_unprotect_simple` - ⬜ PASS / ⬜ FAIL
-- `test_protect_unprotect_complex_password` - ⬜ PASS / ⬜ FAIL
-- `test_protect_unprotect_unicode_password` - ⬜ PASS / ⬜ FAIL
-- `test_protected_data_is_different` - ⬜ PASS / ⬜ FAIL
+**Result:** ☐ PASS ☐ FAIL
 
 **Evidence:**
 ```
-[Paste test output]
+[Screenshot of process list or command output]
 ```
 
 **Notes:**
-
----
-
-#### Test 2.2: DPAPI Error Handling
-
-**Test File:** `backend/tests/security/backup/test_dpapi.py::TestDPAPIErrorHandling`
-
-**Result:** ⬜ PASS / ⬜ FAIL
-
-**Notes:**
-
----
-
-#### Test 2.3: DPAPI User Isolation
-
-**Test File:** `backend/tests/security/backup/test_dpapi.py::TestCrossUserIsolation`
-
-**Result:** ⬜ PASS / ⬜ FAIL / ⬜ SKIP (cannot test)
-
-**Manual Verification (if feasible):**
-
-As Service Account:
-```powershell
-whoami
-# Should show: service account
-Get-Content "D:\LAN2\.private\backup_password.dpapi"
-# Should succeed
+```
+[Verification that password passed via stdin, not args]
 ```
 
-As Different User:
-```powershell
-whoami
-# Should show: different user
-Get-Content "D:\LAN2\.private\backup_password.dpapi"
-# File may be accessible, but PowerShell cannot unprotect DPAPI data
+---
+
+## SEC-03: DPAPI Protection Verification
+
+**Requirement:** Backup password protected with Windows DPAPI
+
+### Test Procedure
+
+1. Set backup password
+2. Locate credential file
+3. Verify DPAPI protection
+
+### Test Results
+
+**Credential File Location:**
+```
+C:\ProgramData\LANDashboard\backup-credential.bin
 ```
 
-**Result:** ⬜ VERIFIED / ⬜ FAILED / ⬜ NOT FEASIBLE
+**File Exists:** ☐ YES ☐ NO
 
-**Notes:**
+**File Size:** _______________ bytes
 
----
+**Binary Format (not plaintext):** ☐ YES ☐ NO
 
-### Test Category 3: Encryption Strength
-
-#### Test 3.1: Encryption Algorithm
-
-**Verification:**
-- Algorithm: ChaCha20-Poly1305 ✅
-- Key size: 256 bits (32 bytes) ✅
-- Authenticated encryption: Yes ✅
-
-**Code Review:**
-```python
-# From app/services/backup/crypto.py
-# Verify uses ChaCha20Poly1305
+**Hex Dump (first 100 bytes):**
+```
+[Paste hex dump - should show binary data, not plaintext password]
 ```
 
-**Result:** ⬜ VERIFIED / ⬜ FAILED
+**Password visible in hex dump:** ☐ YES ☐ NO
 
-**Notes:**
+**Result:** ☐ PASS ☐ FAIL
 
----
-
-#### Test 3.2: Key Derivation
-
-**Verification:**
-- Algorithm: scrypt ✅
-- Salt size: 256 bits (32 bytes) ✅
-- Work factor: Adequate (100-500ms derivation time) ✅
-
-**Test File:** `backend/tests/performance/backup/test_performance.py::TestKeyDerivationPerformance::test_key_derivation_time`
-
-**Result:** ⬜ PASS / ⬜ FAIL
-
-**Measured Derivation Time:** _______________ms
-
-**Analysis:**
-- Time > 10ms (prevents instant brute force): ⬜ YES / ⬜ NO
-- Time < 1000ms (acceptable user experience): ⬜ YES / ⬜ NO
-
-**Notes:**
-
----
-
-#### Test 3.3: Random Salt and Nonce
-
-**Test File:** `backend/tests/integration/backup/test_e2e_encryption.py::TestArchiveFormat::test_parse_archive_header`
-
-**Verification:**
-- Salt is 32 bytes: ⬜ VERIFIED
-- Nonce is 24 bytes: ⬜ VERIFIED  
-- Salt is random (different for each archive): ⬜ VERIFIED
-- Nonce is random: ⬜ VERIFIED
-
-**Manual Check:**
-```python
-# Create two archives and compare salts
-# Should be different
+**Evidence:**
+```
+[Hex dump showing encrypted blob]
 ```
 
-**Result:** ⬜ VERIFIED / ⬜ FAILED
-
 **Notes:**
-
----
-
-### Test Category 4: Tamper Detection
-
-#### Test 4.1: Modified Ciphertext Detection
-
-**Test File:** `backend/tests/integration/backup/test_e2e_encryption.py::TestTamperingDetection::test_modified_ciphertext`
-
-**Result:** ⬜ PASS / ⬜ FAIL
-
-**Verification:**
-- Modification detected: ⬜ YES / ⬜ NO
-- Decryption fails safely: ⬜ YES / ⬜ NO
-- Clear error message: ⬜ YES / ⬜ NO
-
-**Notes:**
-
----
-
-#### Test 4.2: Truncated Archive Detection
-
-**Test File:** `backend/tests/integration/backup/test_e2e_encryption.py::TestTamperingDetection::test_truncated_archive`
-
-**Result:** ⬜ PASS / ⬜ FAIL
-
-**Notes:**
-
----
-
-#### Test 4.3: Corrupted Header Detection
-
-**Test File:** `backend/tests/integration/backup/test_e2e_encryption.py::TestTamperingDetection::test_corrupted_header`
-
-**Result:** ⬜ PASS / ⬜ FAIL
-
-**Notes:**
-
----
-
-### Test Category 5: Archive Format Validation
-
-#### Test 5.1: Magic Header Validation
-
-**Test File:** `backend/tests/integration/backup/test_e2e_encryption.py::TestArchiveFormat`
-
-**Tests:**
-- `test_magic_header_present` - ⬜ PASS / ⬜ FAIL
-- `test_validate_magic_header_success` - ⬜ PASS / ⬜ FAIL
-- `test_validate_magic_header_invalid` - ⬜ PASS / ⬜ FAIL
-
-**Manual Verification:**
-```powershell
-# Check magic header of backup file
-$backup = Get-ChildItem "D:\LAN2\.private\backups\" -Filter "*.backup" | Select-Object -First 1
-$bytes = [System.IO.File]::ReadAllBytes($backup.FullName)
-$magic = [System.Text.Encoding]::ASCII.GetString($bytes[0..5])
-Write-Host "Magic: $magic"
-# Should show: LANBAK
+```
+[Verification that credential is DPAPI-protected]
 ```
 
-**Result:** ⬜ VERIFIED / ⬜ FAILED
-
-**Notes:**
-
 ---
 
-### Test Category 6: Password Requirements
+## SEC-04: DPAPI Machine and User Binding
 
-#### Test 6.1: Minimum Length Enforcement
+**Requirement:** DPAPI credential bound to machine and user account
 
-**Test File:** `backend/tests/security/backup/test_password_security.py::TestPasswordComplexityRequirements::test_minimum_password_length`
+### Test Procedure
 
-**Requirement:** Minimum 12 characters
+1. Create credential on Machine A as User A
+2. Attempt to read on Machine A as User B (if testable)
+3. Document binding properties
 
-**Result:** ⬜ PASS / ⬜ FAIL
+### Test Results
 
-**Manual Verification:**
-1. Attempt to set password: "short" (5 chars)
-2. Expected: Error message
-3. Attempt to set password: "exact12chars" (12 chars)
-4. Expected: Success
+**Service Account:** _______________
 
-**Result:** ⬜ VERIFIED / ⬜ FAILED
+**DPAPI Scope Used:** ☐ CurrentUser ☐ LocalMachine
 
-**Notes:**
+**Expected:** CurrentUser (user-bound)
 
----
+**Cross-User Access Test:**
+- Test performed: ☐ YES ☐ NO
+- If YES, different user can read: ☐ YES ☐ NO
+- Expected: NO
 
-### Test Category 7: Secure File Handling
+**Result:** ☐ PASS ☐ FAIL ☐ NOT TESTABLE
 
-#### Test 7.1: File Permissions
-
-**Test File:** `backend/tests/security/backup/test_password_security.py::TestSecureFileHandling::test_encrypted_file_permissions`
-
-**Manual Verification (Windows):**
-```powershell
-# Check ACLs on backup directory
-Get-Acl "D:\LAN2\.private\backups\" | Format-List
-
-# Check ACLs on password file
-Get-Acl "D:\LAN2\.private\backup_password.dpapi" | Format-List
+**Evidence:**
 ```
+[Documentation of DPAPI scope and binding]
+```
+
+**Notes:**
+```
+[Verification of user binding]
+```
+
+---
+
+## SEC-05: Archive Encryption (AES-256-GCM)
+
+**Requirement:** Archives encrypted with AES-256-GCM
+
+### Test Procedure
+
+1. Create backup archive
+2. Examine archive header
+3. Verify encryption algorithm and parameters
+
+### Test Results
+
+**Archive File:** _______________
+
+**Magic Bytes:** _______________ (Expected: `LANBACK!`)
+
+**Version:** _______________ (Expected: `1`)
+
+**Algorithm:** _______________ (Expected: AES-256-GCM)
+
+**Key Derivation:** _______________ (Expected: scrypt, N=32768)
+
+**Salt Size:** _______________ bytes (Expected: 32)
+
+**IV Size:** _______________ bytes (Expected: 16)
+
+**Result:** ☐ PASS ☐ FAIL
+
+**Evidence:**
+```
+[Archive header verification output]
+```
+
+**Notes:**
+```
+[Verification of encryption parameters]
+```
+
+---
+
+## SEC-06: Archive Content Not Plaintext
+
+**Requirement:** Archive content must be encrypted (not plaintext)
+
+### Test Procedure
+
+1. Create backup with known data
+2. Open archive in hex editor
+3. Search for plaintext strings
+
+### Test Results
+
+**Test Strings Searched:**
+- Database table name: `users`
+- Known username: `admin`
+- Known facility: `Test Health Center`
+- JSON structure: `{"created_at"`
+
+**Search Results:**
+
+| String | Found in Archive | Expected | Status |
+|--------|------------------|----------|--------|
+| `users` | ☐ YES ☐ NO | NO | ☐ PASS ☐ FAIL |
+| `admin` | ☐ YES ☐ NO | NO | ☐ PASS ☐ FAIL |
+| `Test Health Center` | ☐ YES ☐ NO | NO | ☐ PASS ☐ FAIL |
+| `{"created_at"` | ☐ YES ☐ NO | NO | ☐ PASS ☐ FAIL |
+
+**Result:** ☐ PASS ☐ FAIL
+
+**Evidence:**
+```
+[Hex dump showing no plaintext, or search output]
+```
+
+**Notes:**
+```
+[Confirmation that sensitive data encrypted]
+```
+
+---
+
+## SEC-07: Wrong Password Rejection
+
+**Requirement:** Wrong password must be rejected with authentication error
+
+### Test Procedure
+
+1. Create archive with password A
+2. Attempt to decrypt with password B
+3. Verify authentication failure
+
+### Test Results
+
+**Correct Password:** `CorrectPassword123!`
+
+**Wrong Password:** `WrongPassword456!`
+
+**Decryption Attempted:** ☐ YES ☐ NO
+
+**Decryption Failed:** ☐ YES ☐ NO (Expected: YES)
+
+**Error Type:** _______________ (Expected: DecryptionError/Authentication)
+
+**Error Message Contains Password:** ☐ YES ☐ NO (Expected: NO)
+
+**Result:** ☐ PASS ☐ FAIL
+
+**Evidence:**
+```
+[Error message output]
+```
+
+**Notes:**
+```
+[Verification of authentication check]
+```
+
+---
+
+## SEC-08: Archive Tampering Detection
+
+**Requirement:** Tampered archives must be detected
+
+### Test Procedure
+
+1. Create valid archive
+2. Modify 1 byte in ciphertext
+3. Attempt to decrypt
+4. Verify authentication failure
+
+### Test Results
+
+**Original Archive:** _______________
+
+**Bytes Modified:** 1 (at offset _______________)
+
+**Decryption Attempted:** ☐ YES ☐ NO
+
+**Decryption Failed:** ☐ YES ☐ NO (Expected: YES)
+
+**Error Type:** _______________ (Expected: Authentication/Integrity)
+
+**Silent Corruption:** ☐ YES ☐ NO (Expected: NO)
+
+**Result:** ☐ PASS ☐ FAIL
+
+**Evidence:**
+```
+[Tampering test output showing authentication failure]
+```
+
+**Notes:**
+```
+[Verification of GCM authentication]
+```
+
+---
+
+## SEC-09: TLS/HTTPS for Password Entry
+
+**Requirement:** Password entry must use HTTPS
+
+### Test Procedure
+
+1. Access backup setup page
+2. Verify HTTPS connection
+3. Check certificate validity
+
+### Test Results
+
+**Setup URL:** _______________
+
+**Protocol:** ☐ HTTP ☐ HTTPS (Expected: HTTPS)
+
+**Certificate Valid:** ☐ YES ☐ NO
+
+**Certificate Issuer:** _______________
+
+**Certificate Expiry:** _______________
+
+**Mixed Content:** ☐ YES ☐ NO (Expected: NO)
+
+**Result:** ☐ PASS ☐ FAIL
+
+**Evidence:**
+```
+[Screenshot of HTTPS connection with valid certificate]
+```
+
+**Notes:**
+```
+[Verification of TLS configuration]
+```
+
+---
+
+## SEC-10: File and Directory Permissions
+
+**Requirement:** Backup files have appropriate ACLs
+
+### Test Procedure
+
+1. Check backup directory permissions
+2. Check credential file permissions
+3. Check archive file permissions
+
+### Test Results
+
+**Backup Directory:** `C:\ProgramData\LANDashboard\backups\`
+
+**ACLs:**
+- Service Account: ☐ Read ☐ Write ☐ Full Control
+- Administrators: ☐ Read ☐ Write ☐ Full Control
+- Users: ☐ Read ☐ Write ☐ No Access
 
 **Expected:**
-- Only service account and Administrators have access
-- No "Everyone" or "Users" full access
+- Service Account: Read + Write
+- Administrators: Full Control
+- Users: No Access
 
-**Result:** ⬜ VERIFIED / ⬜ FAILED
+**Credential File:** `C:\ProgramData\LANDashboard\backup-credential.bin`
 
-**Notes:**
+**ACLs:**
+- Service Account: ☐ Read ☐ Write ☐ Full Control
+- Administrators: ☐ Read ☐ Write ☐ Full Control
+- Users: ☐ Read ☐ Write ☐ No Access
 
----
+**Result:** ☐ PASS ☐ FAIL
 
-#### Test 7.2: No Plaintext Temp Files
-
-**Test File:** `backend/tests/security/backup/test_password_security.py::TestSecureFileHandling::test_no_plaintext_temp_files`
-
-**Result:** ⬜ PASS / ⬜ FAIL
-
-**Notes:**
-
----
-
-## Security Checklist
-
-### Cryptography
-
-- ✅ Strong encryption algorithm (ChaCha20-Poly1305)
-- ✅ Authenticated encryption (tamper detection)
-- ✅ Strong key derivation (scrypt)
-- ✅ Random salts (32 bytes)
-- ✅ Random nonces (24 bytes)
-- ✅ No hardcoded keys or passwords
-
-### Password Protection
-
-- ✅ DPAPI protection (Windows)
-- ✅ User-scoped protection
-- ✅ No plaintext storage
-- ✅ Minimum length enforced (12 chars)
-- ✅ Not logged
-- ✅ Not in process arguments
-- ✅ Not in error messages
-
-### Access Control
-
-- ✅ Filesystem ACLs on `.private/`
-- ✅ Backup files protected
-- ✅ Service runs as standard account
-- ✅ No unnecessary permissions
-
-### Error Handling
-
-- ✅ Secure error messages (no secrets)
-- ✅ Graceful degradation
-- ✅ Logging without sensitive data
-
-### Code Quality
-
-- ✅ No TODO/FIXME in security code
-- ✅ No debug backdoors
-- ✅ Input validation
-- ✅ Proper exception handling
-
----
-
-## Vulnerability Assessment
-
-### Known Limitations
-
-1. **Python String Immutability**
-   - **Issue:** Passwords cannot be truly zeroed in memory
-   - **Mitigation:** Minimize password lifetime, delete references
-   - **Risk Level:** LOW (Python limitation, industry-standard mitigation)
-
-2. **DPAPI Dependency**
-   - **Issue:** Relies on Windows DPAPI for protection
-   - **Mitigation:** Documented as requirement, standard Windows approach
-   - **Risk Level:** LOW (industry-standard approach)
-
-3. **Physical Access**
-   - **Issue:** Physical access to server allows memory dumps
-   - **Mitigation:** Physical security responsibility of deployment
-   - **Risk Level:** MEDIUM (standard server security concern)
-
-### Vulnerabilities Found
-
-#### Vulnerability 1: [Title]
-
-**Severity:** ⬜ CRITICAL / ⬜ HIGH / ⬜ MEDIUM / ⬜ LOW
-
-**Description:**
-
-**Impact:**
-
-**Recommendation:**
-
-**Status:** ⬜ OPEN / ⬜ FIXED / ⬜ ACCEPTED
-
----
-
-## Security Test Summary
-
-### Test Execution Results
-
-| Test Category | Tests Run | Passed | Failed | Skipped |
-|---------------|-----------|--------|--------|---------|
-| Password Safety |  |  |  |  |
-| DPAPI Protection |  |  |  |  |
-| Encryption Strength |  |  |  |  |
-| Tamper Detection |  |  |  |  |
-| Archive Format |  |  |  |  |
-| Password Requirements |  |  |  |  |
-| Secure File Handling |  |  |  |  |
-| **TOTAL** |  |  |  |  |
-
-### Overall Security Assessment
-
-**Pass Rate:** _____ %
-
-**Critical Issues:** _____  
-**High Issues:** _____  
-**Medium Issues:** _____  
-**Low Issues:** _____
-
----
-
-## Recommendations
-
-### Immediate Actions Required
-
-1. 
-2. 
-3. 
-
-### Future Enhancements
-
-1. 
-2. 
-3. 
-
----
-
-## Security Sign-Off
-
-### Security Review Complete?
-
-⬜ **APPROVED** - All security requirements met  
-⬜ **APPROVED WITH CONDITIONS** - Minor issues, can proceed with caveats  
-⬜ **REJECTED** - Critical security issues require resolution
-
-### Reviewer
-
-**Security Reviewer:** _______________  
-**Date:** _______________  
-**Signature:** _______________
-
-**Project Owner Approval:** _______________  
-**Date:** _______________
-
----
-
-## Appendix: Test Evidence
-
-### Full Security Test Output
-
-```bash
-pytest backend/tests/security/backup/ -v
+**Evidence:**
+```powershell
+Get-Acl "C:\ProgramData\LANDashboard\backups" | Format-List
+Get-Acl "C:\ProgramData\LANDashboard\backup-credential.bin" | Format-List
 ```
 
 **Output:**
 ```
-[To be collected during testing]
+[Paste ACL output]
 ```
 
-### Manual Verification Screenshots
-
-[Attach screenshots of manual verification steps if applicable]
+**Notes:**
+```
+[Verification of file permissions]
+```
 
 ---
 
-## References
+## SEC-11: Secure Random Generation
 
-- **OWASP Cryptographic Storage Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
-- **NIST SP 800-132:** Recommendation for Password-Based Key Derivation
-- **Microsoft DPAPI:** https://docs.microsoft.com/en-us/windows/win32/seccng/cng-dpapi
-- **ChaCha20-Poly1305 (RFC 8439):** https://tools.ietf.org/html/rfc8439
+**Requirement:** Cryptographic randomness for salt and IV
+
+### Test Procedure
+
+1. Generate 100 salts
+2. Generate 100 IVs
+3. Verify uniqueness and randomness
+
+### Test Results
+
+**Salts Generated:** 100
+
+**Unique Salts:** _______________/100 (Expected: 100)
+
+**IVs Generated:** 100
+
+**Unique IVs:** _______________/100 (Expected: 100)
+
+**Entropy Test:** ☐ PASS ☐ FAIL ☐ NOT PERFORMED
+
+**Result:** ☐ PASS ☐ FAIL
+
+**Evidence:**
+```
+[Uniqueness test output]
+```
+
+**Notes:**
+```
+[Verification of randomness source]
+```
+
+---
+
+## SEC-12: Password Strength Validation
+
+**Requirement:** Minimum password requirements enforced
+
+### Test Procedure
+
+1. Attempt to set weak passwords
+2. Verify rejection
+3. Verify acceptance of strong password
+
+### Test Results
+
+| Password | Length | Expected | Accepted | Status |
+|----------|--------|----------|----------|--------|
+| `short` | 5 | REJECT | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| `11characters` | 11 | REJECT | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| `12characters` | 12 | ACCEPT | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| `StrongPassword2026!` | 19 | ACCEPT | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+
+**Minimum Length Enforced:** ☐ YES ☐ NO (Expected: YES, 12 chars)
+
+**Result:** ☐ PASS ☐ FAIL
+
+**Evidence:**
+```
+[Screenshots of rejection/acceptance messages]
+```
+
+**Notes:**
+```
+[Verification of validation rules]
+```
+
+---
+
+## SEC-13: Recovery Password Documentation
+
+**Requirement:** Recovery password mechanism documented
+
+### Test Procedure
+
+1. Review recovery password documentation
+2. Verify user can export/record recovery password
+3. Test recovery password usage (if implemented)
+
+### Test Results
+
+**Documentation Exists:** ☐ YES ☐ NO
+
+**User Can Export Recovery Password:** ☐ YES ☐ NO ☐ NOT IMPLEMENTED
+
+**Recovery Password Tested:** ☐ YES ☐ NO ☐ NOT APPLICABLE
+
+**Result:** ☐ PASS ☐ FAIL ☐ NOT APPLICABLE
+
+**Evidence:**
+```
+[Documentation review notes]
+```
+
+**Notes:**
+```
+[Status of recovery password feature]
+```
+
+---
+
+## SEC-14: Audit Logging of Security Events
+
+**Requirement:** Security events logged to audit log
+
+### Test Procedure
+
+1. Perform security-sensitive operations
+2. Check audit log for entries
+
+### Test Results
+
+**Events Tested:**
+
+| Event | Logged | Status |
+|-------|--------|--------|
+| Password setup | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| Password change | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| Backup triggered | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| Backup completed | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| Backup failed | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+| Wrong password attempt | ☐ YES ☐ NO | ☐ PASS ☐ FAIL |
+
+**Result:** ☐ PASS ☐ FAIL
+
+**Evidence:**
+```
+[Audit log excerpts]
+```
+
+**Notes:**
+```
+[Verification of audit trail]
+```
+
+---
+
+## Security Vulnerabilities Identified
+
+### Vulnerabilities
+
+| ID | Description | Severity | Impact | Mitigation | Status |
+|----|-------------|----------|--------|------------|--------|
+| 1 | _______________ | ☐ CRITICAL ☐ HIGH ☐ MEDIUM ☐ LOW | _______________ | _______________ | _______________ |
+| 2 | _______________ | ☐ CRITICAL ☐ HIGH ☐ MEDIUM ☐ LOW | _______________ | _______________ | _______________ |
+
+**Notes:**
+```
+[Details of any security issues found]
+```
+
+---
+
+## Security Compliance
+
+### Security Requirements Checklist
+
+| Requirement | Status | Notes |
+|-------------|--------|-------|
+| Password never in logs | ☐ PASS ☐ FAIL | _______________ |
+| Password never in process args | ☐ PASS ☐ FAIL | _______________ |
+| DPAPI protection | ☐ PASS ☐ FAIL | _______________ |
+| DPAPI user binding | ☐ PASS ☐ FAIL | _______________ |
+| AES-256-GCM encryption | ☐ PASS ☐ FAIL | _______________ |
+| Archive not plaintext | ☐ PASS ☐ FAIL | _______________ |
+| Wrong password rejected | ☐ PASS ☐ FAIL | _______________ |
+| Tampering detected | ☐ PASS ☐ FAIL | _______________ |
+| HTTPS for password entry | ☐ PASS ☐ FAIL | _______________ |
+| Appropriate file ACLs | ☐ PASS ☐ FAIL | _______________ |
+| Secure random generation | ☐ PASS ☐ FAIL | _______________ |
+| Password strength validation | ☐ PASS ☐ FAIL | _______________ |
+| Recovery password documented | ☐ PASS ☐ FAIL | _______________ |
+| Security events audited | ☐ PASS ☐ FAIL | _______________ |
+
+---
+
+## Security Summary
+
+### Overall Assessment
+
+☐ **SECURE** - All security requirements met  
+☐ **SECURE WITH NOTES** - Minor issues documented, acceptable risk  
+☐ **INSECURE** - Critical security issues found, remediation required
+
+### Key Security Findings
+
+```
+[Summary of security posture and any concerns]
+```
+
+### Recommendations
+
+```
+[Any security recommendations for deployment or future improvements]
+```
+
+---
+
+## Test Execution
+
+**Security Tester:** _________________________  
+**Date:** _________________________  
+**Build Version:** _________________________  
+**Git SHA:** _________________________
+
+---
+
+**Document Version:** 1.0  
+**Template Owner:** Project Team

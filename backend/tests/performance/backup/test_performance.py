@@ -1,385 +1,336 @@
-"""Performance tests for backup encryption system.
+"""Performance tests for backup encryption operations.
 
-Measures and documents encryption/decryption speed, key derivation time,
-and memory usage. These tests establish performance baselines.
+Tests encryption/decryption performance, key derivation time,
+and scalability with various data sizes.
+
+Phase E1: WP-09A Integration Testing
 """
+
 import pytest
-import time
 import os
+import time
 from pathlib import Path
 
 from app.services.backup.crypto import (
-    encrypt_archive, decrypt_archive, derive_key
+    derive_key,
+    encrypt_archive,
+    decrypt_archive,
+    generate_salt,
+    generate_iv,
+    calculate_sha256
 )
+from app.services.backup.archive_format import SCRYPT_N
 
 
 class TestEncryptionPerformance:
-    """Test encryption speed with various data sizes."""
+    """Performance tests for encryption operations."""
 
-    def test_encrypt_1kb(self, tmp_path, benchmark):
-        """Benchmark encryption of 1KB data."""
-        password = "test-password-12345"
-        plaintext = b"X" * 1024  # 1KB
+    def test_key_derivation_performance(self):
+        """Test key derivation completes within acceptable time."""
+        password = "TestPassword123"
+        salt = generate_salt()
 
-        def encrypt():
-            encrypted_path = tmp_path / "encrypted_1kb.bin"
-            encrypt_archive(plaintext, password, encrypted_path)
-            encrypted_path.unlink()  # Clean up for next iteration
+        start = time.time()
+        key = derive_key(password, salt)
+        elapsed = time.time() - start
 
-        result = benchmark(encrypt)
-        print(f"\n1KB encryption: {result.stats.mean * 1000:.2f}ms")
+        # scrypt with N=32768 should complete within 1 second
+        assert elapsed < 1.0, f"Key derivation took {elapsed:.3f}s (target: <1.0s)"
 
-    def test_encrypt_10kb(self, tmp_path, benchmark):
-        """Benchmark encryption of 10KB data."""
-        password = "test-password-12345"
-        plaintext = b"X" * 10_240  # 10KB
+        # Log performance
+        print(f"\nKey derivation (N={SCRYPT_N}): {elapsed:.3f}s")
 
-        def encrypt():
-            encrypted_path = tmp_path / "encrypted_10kb.bin"
-            encrypt_archive(plaintext, password, encrypted_path)
-            encrypted_path.unlink()
+    def test_small_data_encryption_performance(self):
+        """Test encryption of small data (< 1 KB)."""
+        plaintext = os.urandom(512)  # 512 bytes
+        password = "TestPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
 
-        result = benchmark(encrypt)
-        print(f"\n10KB encryption: {result.stats.mean * 1000:.2f}ms")
+        start = time.time()
+        ciphertext = encrypt_archive(plaintext, password, salt, iv)
+        elapsed = time.time() - start
 
-    def test_encrypt_100kb(self, tmp_path, benchmark):
-        """Benchmark encryption of 100KB data."""
-        password = "test-password-12345"
-        plaintext = b"X" * 102_400  # 100KB
+        # Small data should encrypt very quickly
+        assert elapsed < 0.1, f"Small data encryption took {elapsed:.3f}s"
 
-        def encrypt():
-            encrypted_path = tmp_path / "encrypted_100kb.bin"
-            encrypt_archive(plaintext, password, encrypted_path)
-            encrypted_path.unlink()
+        print(f"\nSmall data (512 bytes) encryption: {elapsed:.3f}s")
 
-        result = benchmark(encrypt)
-        print(f"\n100KB encryption: {result.stats.mean * 1000:.2f}ms")
+    def test_medium_data_encryption_performance(self):
+        """Test encryption of medium data (1 MB)."""
+        plaintext = os.urandom(1024 * 1024)  # 1 MB
+        password = "TestPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
 
-    def test_encrypt_1mb(self, tmp_path, benchmark):
-        """Benchmark encryption of 1MB data."""
-        password = "test-password-12345"
-        plaintext = b"X" * 1_048_576  # 1MB
+        start = time.time()
+        ciphertext = encrypt_archive(plaintext, password, salt, iv)
+        elapsed = time.time() - start
 
-        def encrypt():
-            encrypted_path = tmp_path / "encrypted_1mb.bin"
-            encrypt_archive(plaintext, password, encrypted_path)
-            encrypted_path.unlink()
+        # 1 MB should encrypt within 0.5 seconds
+        assert elapsed < 0.5, f"1 MB encryption took {elapsed:.3f}s"
 
-        result = benchmark(encrypt)
-        print(f"\n1MB encryption: {result.stats.mean * 1000:.2f}ms")
+        print(f"\n1 MB encryption: {elapsed:.3f}s ({1024*1024/elapsed/1024/1024:.1f} MB/s)")
 
-    def test_encrypt_10mb(self, tmp_path, benchmark):
-        """Benchmark encryption of 10MB data."""
-        password = "test-password-12345"
-        plaintext = b"X" * 10_485_760  # 10MB
+    def test_large_data_encryption_performance(self):
+        """Test encryption of large data (10 MB)."""
+        plaintext = os.urandom(10 * 1024 * 1024)  # 10 MB
+        password = "TestPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
 
-        def encrypt():
-            encrypted_path = tmp_path / "encrypted_10mb.bin"
-            encrypt_archive(plaintext, password, encrypted_path)
-            encrypted_path.unlink()
+        start = time.time()
+        ciphertext = encrypt_archive(plaintext, password, salt, iv)
+        elapsed = time.time() - start
 
-        result = benchmark(encrypt)
-        print(f"\n10MB encryption: {result.stats.mean * 1000:.2f}ms")
+        # 10 MB should encrypt within 3 seconds
+        assert elapsed < 3.0, f"10 MB encryption took {elapsed:.3f}s"
 
-    def test_encrypt_throughput_summary(self, tmp_path):
-        """Measure encryption throughput for different sizes."""
-        password = "test-password-12345"
-        sizes = {
-            "1KB": 1024,
-            "10KB": 10_240,
-            "100KB": 102_400,
-            "1MB": 1_048_576,
-            "10MB": 10_485_760,
-        }
+        throughput_mbps = (10 / elapsed)
+        print(f"\n10 MB encryption: {elapsed:.3f}s ({throughput_mbps:.1f} MB/s)")
 
-        results = {}
-        for name, size in sizes.items():
-            plaintext = b"X" * size
-            encrypted_path = tmp_path / f"encrypted_{name}.bin"
+    def test_decryption_performance(self):
+        """Test decryption performance is comparable to encryption."""
+        plaintext = os.urandom(1024 * 1024)  # 1 MB
+        password = "TestPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
 
-            start = time.perf_counter()
-            encrypt_archive(plaintext, password, encrypted_path)
-            elapsed = time.perf_counter() - start
+        # Encrypt
+        ciphertext = encrypt_archive(plaintext, password, salt, iv)
 
-            throughput_mbps = (size / (1024 * 1024)) / elapsed
-            results[name] = {
-                "time_ms": elapsed * 1000,
-                "throughput_mbps": throughput_mbps
-            }
+        # Measure decryption
+        start = time.time()
+        decrypted = decrypt_archive(ciphertext, password, salt, iv)
+        elapsed = time.time() - start
 
-            encrypted_path.unlink()
+        # Decryption should be as fast as encryption
+        assert elapsed < 0.5, f"1 MB decryption took {elapsed:.3f}s"
 
-        print("\n=== Encryption Performance Summary ===")
-        for name, stats in results.items():
-            print(f"{name:>6}: {stats['time_ms']:>8.2f}ms "
-                  f"({stats['throughput_mbps']:>6.2f} MB/s)")
+        print(f"\n1 MB decryption: {elapsed:.3f}s")
 
+    def test_hash_calculation_performance(self):
+        """Test SHA-256 hash calculation performance."""
+        data = os.urandom(10 * 1024 * 1024)  # 10 MB
 
-class TestDecryptionPerformance:
-    """Test decryption speed with various data sizes."""
+        start = time.time()
+        hash_value = calculate_sha256(data)
+        elapsed = time.time() - start
 
-    def test_decrypt_1kb(self, tmp_path, benchmark):
-        """Benchmark decryption of 1KB data."""
-        password = "test-password-12345"
-        plaintext = b"X" * 1024
-        encrypted_path = tmp_path / "encrypted_1kb.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+        # SHA-256 of 10 MB should be very fast
+        assert elapsed < 0.5, f"10 MB hash took {elapsed:.3f}s"
 
-        def decrypt():
-            decrypt_archive(encrypted_path, password)
+        print(f"\n10 MB SHA-256: {elapsed:.3f}s ({10/elapsed:.1f} MB/s)")
 
-        result = benchmark(decrypt)
-        print(f"\n1KB decryption: {result.stats.mean * 1000:.2f}ms")
+    def test_encryption_scalability(self):
+        """Test encryption performance scales linearly with data size."""
+        password = "TestPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
 
-    def test_decrypt_10kb(self, tmp_path, benchmark):
-        """Benchmark decryption of 10KB data."""
-        password = "test-password-12345"
-        plaintext = b"X" * 10_240
-        encrypted_path = tmp_path / "encrypted_10kb.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+        sizes = [
+            (100 * 1024, "100 KB"),
+            (500 * 1024, "500 KB"),
+            (1024 * 1024, "1 MB"),
+            (5 * 1024 * 1024, "5 MB")
+        ]
 
-        def decrypt():
-            decrypt_archive(encrypted_path, password)
+        results = []
 
-        result = benchmark(decrypt)
-        print(f"\n10KB decryption: {result.stats.mean * 1000:.2f}ms")
+        for size_bytes, label in sizes:
+            plaintext = os.urandom(size_bytes)
 
-    def test_decrypt_100kb(self, tmp_path, benchmark):
-        """Benchmark decryption of 100KB data."""
-        password = "test-password-12345"
-        plaintext = b"X" * 102_400
-        encrypted_path = tmp_path / "encrypted_100kb.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+            start = time.time()
+            ciphertext = encrypt_archive(plaintext, password, salt, iv)
+            elapsed = time.time() - start
 
-        def decrypt():
-            decrypt_archive(encrypted_path, password)
+            throughput = size_bytes / elapsed / 1024 / 1024  # MB/s
+            results.append((label, elapsed, throughput))
 
-        result = benchmark(decrypt)
-        print(f"\n100KB decryption: {result.stats.mean * 1000:.2f}ms")
+            print(f"\n{label}: {elapsed:.3f}s ({throughput:.1f} MB/s)")
 
-    def test_decrypt_1mb(self, tmp_path, benchmark):
-        """Benchmark decryption of 1MB data."""
-        password = "test-password-12345"
-        plaintext = b"X" * 1_048_576
-        encrypted_path = tmp_path / "encrypted_1mb.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+        # Throughput should be relatively consistent (not degrade significantly)
+        throughputs = [r[2] for r in results]
+        min_throughput = min(throughputs)
+        max_throughput = max(throughputs)
 
-        def decrypt():
-            decrypt_archive(encrypted_path, password)
-
-        result = benchmark(decrypt)
-        print(f"\n1MB decryption: {result.stats.mean * 1000:.2f}ms")
-
-    def test_decrypt_10mb(self, tmp_path, benchmark):
-        """Benchmark decryption of 10MB data."""
-        password = "test-password-12345"
-        plaintext = b"X" * 10_485_760
-        encrypted_path = tmp_path / "encrypted_10mb.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        def decrypt():
-            decrypt_archive(encrypted_path, password)
-
-        result = benchmark(decrypt)
-        print(f"\n10MB decryption: {result.stats.mean * 1000:.2f}ms")
+        # Variation should be within 50% (allowing for overhead on small files)
+        ratio = max_throughput / min_throughput
+        assert ratio < 2.0, f"Throughput varies too much: {ratio:.2f}x"
 
 
-class TestKeyDerivationPerformance:
-    """Test key derivation time (intentionally slow for security)."""
+class TestPasswordSetupPerformance:
+    """Performance tests for password setup operations."""
 
-    def test_key_derivation_time(self, benchmark):
-        """Benchmark key derivation time.
+    def test_password_setup_end_to_end_performance(self):
+        """Test complete password setup workflow performance."""
+        from app.services.backup.password_setup import PasswordSetupService
+        from pathlib import Path
+        import tempfile
+        from unittest.mock import patch
 
-        Note: scrypt is intentionally slow to resist brute-force attacks.
-        Expected time: 100-500ms depending on parameters.
-        """
-        password = "test-password-12345"
-        salt = b"fixed-salt-32bytes-long-test" + b"0" * 4
+        with tempfile.TemporaryDirectory() as temp_dir:
+            credential_path = Path(temp_dir) / "credential.bin"
+            service = PasswordSetupService(credential_path=credential_path)
 
-        result = benchmark(derive_key, password, salt)
-        print(f"\nKey derivation: {result.stats.mean * 1000:.2f}ms")
+            with patch('app.services.backup.password_setup.check_dpapi_available',
+                      return_value=(True, "OK")), \
+                 patch('app.services.backup.password_setup.protect_password',
+                      return_value=b"PROTECTED"):
 
-        # Key derivation should take meaningful time (not instant)
-        assert result.stats.mean > 0.01, "Key derivation too fast (security concern)"
+                start = time.time()
+                service.setup_backup_password("ValidPassword123")
+                elapsed = time.time() - start
 
-    def test_key_derivation_consistency(self):
-        """Test that key derivation time is consistent."""
-        password = "test-password-12345"
-        salt = b"fixed-salt-32bytes-long-test" + b"0" * 4
+                # Complete setup should be fast
+                assert elapsed < 2.0, f"Password setup took {elapsed:.3f}s"
 
-        times = []
-        for _ in range(5):
-            start = time.perf_counter()
-            derive_key(password, salt)
-            elapsed = time.perf_counter() - start
-            times.append(elapsed)
+                print(f"\nPassword setup: {elapsed:.3f}s")
 
-        avg_time = sum(times) / len(times)
-        max_deviation = max(abs(t - avg_time) for t in times)
+    def test_password_retrieval_performance(self):
+        """Test password retrieval performance."""
+        from app.services.backup.password_setup import PasswordSetupService
+        from pathlib import Path
+        import tempfile
+        from unittest.mock import patch
 
-        print(f"\nKey derivation avg: {avg_time * 1000:.2f}ms, "
-              f"max deviation: {max_deviation * 1000:.2f}ms")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            credential_path = Path(temp_dir) / "credential.bin"
+            service = PasswordSetupService(credential_path=credential_path)
 
-        # Times should be relatively consistent (within 50% of average)
-        assert max_deviation < avg_time * 0.5
+            with patch('app.services.backup.password_setup.check_dpapi_available',
+                      return_value=(True, "OK")), \
+                 patch('app.services.backup.password_setup.protect_password',
+                      return_value=b"PROTECTED"), \
+                 patch('app.services.backup.password_setup.unprotect_password',
+                      return_value="ValidPassword123"):
+
+                # Setup
+                service.setup_backup_password("ValidPassword123")
+
+                # Measure retrieval
+                start = time.time()
+                password = service.get_backup_password()
+                elapsed = time.time() - start
+
+                # Retrieval should be very fast
+                assert elapsed < 0.5, f"Password retrieval took {elapsed:.3f}s"
+
+                print(f"\nPassword retrieval: {elapsed:.3f}s")
+
+
+class TestPerformanceTargets:
+    """Test that performance meets Phase 9 targets."""
+
+    def test_typical_backup_encryption_target(self):
+        """Test that typical backup size encrypts within target time."""
+        # Phase 9 target: 500 MB backup in < 10 minutes
+        # Test with smaller sample to verify scalability
+
+        # Test 50 MB (1/10th of target)
+        plaintext = os.urandom(50 * 1024 * 1024)
+        password = "TestPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
+
+        start = time.time()
+        ciphertext = encrypt_archive(plaintext, password, salt, iv)
+        elapsed = time.time() - start
+
+        # 50 MB should complete within 60 seconds (1/10th of 10 minutes)
+        assert elapsed < 60.0, f"50 MB encryption took {elapsed:.3f}s"
+
+        # Extrapolate to 500 MB
+        estimated_500mb = elapsed * 10
+        print(f"\n50 MB: {elapsed:.3f}s")
+        print(f"Estimated 500 MB: {estimated_500mb/60:.1f} minutes")
+
+        # Estimated time for 500 MB should be under target
+        assert estimated_500mb < 600, f"Estimated 500 MB: {estimated_500mb/60:.1f} min (target: 10 min)"
+
+    @pytest.mark.slow
+    def test_large_dataset_encryption_target(self):
+        """Test encryption of large dataset (4 GB target)."""
+        # This is a slow test - only run if explicitly requested
+        # Tests the upper limit mentioned in Phase 9 requirements
+
+        # Test 100 MB as representative sample
+        plaintext = os.urandom(100 * 1024 * 1024)
+        password = "TestPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
+
+        start = time.time()
+        ciphertext = encrypt_archive(plaintext, password, salt, iv)
+        elapsed = time.time() - start
+
+        throughput_mbps = 100 / elapsed
+        estimated_4gb_minutes = (4 * 1024) / throughput_mbps / 60
+
+        print(f"\n100 MB: {elapsed:.3f}s ({throughput_mbps:.1f} MB/s)")
+        print(f"Estimated 4 GB: {estimated_4gb_minutes:.1f} minutes")
+
+        # 4 GB should be achievable (even if slow)
+        assert elapsed < 300, f"100 MB took {elapsed:.3f}s (too slow for 4 GB target)"
 
 
 class TestMemoryUsage:
-    """Test memory usage during encryption/decryption.
+    """Test memory usage during encryption operations."""
 
-    Note: Requires pytest-monitor or manual measurement.
-    These tests document expected memory behavior.
-    """
-
-    def test_memory_usage_documentation(self):
-        """Document expected memory usage patterns.
-
-        Encryption/decryption should:
-        1. Hold plaintext in memory (unavoidable)
-        2. Hold ciphertext in memory (unavoidable)
-        3. Use minimal additional buffers
-        4. Not leak memory across operations
-        """
-        pass
-
-    def test_large_file_memory(self, tmp_path):
-        """Test memory behavior with large file (10MB)."""
+    def test_encryption_memory_efficiency(self):
+        """Test that encryption doesn't require excessive memory."""
         import psutil
-        import gc
+        import os
 
-        password = "test-password-12345"
-        plaintext = b"X" * 10_485_760  # 10MB
+        process = psutil.Process(os.getpid())
 
-        # Force garbage collection
-        gc.collect()
-        process = psutil.Process()
-        mem_before = process.memory_info().rss
+        # Measure baseline
+        baseline_mb = process.memory_info().rss / 1024 / 1024
 
-        # Encrypt
-        encrypted_path = tmp_path / "encrypted_large.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+        # Encrypt 10 MB
+        plaintext = os.urandom(10 * 1024 * 1024)
+        password = "TestPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
 
-        mem_during = process.memory_info().rss
+        ciphertext = encrypt_archive(plaintext, password, salt, iv)
 
-        # Decrypt
-        decrypted = decrypt_archive(encrypted_path, password)
+        # Measure after encryption
+        after_mb = process.memory_info().rss / 1024 / 1024
+        increase_mb = after_mb - baseline_mb
 
-        mem_after = process.memory_info().rss
+        print(f"\nMemory increase for 10 MB: {increase_mb:.1f} MB")
 
-        # Clean up
-        del plaintext
-        del decrypted
-        gc.collect()
+        # Memory increase should be reasonable (< 50 MB for 10 MB data)
+        # Note: Python's memory management may keep some overhead
+        assert increase_mb < 50, f"Memory increased by {increase_mb:.1f} MB"
 
-        mem_cleanup = process.memory_info().rss
+    @pytest.mark.skipif(not __import__('importlib.util').find_spec('psutil'),
+                       reason="psutil not available")
+    def test_no_memory_leaks_in_repeated_operations(self):
+        """Test that repeated operations don't leak memory."""
+        import psutil
+        import os
 
-        print(f"\nMemory usage:")
-        print(f"  Before:  {mem_before / 1024 / 1024:.2f} MB")
-        print(f"  During:  {mem_during / 1024 / 1024:.2f} MB")
-        print(f"  After:   {mem_after / 1024 / 1024:.2f} MB")
-        print(f"  Cleanup: {mem_cleanup / 1024 / 1024:.2f} MB")
+        process = psutil.Process(os.getpid())
 
-        # Memory should return close to baseline after cleanup
-        # Allow some variance for Python's memory management
-        mem_increase = (mem_cleanup - mem_before) / 1024 / 1024
-        print(f"  Net increase: {mem_increase:.2f} MB")
+        # Measure baseline
+        baseline_mb = process.memory_info().rss / 1024 / 1024
 
+        # Perform multiple encryptions
+        password = "TestPassword123"
 
-class TestRealWorldPerformance:
-    """Test performance with realistic backup scenarios."""
-
-    def test_sqlite_database_backup_performance(self, tmp_path):
-        """Test performance of backing up a SQLite database."""
-        import sqlite3
-
-        # Create a realistic database (100K records)
-        db_path = tmp_path / "test.db"
-        conn = sqlite3.connect(db_path)
-        cursor = conn.cursor()
-        cursor.execute("""
-            CREATE TABLE events (
-                id INTEGER PRIMARY KEY,
-                timestamp TEXT,
-                user_id INTEGER,
-                action TEXT,
-                data TEXT
-            )
-        """)
-
-        # Insert data
         for i in range(100):
-            cursor.execute(
-                "INSERT INTO events (timestamp, user_id, action, data) "
-                "VALUES (?, ?, ?, ?)",
-                (f"2024-01-01 12:00:{i:02d}", i % 10, "login", "x" * 100)
-            )
-        conn.commit()
-        conn.close()
+            plaintext = os.urandom(100 * 1024)  # 100 KB
+            salt = generate_salt()
+            iv = generate_iv()
+            ciphertext = encrypt_archive(plaintext, password, salt, iv)
 
-        # Measure backup performance
-        db_data = db_path.read_bytes()
-        db_size_mb = len(db_data) / 1024 / 1024
-        password = "backup-password-123"
-        encrypted_path = tmp_path / "backup.encrypted"
+        # Measure after operations
+        after_mb = process.memory_info().rss / 1024 / 1024
+        increase_mb = after_mb - baseline_mb
 
-        # Encrypt
-        start = time.perf_counter()
-        encrypt_archive(db_data, password, encrypted_path)
-        encrypt_time = time.perf_counter() - start
+        print(f"\nMemory increase after 100 operations: {increase_mb:.1f} MB")
 
-        # Decrypt
-        start = time.perf_counter()
-        decrypted = decrypt_archive(encrypted_path, password)
-        decrypt_time = time.perf_counter() - start
-
-        # Verify
-        assert decrypted == db_data
-
-        print(f"\nSQLite backup performance:")
-        print(f"  Database size: {db_size_mb:.2f} MB")
-        print(f"  Encrypt time:  {encrypt_time * 1000:.2f} ms")
-        print(f"  Decrypt time:  {decrypt_time * 1000:.2f} ms")
-        print(f"  Encrypt throughput: {db_size_mb / encrypt_time:.2f} MB/s")
-        print(f"  Decrypt throughput: {db_size_mb / decrypt_time:.2f} MB/s")
-
-    def test_multiple_stores_backup_performance(self, tmp_path):
-        """Test performance of backing up multiple stores."""
-        import tarfile
-        import io
-
-        # Simulate backing up 3 SQLite stores
-        stores = {}
-        for name in ["identity", "audit", "config"]:
-            store_data = b"X" * 50_000  # 50KB each
-            stores[name] = store_data
-
-        # Create tar archive
-        tar_buffer = io.BytesIO()
-        with tarfile.open(fileobj=tar_buffer, mode='w:gz') as tar:
-            for name, data in stores.items():
-                info = tarfile.TarInfo(name=f"{name}.db")
-                info.size = len(data)
-                tar.addfile(info, io.BytesIO(data))
-
-        tar_data = tar_buffer.getvalue()
-        tar_size_mb = len(tar_data) / 1024 / 1024
-
-        # Encrypt the tar
-        password = "multi-store-password-123"
-        encrypted_path = tmp_path / "multi_backup.encrypted"
-
-        start = time.perf_counter()
-        encrypt_archive(tar_data, password, encrypted_path)
-        encrypt_time = time.perf_counter() - start
-
-        # Decrypt
-        start = time.perf_counter()
-        decrypted = decrypt_archive(encrypted_path, password)
-        decrypt_time = time.perf_counter() - start
-
-        assert decrypted == tar_data
-
-        print(f"\nMulti-store backup performance:")
-        print(f"  Archive size: {tar_size_mb:.2f} MB")
-        print(f"  Encrypt time: {encrypt_time * 1000:.2f} ms")
-        print(f"  Decrypt time: {decrypt_time * 1000:.2f} ms")
+        # Should not leak significantly (< 10 MB for 100 small operations)
+        assert increase_mb < 10, f"Possible memory leak: {increase_mb:.1f} MB"

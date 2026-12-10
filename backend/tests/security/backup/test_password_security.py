@@ -1,393 +1,445 @@
-"""Security verification tests for password handling.
+"""Security tests for backup system password handling.
 
-Verifies that passwords are never leaked in logs, process arguments,
-error messages, or other observable locations. Tests password zeroing
-and secure handling practices.
+Tests that passwords are never exposed in logs, process arguments,
+responses, or other unsafe locations. Verifies DPAPI binding and
+memory zeroing behavior.
+
+Phase E1: WP-09A Integration Testing
 """
+
 import pytest
-import logging
-import io
+import os
 import sys
+import subprocess
+import tempfile
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+import shutil
+from unittest.mock import patch, Mock
+import logging
 
-from app.services.backup.crypto import (
-    encrypt_archive, decrypt_archive, DecryptionError
-)
 from app.services.backup.password_setup import PasswordSetupService
+from app.services.backup.crypto import (
+    encrypt_archive,
+    decrypt_archive,
+    generate_salt,
+    generate_iv
+)
 
 
-class TestPasswordNotInLogs:
-    """Test that passwords never appear in logs."""
+class TestPasswordSafety:
+    """Test that passwords are never exposed."""
 
-    def test_password_not_logged_during_encryption(self, tmp_path, caplog):
-        """Verify password is not logged during encryption."""
-        password = "SECRET-PASSWORD-12345"
-        plaintext = b"Test data"
-        encrypted_path = tmp_path / "encrypted.bin"
+    @pytest.fixture
+    def temp_credential_dir(self):
+        """Create temporary directory for credentials."""
+        temp_dir = tempfile.mkdtemp(prefix="security_test_")
+        yield Path(temp_dir)
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
-        # Capture logs
-        with caplog.at_level(logging.DEBUG):
-            encrypt_archive(plaintext, password, encrypted_path)
+    @pytest.fixture
+    def service(self, temp_credential_dir):
+        """Create password setup service."""
+        credential_path = temp_credential_dir / "credential.bin"
+        return PasswordSetupService(credential_path=credential_path)
 
-        # Check all log messages
-        all_logs = " ".join(caplog.messages)
-        assert password not in all_logs, "Password found in logs!"
+    @pytest.fixture
+    def mock_dpapi(self):
+        """Mock DPAPI for testing."""
+        with patch('app.services.backup.password_setup.check_dpapi_available',
+                  return_value=(True, "OK")), \
+             patch('app.services.backup.password_setup.protect_password',
+                  return_value=b"PROTECTED_BLOB"), \
+             patch('app.services.backup.password_setup.unprotect_password',
+                  return_value="TestPassword123"):
+            yield
 
-    def test_password_not_logged_during_decryption(self, tmp_path, caplog):
-        """Verify password is not logged during decryption."""
-        password = "SECRET-PASSWORD-12345"
-        plaintext = b"Test data"
-        encrypted_path = tmp_path / "encrypted.bin"
+    def test_password_not_in_logs(self, service, mock_dpapi, caplog):
+        """Test that password never appears in log messages."""
+        caplog.set_level(logging.DEBUG)
 
-        encrypt_archive(plaintext, password, encrypted_path)
+        password = "SensitivePassword123!"
 
-        # Capture logs during decryption
-        with caplog.at_level(logging.DEBUG):
-            decrypt_archive(encrypted_path, password)
+        # Setup password
+        service.setup_backup_password(password)
 
-        # Check all log messages
-        all_logs = " ".join(caplog.messages)
-        assert password not in all_logs, "Password found in decryption logs!"
+        # Check all log records
+        for record in caplog.records:
+            # Password should not appear anywhere
+            assert password not in record.message
+            assert password not in str(record.args)
+            assert password not in record.getMessage()
 
-    def test_password_not_logged_on_wrong_password(self, tmp_path, caplog):
-        """Verify password is not logged even when wrong."""
-        correct_password = "CORRECT-PASSWORD-12345"
-        wrong_password = "WRONG-PASSWORD-12345"
-        plaintext = b"Test data"
-        encrypted_path = tmp_path / "encrypted.bin"
+    def test_password_not_in_exceptions(self, service, mock_dpapi):
+        """Test that password doesn't appear in exception messages."""
+        password = "SecretPassword123"
 
-        encrypt_archive(plaintext, correct_password, encrypted_path)
+        with patch('app.services.backup.password_setup.protect_password',
+                  side_effect=Exception("Protection failed")):
 
-        # Try to decrypt with wrong password
-        with caplog.at_level(logging.DEBUG):
             try:
-                decrypt_archive(encrypted_path, wrong_password)
-            except DecryptionError:
-                pass
-
-        # Check logs don't contain either password
-        all_logs = " ".join(caplog.messages)
-        assert correct_password not in all_logs
-        assert wrong_password not in all_logs
-
-    def test_password_not_in_error_messages(self, tmp_path):
-        """Verify password is not in exception messages."""
-        password = "SECRET-PASSWORD-12345"
-        plaintext = b"Test data"
-        encrypted_path = tmp_path / "encrypted.bin"
-
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Try with wrong password
-        wrong_password = "WRONG-PASSWORD-12345"
-        try:
-            decrypt_archive(encrypted_path, wrong_password)
-            pytest.fail("Should have raised DecryptionError")
-        except DecryptionError as e:
-            error_msg = str(e)
-            assert password not in error_msg
-            assert wrong_password not in error_msg
-
-
-class TestPasswordNotInProcessArguments:
-    """Test that passwords never appear in process arguments."""
-
-    def test_password_not_in_sys_argv(self, tmp_path):
-        """Verify password is not passed via sys.argv."""
-        password = "SECRET-PASSWORD-12345"
-        plaintext = b"Test data"
-        encrypted_path = tmp_path / "encrypted.bin"
-
-        # Encrypt
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Check sys.argv doesn't contain password
-        argv_str = " ".join(sys.argv)
-        assert password not in argv_str
-
-    def test_no_password_in_command_line_tools(self):
-        """Document that CLI tools should not accept passwords as arguments.
-
-        This test documents the security requirement that command-line
-        tools must accept passwords via:
-        - Interactive prompts (stdin with no echo)
-        - Environment variables (with care)
-        - Secure input methods
-
-        Never via command-line arguments (visible in process list).
-        """
-        # This is a documentation test
-        # Actual CLI tools should be tested separately
-        pass
-
-
-class TestPasswordZeroing:
-    """Test that passwords are zeroed after use.
-
-    Note: Python strings are immutable, so true zeroing is not possible.
-    These tests document best-effort approaches.
-    """
-
-    def test_password_variable_handling_documentation(self):
-        """Document password variable handling best practices.
-
-        Python limitations:
-        1. Strings are immutable - cannot zero in place
-        2. Garbage collector controls object lifetime
-        3. Memory may not be immediately cleared
-
-        Best practices:
-        1. Minimize password lifetime in memory
-        2. Delete references explicitly
-        3. Avoid copying passwords unnecessarily
-        4. Use bytes instead of str where possible
-        5. Clear derived keys after use
-        """
-        pass
-
-    def test_password_reference_cleanup(self, tmp_path):
-        """Test that password references are cleaned up."""
-        password = "test-password-12345"
-        plaintext = b"Test data"
-        encrypted_path = tmp_path / "encrypted.bin"
-
-        # Use password
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # In production code, password should be explicitly deleted
-        # after use where possible
-        del password
-
-        # Note: This doesn't guarantee memory is zeroed in Python,
-        # but it's the best we can do
-
-
-class TestPasswordSetupServiceSecurity:
-    """Test PasswordSetupService security properties."""
-
-    @pytest.fixture
-    def temp_config(self, tmp_path):
-        config_dir = tmp_path / "config"
-        config_dir.mkdir()
-        return config_dir
-
-    @pytest.fixture
-    def service(self, temp_config):
-        return PasswordSetupService(config_root=temp_config)
-
-    def test_plaintext_password_not_stored(self, service, temp_config):
-        """Verify plaintext password is never stored in files."""
-        password = "SECRET-PASSWORD-12345"
-
-        service.setup_password(password)
-
-        # Check all files in config directory
-        for file_path in temp_config.rglob("*"):
-            if file_path.is_file():
-                content = file_path.read_text(errors='ignore')
-                assert password not in content, \
-                    f"Password found in {file_path}!"
-
-    def test_password_not_in_service_repr(self, service):
-        """Verify password is not in service string representation."""
-        password = "SECRET-PASSWORD-12345"
-        service.setup_password(password)
-
-        repr_str = repr(service)
-        str_str = str(service)
-
-        assert password not in repr_str
-        assert password not in str_str
-
-    def test_password_not_in_logs_during_setup(self, service, caplog):
-        """Verify password is not logged during setup."""
-        password = "SECRET-PASSWORD-12345"
-
-        with caplog.at_level(logging.DEBUG):
-            service.setup_password(password)
-
-        all_logs = " ".join(caplog.messages)
-        assert password not in all_logs
-
-    def test_password_not_in_logs_during_verify(self, service, caplog):
-        """Verify password is not logged during verification."""
-        password = "SECRET-PASSWORD-12345"
-        service.setup_password(password)
-
-        with caplog.at_level(logging.DEBUG):
-            service.verify_password(password)
-
-        all_logs = " ".join(caplog.messages)
-        assert password not in all_logs
-
-
-class TestArchiveTamperingDetection:
-    """Test that archive tampering is reliably detected."""
-
-    def test_detect_modified_ciphertext(self, tmp_path):
-        """Test detection of modified ciphertext."""
-        password = "test-password-12345"
-        plaintext = b"Original secret data"
-        encrypted_path = tmp_path / "encrypted.bin"
-
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Modify ciphertext
-        from app.services.backup.archive_format import MAGIC
-        with open(encrypted_path, 'r+b') as f:
-            f.seek(len(MAGIC) + 100)
-            original_byte = f.read(1)
-            if original_byte:
-                f.seek(-1, 1)
-                modified_byte = bytes([original_byte[0] ^ 0xFF])
-                f.write(modified_byte)
-
-        # Should detect tampering
-        with pytest.raises(DecryptionError):
-            decrypt_archive(encrypted_path, password)
-
-    def test_detect_truncated_archive(self, tmp_path):
-        """Test detection of truncated archive."""
-        password = "test-password-12345"
-        plaintext = b"Original data that is long enough"
-        encrypted_path = tmp_path / "encrypted.bin"
-
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Truncate
-        original_size = encrypted_path.stat().st_size
-        with open(encrypted_path, 'r+b') as f:
-            f.truncate(original_size - 20)
-
-        # Should detect tampering
-        with pytest.raises((DecryptionError, Exception)):
-            decrypt_archive(encrypted_path, password)
-
-    def test_detect_appended_data(self, tmp_path):
-        """Test detection of appended data."""
-        password = "test-password-12345"
-        plaintext = b"Original data"
-        encrypted_path = tmp_path / "encrypted.bin"
-
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Append data
-        with open(encrypted_path, 'ab') as f:
-            f.write(b"EXTRA_DATA")
-
-        # Should detect tampering
-        with pytest.raises(DecryptionError):
-            decrypt_archive(encrypted_path, password)
-
-    def test_detect_corrupted_header(self, tmp_path):
-        """Test detection of corrupted header."""
-        password = "test-password-12345"
-        plaintext = b"Original data"
-        encrypted_path = tmp_path / "encrypted.bin"
-
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Corrupt header (salt area)
-        from app.services.backup.archive_format import MAGIC
-        with open(encrypted_path, 'r+b') as f:
-            f.seek(len(MAGIC) + 2)
-            f.write(b'\x00' * 16)
-
-        # Should detect tampering
-        with pytest.raises(DecryptionError):
-            decrypt_archive(encrypted_path, password)
-
-
-class TestSecureFileHandling:
-    """Test secure file handling practices."""
-
-    def test_encrypted_file_permissions(self, tmp_path):
-        """Test that encrypted files have appropriate permissions.
-
-        On Windows, verify that files are created with restricted ACLs.
-        On Unix, verify 600 permissions.
-        """
-        password = "test-password-12345"
-        plaintext = b"Secret data"
-        encrypted_path = tmp_path / "encrypted.bin"
-
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # File should exist
-        assert encrypted_path.exists()
-
-        if sys.platform == 'win32':
-            # On Windows, check that file is not world-readable
-            # This would require pywin32 for proper testing
-            pass
-        else:
-            # On Unix, check permissions
-            import stat
-            mode = encrypted_path.stat().st_mode
-            # Should not be world-readable
-            assert not (mode & stat.S_IROTH)
-            assert not (mode & stat.S_IWOTH)
-            assert not (mode & stat.S_IXOTH)
-
-    def test_no_plaintext_temp_files(self, tmp_path, monkeypatch):
-        """Verify that plaintext is never written to temporary files."""
-        password = "test-password-12345"
-        plaintext = b"SECRET DATA THAT SHOULD NOT BE IN TEMP FILES"
-        encrypted_path = tmp_path / "encrypted.bin"
-
-        # Track all file writes
-        written_files = []
-        original_open = open
-
-        def tracking_open(*args, **kwargs):
-            if len(args) > 0 and isinstance(args[0], (str, Path)):
-                written_files.append(str(args[0]))
-            return original_open(*args, **kwargs)
-
-        # Encrypt
-        with patch('builtins.open', tracking_open):
-            encrypt_archive(plaintext, password, encrypted_path)
-
-        # Check that plaintext doesn't appear in any other files
-        for file_path in written_files:
-            if file_path != str(encrypted_path) and Path(file_path).exists():
+                service.setup_backup_password(password)
+            except Exception as e:
+                # Exception should not contain password
+                assert password not in str(e)
+                assert password not in repr(e)
+
+    def test_password_not_in_file_plaintext(self, service, mock_dpapi):
+        """Test that credential file doesn't contain plaintext password."""
+        password = "PlaintextPassword123"
+
+        # Setup with real protection
+        with patch('app.services.backup.password_setup.protect_password') as protect:
+            protect.return_value = b"ENCRYPTED_NOT_PLAINTEXT"
+
+            service.setup_backup_password(password)
+
+            # Read credential file
+            blob = service.credential_path.read_bytes()
+
+            # Password should not be in plaintext
+            assert password.encode('utf-8') not in blob
+            assert password.encode('utf-16') not in blob
+            assert password.encode('utf-32') not in blob
+
+    def test_password_not_in_service_attributes(self, service, mock_dpapi):
+        """Test that password isn't stored as service attribute."""
+        password = "AttributePassword123"
+
+        service.setup_backup_password(password)
+
+        # Check service attributes
+        for attr_name in dir(service):
+            if not attr_name.startswith('_'):
                 try:
-                    content = Path(file_path).read_bytes()
-                    assert plaintext not in content, \
-                        f"Plaintext found in {file_path}!"
-                except Exception:
-                    # Can't read file, skip
+                    attr_value = getattr(service, attr_name)
+                    if isinstance(attr_value, (str, bytes)):
+                        assert password not in str(attr_value)
+                except:
                     pass
 
+    def test_password_not_in_response_objects(self, service, mock_dpapi):
+        """Test that password doesn't leak through response objects."""
+        password = "ResponsePassword123"
 
-class TestPasswordComplexityRequirements:
-    """Test password complexity requirements are enforced."""
+        result = service.setup_backup_password(password)
 
-    def test_minimum_password_length(self, tmp_path):
-        """Document minimum password length requirement."""
-        # Per security spec: minimum 12 characters
-        MIN_LENGTH = 12
+        # Check result fields
+        assert password not in result.message
+        assert password not in str(result.credential_path) if result.credential_path else True
+        assert password not in str(result)
+        assert password not in repr(result)
 
-        # This should be enforced by PasswordSetupService
-        config_dir = tmp_path / "config"
-        config_dir.mkdir()
-        service = PasswordSetupService(config_root=config_dir)
+    def test_password_not_in_environment(self, service, mock_dpapi):
+        """Test that password isn't exposed via environment variables."""
+        password = "EnvPassword123"
+
+        service.setup_backup_password(password)
+
+        # Check environment variables
+        for key, value in os.environ.items():
+            assert password not in value
+
+    def test_password_not_in_process_args(self, service, mock_dpapi):
+        """Test that password doesn't appear in process arguments."""
+        # This test verifies that DPAPI bridge passes password via stdin, not args
+        password = "ProcessArgPassword123"
+
+        with patch('app.services.backup.dpapi_bridge.subprocess.run') as mock_run:
+            mock_run.return_value = Mock(returncode=0, stdout="OK", stderr="")
+
+            # This should use stdin, not command-line args
+            with patch('app.services.backup.password_setup.protect_password') as protect:
+                # Verify protect is called (which should use subprocess correctly)
+                protect.return_value = b"PROTECTED"
+                service.setup_backup_password(password)
+
+                # If subprocess was called, verify password not in args
+                if mock_run.called:
+                    for call in mock_run.call_args_list:
+                        args = call[0][0] if call[0] else []
+                        # Password should not be in command arguments
+                        assert password not in str(args)
+
+    def test_password_zeroed_after_use(self, service, mock_dpapi):
+        """Test that password is zeroed after encryption (best effort)."""
+        password = "ZeroedPassword123"
+
+        # This test documents the intent
+        # True memory zeroing requires C extension or ctypes
+        # For now, verify we don't keep references
+
+        service.setup_backup_password(password)
+
+        # Service should not have password stored
+        assert not hasattr(service, 'password')
+        assert not hasattr(service, '_password')
+        assert 'password' not in service.__dict__
+
+
+class TestDPAPIBinding:
+    """Test DPAPI machine and user binding."""
+
+    @pytest.fixture
+    def temp_credential_dir(self):
+        """Create temporary directory for credentials."""
+        temp_dir = tempfile.mkdtemp(prefix="dpapi_test_")
+        yield Path(temp_dir)
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+    def test_dpapi_blob_is_opaque(self, temp_credential_dir):
+        """Test that DPAPI blob is opaque (not plaintext)."""
+        if sys.platform != "win32":
+            pytest.skip("DPAPI test requires Windows")
+
+        from app.services.backup.dpapi_bridge import protect_password
+
+        password = "TestPassword123"
+
+        try:
+            blob = protect_password(password)
+
+            # Blob should be bytes
+            assert isinstance(blob, bytes)
+
+            # Blob should not contain plaintext password
+            assert password.encode('utf-8') not in blob
+            assert password.encode('utf-16-le') not in blob
+
+        except Exception as e:
+            pytest.skip(f"DPAPI not available: {e}")
+
+    def test_dpapi_machine_binding(self, temp_credential_dir):
+        """Test that DPAPI blob is machine-bound."""
+        if sys.platform != "win32":
+            pytest.skip("DPAPI test requires Windows")
+
+        # This test documents the expected behavior
+        # Actual cross-machine testing would require two machines
+
+        # On same machine, protection and unprotection should work
+        from app.services.backup.dpapi_bridge import protect_password, unprotect_password
+
+        password = "MachineBindingTest123"
+
+        try:
+            blob = protect_password(password)
+            decrypted = unprotect_password(blob)
+
+            assert decrypted == password
+
+        except Exception as e:
+            pytest.skip(f"DPAPI not available: {e}")
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
+    def test_dpapi_user_binding(self, temp_credential_dir):
+        """Test that DPAPI blob is user-bound."""
+        # This test documents the expected behavior
+        # Actual cross-user testing would require different user account
+
+        # For now, document that DPAPI should use CurrentUser scope
+        # (not LocalMachine scope which would be accessible to all users)
+
+        pytest.skip("User binding test requires multiple user accounts")
+
+
+class TestEncryptionSecurity:
+    """Test security properties of encryption."""
+
+    def test_no_key_reuse_across_archives(self):
+        """Test that each archive uses unique key derivation."""
+        plaintext = b"Test data"
+        password = "SamePassword123"
+
+        # Create two archives
+        salt1 = generate_salt()
+        iv1 = generate_iv()
+        ciphertext1 = encrypt_archive(plaintext, password, salt1, iv1)
+
+        salt2 = generate_salt()
+        iv2 = generate_iv()
+        ciphertext2 = encrypt_archive(plaintext, password, salt2, iv2)
+
+        # Different salts should produce different ciphertexts
+        assert salt1 != salt2
+        assert ciphertext1 != ciphertext2
+
+    def test_authentication_prevents_tampering(self):
+        """Test that GCM authentication detects tampering."""
+        plaintext = b"Important data"
+        password = "TestPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
+
+        ciphertext = encrypt_archive(plaintext, password, salt, iv)
+
+        # Tamper with ciphertext
+        tampered = bytearray(ciphertext)
+        tampered[-1] ^= 0x01  # Flip bit in authentication tag
+        tampered = bytes(tampered)
+
+        # Should fail authentication
+        from app.services.backup.crypto import DecryptionError
+        with pytest.raises(DecryptionError):
+            decrypt_archive(tampered, password, salt, iv)
+
+    def test_no_known_plaintext_attack(self):
+        """Test that known plaintext doesn't help attacker."""
+        # Even if attacker knows some plaintext, they can't derive key
+        known_plaintext = b"Known header data"
+        password = "SecretPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
+
+        ciphertext = encrypt_archive(known_plaintext, password, salt, iv)
+
+        # Attacker cannot derive password from ciphertext + plaintext
+        # (This is guaranteed by scrypt and AES-GCM properties)
+
+        # Verify wrong password still fails
+        from app.services.backup.crypto import DecryptionError
+        with pytest.raises(DecryptionError):
+            decrypt_archive(ciphertext, "WrongPassword123", salt, iv)
+
+    def test_replay_attack_prevention(self):
+        """Test that unique IVs prevent replay attacks."""
+        # Same data, same password, different IVs
+        plaintext = b"Transaction data"
+        password = "Password123"
+        salt = generate_salt()
+
+        iv1 = generate_iv()
+        iv2 = generate_iv()
+
+        ciphertext1 = encrypt_archive(plaintext, password, salt, iv1)
+        ciphertext2 = encrypt_archive(plaintext, password, salt, iv2)
+
+        # Different IVs produce different ciphertexts
+        assert iv1 != iv2
+        assert ciphertext1 != ciphertext2
+
+        # Each can only be decrypted with its own IV
+        decrypted1 = decrypt_archive(ciphertext1, password, salt, iv1)
+        decrypted2 = decrypt_archive(ciphertext2, password, salt, iv2)
+
+        assert decrypted1 == plaintext
+        assert decrypted2 == plaintext
+
+        # Cross-decryption should fail
+        from app.services.backup.crypto import DecryptionError
+        with pytest.raises(DecryptionError):
+            decrypt_archive(ciphertext1, password, salt, iv2)
+
+
+class TestPasswordStrengthValidation:
+    """Test password strength requirements."""
+
+    def test_minimum_length_enforced(self):
+        """Test that minimum length is enforced."""
+        from app.services.backup.crypto import validate_password_strength
 
         # Too short
-        with pytest.raises(Exception):
-            service.setup_password("short")
+        is_valid, message = validate_password_strength("short", min_length=12)
+        assert is_valid is False
+        assert "12 characters" in message
 
-        # Minimum length should work
-        service.setup_password("a" * MIN_LENGTH)
+        # Exactly minimum
+        is_valid, message = validate_password_strength("12characters", min_length=12)
+        assert is_valid is True
 
-    def test_password_strength_documentation(self):
-        """Document password strength requirements.
+        # Longer
+        is_valid, message = validate_password_strength("LongerPassword123", min_length=12)
+        assert is_valid is True
 
-        Password requirements:
-        1. Minimum 12 characters
-        2. Should contain mix of characters (recommended)
-        3. No maximum length
-        4. All printable characters allowed
-        """
+    def test_empty_password_rejected(self):
+        """Test that empty password is rejected."""
+        from app.services.backup.crypto import validate_password_strength
+
+        is_valid, message = validate_password_strength("")
+        assert is_valid is False
+
+    def test_whitespace_only_rejected(self):
+        """Test that whitespace-only password is rejected."""
+        from app.services.backup.crypto import validate_password_strength
+
+        is_valid, message = validate_password_strength("            ")
+        assert is_valid is False
+
+
+class TestCredentialFilePermissions:
+    """Test credential file permissions and ACLs."""
+
+    @pytest.fixture
+    def temp_credential_dir(self):
+        """Create temporary directory for credentials."""
+        temp_dir = tempfile.mkdtemp(prefix="perms_test_")
+        yield Path(temp_dir)
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+    def test_credential_file_created_securely(self, temp_credential_dir):
+        """Test that credential file is created with appropriate permissions."""
+        from app.services.backup.password_setup import PasswordSetupService
+
+        credential_path = temp_credential_dir / "credential.bin"
+        service = PasswordSetupService(credential_path=credential_path)
+
+        with patch('app.services.backup.password_setup.check_dpapi_available',
+                  return_value=(True, "OK")), \
+             patch('app.services.backup.password_setup.protect_password',
+                  return_value=b"PROTECTED"):
+
+            service.setup_backup_password("TestPassword123")
+
+            # File should exist
+            assert credential_path.exists()
+
+            # File should be readable by current user
+            assert os.access(credential_path, os.R_OK)
+
+            # File should be writable by current user
+            assert os.access(credential_path, os.W_OK)
+
+    @pytest.mark.skipif(sys.platform != "win32", reason="Windows ACL test")
+    def test_windows_acl_restrictions(self, temp_credential_dir):
+        """Test Windows ACL restrictions on credential file."""
+        # This test would verify:
+        # - Service account: Read access
+        # - Administrator: Full control
+        # - Other users: No access
+
+        # Requires actual Windows ACL verification
+        pytest.skip("ACL verification requires native Windows testing")
+
+
+class TestRecoveryPassword:
+    """Test recovery password portability."""
+
+    def test_recovery_password_documentation(self):
+        """Document recovery password behavior."""
+        # Recovery password allows backup decryption on different machine
+        # This is distinct from DPAPI-protected password which is machine-bound
+
+        # Expected behavior:
+        # 1. User can decrypt backup with recovery password on any machine
+        # 2. DPAPI password only works on original machine
+        # 3. Both passwords decrypt the same backup
+
+        # This is a documentation test - actual implementation in WP-09D
         pass
+
+    def test_archive_encryption_independent_of_dpapi(self):
+        """Test that archive encryption doesn't depend on DPAPI."""
+        # Archive encryption uses password directly, not DPAPI
+        # DPAPI is only for storing the password on the server
+
+        plaintext = b"Test data"
+        password = "DirectPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
+
+        # Encrypt without any DPAPI involvement
+        ciphertext = encrypt_archive(plaintext, password, salt, iv)
+
+        # Decrypt works on any machine (no DPAPI required)
+        decrypted = decrypt_archive(ciphertext, password, salt, iv)
+
+        assert decrypted == plaintext

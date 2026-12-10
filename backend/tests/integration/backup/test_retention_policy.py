@@ -1,331 +1,387 @@
-"""Retention policy integration tests.
+"""Integration tests for backup retention policy.
 
-Tests the backup retention policy with WP-09C scheduling and pruning logic.
-Verifies classification of backups (daily/weekly/monthly) and pruning decisions.
+Tests retention logic integration with catalog, pruning after backups,
+and complete retention workflow scenarios.
 
-CURRENT STATUS: Stubs only. Requires WP-09C retention policy integration.
+Phase E1: WP-09A Integration Testing
 """
+
 import pytest
-from datetime import datetime, timedelta
+import tempfile
+import shutil
 from pathlib import Path
-
-
-# TODO: Import actual retention policy when WP-09C integrated
-# from app.services.backup.retention import RetentionPolicy, BackupClassification
-
-
-@pytest.mark.skip(reason="Requires WP-09C retention policy integration")
-class TestRetentionPolicyClassification:
-    """Test backup classification (daily/weekly/monthly)."""
-
-    def test_classify_daily_backups(self):
-        """Test that recent backups are classified as daily.
-
-        Retention policy: Keep 14 daily backups
-        TODO: Create 20 backups over 20 days, verify last 14 kept as daily
-        """
-        pass
-
-    def test_classify_weekly_backups(self):
-        """Test that weekly backups are identified correctly.
-
-        Retention policy: Keep 8 weekly backups (Sunday backups)
-        TODO: Create backups across 12 weeks, verify 8 weekly kept
-        """
-        pass
-
-    def test_classify_monthly_backups(self):
-        """Test that monthly backups are identified correctly.
-
-        Retention policy: Keep 6 monthly backups (first Sunday)
-        TODO: Create backups across 10 months, verify 6 monthly kept
-        """
-        pass
-
-    def test_classify_mixed_backup_set(self):
-        """Test classification with realistic mixed backup set.
-
-        TODO: Create realistic set:
-        - Daily backups for last 2 weeks
-        - Weekly backups for last 2 months
-        - Monthly backups for last 6 months
-        Verify correct classification
-        """
-        pass
-
-
-@pytest.mark.skip(reason="Requires WP-09C retention policy integration")
-class TestRetentionPolicyPruning:
-    """Test pruning decisions based on retention policy."""
-
-    def test_prune_old_daily_backups(self):
-        """Test that daily backups older than 14 days are pruned.
-
-        TODO: Create 20 daily backups, verify oldest 6 marked for pruning
-        """
-        pass
-
-    def test_keep_weekly_backups(self):
-        """Test that weekly backups are kept beyond daily retention.
-
-        TODO: Create daily+weekly backups, verify weekly kept after
-        daily pruning threshold
-        """
-        pass
-
-    def test_keep_monthly_backups(self):
-        """Test that monthly backups are kept beyond weekly retention.
-
-        TODO: Create daily+weekly+monthly backups, verify monthly kept
-        after weekly pruning threshold
-        """
-        pass
-
-    def test_prune_excess_weekly_backups(self):
-        """Test that excess weekly backups beyond 8 are pruned.
-
-        TODO: Create 12 weeks of backups, verify only 8 weekly kept
-        """
-        pass
-
-    def test_prune_excess_monthly_backups(self):
-        """Test that excess monthly backups beyond 6 are pruned.
-
-        TODO: Create 10 months of backups, verify only 6 monthly kept
-        """
-        pass
-
-
-@pytest.mark.skip(reason="Requires WP-09C catalog integration")
-class TestRetentionWithCatalog:
-    """Test retention policy interaction with backup catalog."""
-
-    def test_catalog_marks_backups_for_deletion(self):
-        """Test that catalog marks backups for deletion.
-
-        TODO: Run retention policy, verify catalog updated with
-        deletion markers
-        """
-        pass
-
-    def test_pruned_backups_removed_from_disk(self):
-        """Test that pruned backups are actually deleted.
-
-        TODO: Run retention policy, verify marked backups deleted
-        from disk
-        """
-        pass
-
-    def test_catalog_updated_after_pruning(self):
-        """Test that catalog is updated after pruning.
-
-        TODO: Prune backups, verify catalog no longer lists them
-        """
-        pass
-
-    def test_pruning_preserves_catalog_integrity(self):
-        """Test that pruning maintains catalog integrity.
-
-        TODO: Prune backups, verify catalog remains valid and consistent
-        """
-        pass
-
-
-@pytest.mark.skip(reason="Requires WP-09C retention policy integration")
-class TestRetentionPolicyEdgeCases:
-    """Test retention policy edge cases."""
-
-    def test_retention_with_gaps_in_backups(self):
-        """Test retention when backups have gaps.
-
-        TODO: Create backups with missing days/weeks, verify
-        retention handles gaps correctly
-        """
-        pass
-
-    def test_retention_with_failed_backups(self):
-        """Test retention excludes failed backups.
-
-        TODO: Create mix of successful and failed backups, verify
-        retention only considers successful ones
-        """
-        pass
-
-    def test_retention_on_monday_as_weekly(self):
-        """Test that if no Sunday backup, Monday can be weekly.
-
-        TODO: Create backups without Sunday, verify Monday promoted
-        """
-        pass
-
-    def test_retention_with_manual_backups(self):
-        """Test retention handles manual (non-scheduled) backups.
-
-        TODO: Create mix of scheduled and manual backups, verify
-        retention treats them appropriately
-        """
-        pass
-
-    def test_retention_first_month_handling(self):
-        """Test retention during first month of operation.
-
-        TODO: Simulate first month, verify no monthly backups pruned
-        yet
-        """
-        pass
-
-
-@pytest.mark.skip(reason="Requires WP-09C retention policy integration")
-class TestRetentionPolicyConfiguration:
-    """Test retention policy configuration options."""
-
-    def test_configure_daily_retention_count(self):
-        """Test configuring daily retention count.
-
-        TODO: Test changing from 14 to other values (7, 30, etc.)
-        """
-        pass
-
-    def test_configure_weekly_retention_count(self):
-        """Test configuring weekly retention count.
-
-        TODO: Test changing from 8 to other values (4, 12, etc.)
-        """
-        pass
-
-    def test_configure_monthly_retention_count(self):
-        """Test configuring monthly retention count.
-
-        TODO: Test changing from 6 to other values (3, 12, etc.)
-        """
-        pass
-
-    def test_disable_automatic_pruning(self):
-        """Test disabling automatic pruning.
-
-        TODO: Verify backups accumulate when pruning disabled
-        """
-        pass
-
-
-@pytest.mark.skip(reason="Requires WP-09C retention policy integration")
-class TestRetentionPolicyPerformance:
-    """Test retention policy performance with large catalog."""
-
-    def test_retention_decision_with_100_backups(self):
-        """Test retention decision time with 100 backups.
-
-        TODO: Create catalog with 100 entries, measure decision time
-        Target: < 1 second
-        """
-        pass
-
-    def test_retention_decision_with_500_backups(self):
-        """Test retention decision time with 500 backups.
-
-        TODO: Create catalog with 500 entries, measure decision time
-        Target: < 5 seconds
-        """
-        pass
-
-    def test_pruning_performance(self):
-        """Test pruning operation performance.
-
-        TODO: Prune 50 backups, measure time
-        Target: < 10 seconds
-        """
-        pass
-
-
-@pytest.mark.skip(reason="Integration test placeholder")
-class TestRetentionPolicyScenarios:
-    """Test realistic retention policy scenarios."""
-
-    def test_six_months_operation(self):
-        """Test retention after 6 months of daily backups.
-
-        Expected result:
-        - 14 daily backups (last 2 weeks)
-        - 8 weekly backups (last 2 months)
-        - 4 monthly backups (months 3-6)
-        Total: ~26 backups retained
-
-        TODO: Simulate 6 months, verify retention
-        """
-        pass
-
-    def test_one_year_operation(self):
-        """Test retention after 1 year of daily backups.
-
-        Expected result:
-        - 14 daily backups (last 2 weeks)
-        - 8 weekly backups (weeks 3-10)
-        - 6 monthly backups (months 4-9)
-        Total: ~28 backups retained
-
-        TODO: Simulate 1 year, verify retention
-        """
-        pass
-
-    def test_missed_backups_dont_break_retention(self):
-        """Test retention with sporadic backup failures.
-
-        TODO: Create backups with 10% failure rate, verify retention
-        still maintains proper coverage
-        """
-        pass
-
-
-# Helper functions for retention testing (implement when WP-09C available)
-
-def create_test_catalog(backup_dates: list[datetime]) -> dict:
-    """Helper to create test catalog with specific backup dates.
-
-    Args:
-        backup_dates: List of datetime objects for backups
-
-    Returns:
-        Mock catalog dictionary
-
-    TODO: Implement when WP-09C available
-    """
-    raise NotImplementedError("Requires WP-09C integration")
-
-
-def apply_retention_policy(catalog: dict) -> tuple[list, list]:
-    """Helper to apply retention policy to catalog.
-
-    Args:
-        catalog: Backup catalog
-
-    Returns:
-        (backups_to_keep, backups_to_prune)
-
-    TODO: Implement when WP-09C available
-    """
-    raise NotImplementedError("Requires WP-09C integration")
-
-
-def verify_retention_coverage(kept_backups: list) -> dict:
-    """Helper to verify retention provides adequate coverage.
-
-    Args:
-        kept_backups: List of backups being kept
-
-    Returns:
-        Dictionary with coverage statistics
-
-    TODO: Implement when WP-09C available
-    """
-    raise NotImplementedError("Requires WP-09C integration")
-
-
-# Example retention policy configuration for testing
-EXAMPLE_RETENTION_POLICY = {
-    "daily_count": 14,  # Keep 14 daily backups
-    "weekly_count": 8,   # Keep 8 weekly backups (Sundays)
-    "monthly_count": 6,  # Keep 6 monthly backups (first Sunday)
-    "weekly_day": "Sunday",  # Day for weekly backups
-    "monthly_day": "Sunday",  # Day for monthly backups
-    "auto_prune": True,  # Automatically prune old backups
-}
+from datetime import datetime, timezone, timedelta
+from unittest.mock import patch, Mock
+
+from app.services.backup.catalog import BackupCatalogService
+from app.services.backup.retention import (
+    RetentionPolicy,
+    apply_retention_policy,
+    format_retention_report
+)
+
+
+class TestRetentionPolicyIntegration:
+    """Integration tests for retention policy with catalog."""
+
+    @pytest.fixture
+    def temp_dir(self):
+        """Create temporary directory."""
+        temp_dir = tempfile.mkdtemp(prefix="retention_integration_")
+        yield Path(temp_dir)
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+    @pytest.fixture
+    def catalog(self, temp_dir):
+        """Create catalog service."""
+        catalog_path = temp_dir / "backup-catalog.db"
+        return BackupCatalogService(catalog_path=catalog_path)
+
+    def create_backup_record(self, backup_id: str, days_ago: int, temp_dir: Path):
+        """Create a backup record for testing."""
+        created_at = datetime.now(timezone.utc) - timedelta(days=days_ago)
+        archive_path = temp_dir / f"{backup_id}.archive"
+
+        # Create dummy archive file
+        archive_path.write_bytes(b"dummy archive data")
+
+        return {
+            'backup_id': backup_id,
+            'archive_path': str(archive_path),
+            'created_at': created_at.isoformat(),
+            'plaintext_size': 1024 * 1024,
+            'archive_size': 2048,
+            'plaintext_sha256': 'abc123def456',
+            'manifest': {'version': '2.0.0'}
+        }
+
+    def test_retention_with_catalog_integration(self, catalog, temp_dir):
+        """Test retention policy integrated with catalog."""
+        # Create 20 backups over 30 days
+        for i in range(20):
+            record = self.create_backup_record(f"backup-{i:03d}", i, temp_dir)
+            catalog.add_backup(**record)
+
+        # Get all backups
+        all_backups = catalog.list_backups()
+        assert len(all_backups) == 20
+
+        # Apply retention policy (14 daily + 8 weekly + 6 monthly)
+        policy = RetentionPolicy(
+            daily_count=14,
+            weekly_count=8,
+            monthly_count=6
+        )
+
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+
+        # Should keep some, delete some
+        assert len(to_keep) > 0
+        assert len(to_delete) > 0
+        assert len(to_keep) + len(to_delete) == 20
+
+    def test_retention_buckets_correctly(self, catalog, temp_dir):
+        """Test that retention buckets backups correctly."""
+        # Create backups:
+        # - 10 daily (last 10 days)
+        # - 4 weekly (10, 17, 24, 31 days ago)
+        # - 2 monthly (60, 90 days ago)
+
+        backup_ages = [
+            # Daily
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+            # Weekly
+            10, 17, 24, 31,
+            # Monthly
+            60, 90
+        ]
+
+        for i, days_ago in enumerate(backup_ages):
+            record = self.create_backup_record(f"backup-{i:03d}", days_ago, temp_dir)
+            catalog.add_backup(**record)
+
+        all_backups = catalog.list_backups()
+
+        policy = RetentionPolicy(
+            daily_count=14,
+            weekly_count=8,
+            monthly_count=6
+        )
+
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+
+        # All recent backups should be kept (within limits)
+        assert len(to_keep) >= 10  # At least all daily
+
+    def test_prune_after_successful_backup(self, catalog, temp_dir):
+        """Test pruning after a successful backup."""
+        # Create many old backups
+        for i in range(30):
+            record = self.create_backup_record(f"backup-old-{i:03d}", 30 + i, temp_dir)
+            catalog.add_backup(**record)
+
+        # Simulate new successful backup
+        new_record = self.create_backup_record("backup-new-000", 0, temp_dir)
+        catalog.add_backup(**new_record)
+
+        # Apply retention
+        all_backups = catalog.list_backups()
+        policy = RetentionPolicy(
+            daily_count=14,
+            weekly_count=8,
+            monthly_count=6
+        )
+
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+
+        # Should delete excess old backups
+        assert len(to_delete) > 0
+
+        # New backup should be in keep list
+        new_backup_ids = [b['backup_id'] for b in to_keep]
+        assert "backup-new-000" in new_backup_ids
+
+    def test_retention_respects_policy_limits(self, catalog, temp_dir):
+        """Test that retention respects policy limits."""
+        # Create 100 daily backups
+        for i in range(100):
+            record = self.create_backup_record(f"backup-{i:03d}", i, temp_dir)
+            catalog.add_backup(**record)
+
+        policy = RetentionPolicy(
+            daily_count=14,
+            weekly_count=8,
+            monthly_count=6
+        )
+
+        all_backups = catalog.list_backups()
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+
+        # Should keep at most 14 daily + 8 weekly + 6 monthly = 28
+        # (may be less if backups don't span enough time)
+        assert len(to_keep) <= 28
+
+    def test_retention_report_generation(self, catalog, temp_dir):
+        """Test retention report generation."""
+        # Create backups
+        for i in range(20):
+            record = self.create_backup_record(f"backup-{i:03d}", i, temp_dir)
+            catalog.add_backup(**record)
+
+        all_backups = catalog.list_backups()
+        policy = RetentionPolicy(
+            daily_count=14,
+            weekly_count=8,
+            monthly_count=6
+        )
+
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+
+        # Generate report
+        report = format_retention_report(to_keep, to_delete, policy)
+
+        # Report should contain summary
+        assert 'total' in report.lower() or 'keep' in report.lower()
+        assert len(report) > 0
+
+    def test_physical_file_deletion(self, catalog, temp_dir):
+        """Test that retention can identify files for deletion."""
+        # Create backups with real files
+        backups = []
+        for i in range(10):
+            record = self.create_backup_record(f"backup-{i:03d}", 20 + i, temp_dir)
+            catalog.add_backup(**record)
+            backups.append(record)
+
+        # Verify files exist
+        for record in backups:
+            assert Path(record['archive_path']).exists()
+
+        # Apply retention
+        all_backups = catalog.list_backups()
+        policy = RetentionPolicy(
+            daily_count=5,
+            weekly_count=2,
+            monthly_count=1
+        )
+
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+
+        # Should have some to delete
+        if to_delete:
+            # Files marked for deletion should exist
+            for backup in to_delete:
+                archive_path = Path(backup['archive_path'])
+                assert archive_path.exists()
+
+                # Simulate deletion
+                archive_path.unlink()
+                assert not archive_path.exists()
+
+
+class TestRetentionEdgeCases:
+    """Test edge cases in retention policy."""
+
+    @pytest.fixture
+    def temp_dir(self):
+        """Create temporary directory."""
+        temp_dir = tempfile.mkdtemp(prefix="retention_edge_")
+        yield Path(temp_dir)
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+    @pytest.fixture
+    def catalog(self, temp_dir):
+        """Create catalog service."""
+        catalog_path = temp_dir / "backup-catalog.db"
+        return BackupCatalogService(catalog_path=catalog_path)
+
+    def test_empty_catalog(self, catalog):
+        """Test retention with empty catalog."""
+        policy = RetentionPolicy(
+            daily_count=14,
+            weekly_count=8,
+            monthly_count=6
+        )
+
+        all_backups = catalog.list_backups()
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+
+        assert len(to_keep) == 0
+        assert len(to_delete) == 0
+
+    def test_single_backup(self, catalog, temp_dir):
+        """Test retention with single backup."""
+        record = {
+            'backup_id': 'backup-001',
+            'archive_path': str(temp_dir / "backup-001.archive"),
+            'created_at': datetime.now(timezone.utc).isoformat(),
+            'plaintext_size': 1024,
+            'archive_size': 2048,
+            'plaintext_sha256': 'abc123',
+            'manifest': {}
+        }
+        catalog.add_backup(**record)
+
+        policy = RetentionPolicy(
+            daily_count=14,
+            weekly_count=8,
+            monthly_count=6
+        )
+
+        all_backups = catalog.list_backups()
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+
+        # Single backup should always be kept
+        assert len(to_keep) == 1
+        assert len(to_delete) == 0
+
+    def test_all_backups_same_day(self, catalog, temp_dir):
+        """Test retention when all backups are from same day."""
+        now = datetime.now(timezone.utc)
+
+        for i in range(5):
+            record = {
+                'backup_id': f'backup-{i:03d}',
+                'archive_path': str(temp_dir / f"backup-{i:03d}.archive"),
+                'created_at': now.isoformat(),
+                'plaintext_size': 1024,
+                'archive_size': 2048,
+                'plaintext_sha256': f'hash{i}',
+                'manifest': {}
+            }
+            catalog.add_backup(**record)
+
+        policy = RetentionPolicy(
+            daily_count=14,
+            weekly_count=8,
+            monthly_count=6
+        )
+
+        all_backups = catalog.list_backups()
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+
+        # Should keep most recent from same day
+        assert len(to_keep) >= 1
+
+    def test_very_old_backups(self, catalog, temp_dir):
+        """Test retention with very old backups."""
+        # Create backups from 2 years ago
+        for i in range(10):
+            created_at = datetime.now(timezone.utc) - timedelta(days=365 * 2 + i * 30)
+            record = {
+                'backup_id': f'backup-old-{i:03d}',
+                'archive_path': str(temp_dir / f"backup-old-{i:03d}.archive"),
+                'created_at': created_at.isoformat(),
+                'plaintext_size': 1024,
+                'archive_size': 2048,
+                'plaintext_sha256': f'hash{i}',
+                'manifest': {}
+            }
+            catalog.add_backup(**record)
+
+        policy = RetentionPolicy(
+            daily_count=14,
+            weekly_count=8,
+            monthly_count=6
+        )
+
+        all_backups = catalog.list_backups()
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+
+        # Very old backups should mostly be deleted
+        assert len(to_delete) > 0
+
+
+class TestRetentionPerformance:
+    """Test retention policy performance."""
+
+    @pytest.fixture
+    def temp_dir(self):
+        """Create temporary directory."""
+        temp_dir = tempfile.mkdtemp(prefix="retention_perf_")
+        yield Path(temp_dir)
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+    @pytest.fixture
+    def catalog(self, temp_dir):
+        """Create catalog service."""
+        catalog_path = temp_dir / "backup-catalog.db"
+        return BackupCatalogService(catalog_path=catalog_path)
+
+    def test_large_catalog_performance(self, catalog, temp_dir):
+        """Test retention with large catalog (500+ backups)."""
+        import time
+
+        # Create 500 backups
+        for i in range(500):
+            days_ago = i
+            created_at = datetime.now(timezone.utc) - timedelta(days=days_ago)
+            record = {
+                'backup_id': f'backup-{i:04d}',
+                'archive_path': str(temp_dir / f"backup-{i:04d}.archive"),
+                'created_at': created_at.isoformat(),
+                'plaintext_size': 1024,
+                'archive_size': 2048,
+                'plaintext_sha256': f'hash{i}',
+                'manifest': {}
+            }
+            catalog.add_backup(**record)
+
+        # Measure retention calculation time
+        policy = RetentionPolicy(
+            daily_count=14,
+            weekly_count=8,
+            monthly_count=6
+        )
+
+        all_backups = catalog.list_backups()
+
+        start = time.time()
+        to_keep, to_delete = apply_retention_policy(all_backups, policy)
+        elapsed = time.time() - start
+
+        # Should complete quickly even with 500 backups
+        assert elapsed < 1.0, f"Retention calculation took {elapsed:.3f}s (target: <1.0s)"
+
+        print(f"\nRetention calculation for 500 backups: {elapsed:.3f}s")
+        print(f"Keep: {len(to_keep)}, Delete: {len(to_delete)}")

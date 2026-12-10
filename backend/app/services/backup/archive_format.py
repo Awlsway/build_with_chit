@@ -1,7 +1,7 @@
 """Archive format constants and data structures for backup system.
 
 This module defines the encrypted archive format that must maintain compatibility
-with the existing D:\LAN backup system. Archives use SQLite containers with
+with the existing D:\\LAN backup system. Archives use SQLite containers with
 AES-256-GCM encryption and scrypt key derivation.
 
 Format Specification:
@@ -76,6 +76,7 @@ class GroupPresence:
             "accounts": {"present": self.accounts},
             "reviews": {"present": False},  # Legacy field, always false
             "documents": {"present": self.documents},
+            "supervision": {"present": self.supervision},
             "registry": {"present": self.registry},
             "outreach": {"present": self.outreach}
         }

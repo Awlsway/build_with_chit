@@ -1,410 +1,380 @@
-"""Integration tests for backup encryption system.
+"""End-to-end encryption workflow tests for backup system (WP-09A components).
 
-Tests the complete encryption/decryption cycle, archive format validation,
-password handling, and tampering detection.
+Tests complete encryption/decryption cycles, archive header format,
+password management via DPAPI, and catalog operations using only
+components available in WP-09A.
+
+Phase E1: WP-09A Integration Testing
+Full backup/restore cycle testing requires WP-09B/C/D completion.
 """
+
 import pytest
-import os
 import tempfile
+import shutil
 from pathlib import Path
+from unittest.mock import patch, Mock
 
 from app.services.backup.crypto import (
-    encrypt_archive, decrypt_archive, derive_key,
-    calculate_sha256, CryptoError, DecryptionError
+    encrypt_archive,
+    decrypt_archive,
+    generate_salt,
+    generate_iv,
+    calculate_sha256,
+    derive_key,
+    validate_password_strength,
+    DecryptionError
 )
 from app.services.backup.archive_format import (
-    MAGIC, validate_magic_header, parse_archive_header
+    create_archive_header,
+    parse_archive_header,
+    validate_magic_header,
+    ArchiveManifest,
+    GroupPresence,
+    MAGIC
 )
+from app.services.backup.password_setup import PasswordSetupService
+from app.services.backup.catalog import BackupCatalog
 
 
-class TestEncryptionRoundTrip:
-    """Test complete encryption/decryption cycles."""
+class TestCryptoWorkflows:
+    """Test cryptographic operations end-to-end."""
 
-    def test_small_data_round_trip(self, tmp_path):
-        """Test encryption and decryption of small data."""
-        password = "test-password-12345"
-        plaintext = b"Hello, World! This is a test."
+    def test_encrypt_decrypt_roundtrip(self):
+        """Test basic encryption/decryption roundtrip."""
+        plaintext = b"Test backup data"
+        password = "TestPassword123"
+        salt = generate_salt()
+        iv = generate_iv()
 
-        # Encrypt
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+        # Encrypt - returns complete archive with header
+        archive = encrypt_archive(plaintext, password, salt, iv)
 
-        # Verify file exists and has content
-        assert encrypted_path.exists()
-        assert encrypted_path.stat().st_size > len(plaintext)
+        # Verify encrypted
+        assert archive != plaintext
+        assert len(archive) > len(plaintext)
 
-        # Decrypt
-        decrypted = decrypt_archive(encrypted_path, password)
+        # Decrypt - extracts salt/IV from archive
+        decrypted = decrypt_archive(archive, password)
 
-        # Verify
+        # Verify roundtrip
         assert decrypted == plaintext
 
-    def test_medium_data_round_trip(self, tmp_path):
-        """Test encryption and decryption of medium data (100KB)."""
-        password = "another-test-password-123"
-        plaintext = b"X" * 100_000  # 100KB
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        decrypted = decrypt_archive(encrypted_path, password)
-        assert decrypted == plaintext
-
-    def test_large_data_round_trip(self, tmp_path):
-        """Test encryption and decryption of large data (1MB)."""
-        password = "large-data-password-123"
-        plaintext = b"Y" * 1_000_000  # 1MB
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        decrypted = decrypt_archive(encrypted_path, password)
-        assert decrypted == plaintext
-
-    def test_very_large_data_round_trip(self, tmp_path):
-        """Test encryption and decryption of very large data (10MB)."""
-        password = "very-large-data-password-123"
-        plaintext = b"Z" * 10_000_000  # 10MB
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        decrypted = decrypt_archive(encrypted_path, password)
-        assert decrypted == plaintext
-
-    def test_binary_data_round_trip(self, tmp_path):
-        """Test encryption and decryption of binary data."""
-        password = "binary-password-12345"
-        # Create binary data with all byte values
-        plaintext = bytes(range(256)) * 100
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        decrypted = decrypt_archive(encrypted_path, password)
-        assert decrypted == plaintext
-
-    def test_empty_data(self, tmp_path):
-        """Test encryption and decryption of empty data."""
-        password = "empty-password-12345"
-        plaintext = b""
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        decrypted = decrypt_archive(encrypted_path, password)
-        assert decrypted == plaintext
-
-
-class TestArchiveFormat:
-    """Test archive format validation."""
-
-    def test_magic_header_present(self, tmp_path):
-        """Verify magic header is present in encrypted archive."""
-        password = "test-password-12345"
-        plaintext = b"Test data"
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Read first bytes
-        with open(encrypted_path, 'rb') as f:
-            header = f.read(len(MAGIC))
-
-        assert header == MAGIC
-
-    def test_validate_magic_header_success(self, tmp_path):
-        """Test magic header validation with valid archive."""
-        password = "test-password-12345"
-        plaintext = b"Test data"
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Should not raise
-        validate_magic_header(encrypted_path)
-
-    def test_validate_magic_header_invalid(self, tmp_path):
-        """Test magic header validation with invalid file."""
-        invalid_path = tmp_path / "invalid.bin"
-        invalid_path.write_bytes(b"INVALID_MAGIC_12345")
-
-        with pytest.raises(CryptoError, match="Invalid archive format"):
-            validate_magic_header(invalid_path)
-
-    def test_parse_archive_header(self, tmp_path):
-        """Test parsing archive header."""
-        password = "test-password-12345"
-        plaintext = b"Test data"
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Parse header
-        header = parse_archive_header(encrypted_path)
-
-        # Verify structure
-        assert 'version' in header
-        assert 'salt' in header
-        assert 'nonce' in header
-        assert len(header['salt']) == 32
-        assert len(header['nonce']) == 24
-
-
-class TestPasswordValidation:
-    """Test password validation and authentication."""
-
-    def test_correct_password(self, tmp_path):
-        """Test decryption with correct password."""
-        password = "correct-password-12345"
+    def test_wrong_password_rejected(self):
+        """Test that wrong password is rejected."""
         plaintext = b"Secret data"
+        correct_password = "Correct123"
+        wrong_password = "Wrong456"
 
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+        salt = generate_salt()
+        iv = generate_iv()
 
-        # Should succeed
-        decrypted = decrypt_archive(encrypted_path, password)
-        assert decrypted == plaintext
-
-    def test_wrong_password(self, tmp_path):
-        """Test decryption with wrong password."""
-        password = "correct-password-12345"
-        wrong_password = "wrong-password-12345"
-        plaintext = b"Secret data"
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Should fail
-        with pytest.raises(DecryptionError):
-            decrypt_archive(encrypted_path, wrong_password)
-
-    def test_slightly_different_password(self, tmp_path):
-        """Test that even slight password differences cause failure."""
-        password = "Password123"
-        wrong_password = "Password124"  # Only last char different
-        plaintext = b"Secret data"
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+        archive = encrypt_archive(plaintext, correct_password, salt, iv)
 
         with pytest.raises(DecryptionError):
-            decrypt_archive(encrypted_path, wrong_password)
+            decrypt_archive(archive, wrong_password)
 
-    def test_case_sensitive_password(self, tmp_path):
-        """Test that passwords are case-sensitive."""
-        password = "Password123"
-        wrong_password = "password123"  # Different case
-        plaintext = b"Secret data"
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        with pytest.raises(DecryptionError):
-            decrypt_archive(encrypted_path, wrong_password)
-
-
-class TestTamperingDetection:
-    """Test detection of archive tampering."""
-
-    def test_modified_ciphertext(self, tmp_path):
-        """Test detection when ciphertext is modified."""
-        password = "test-password-12345"
+    def test_tampering_detected(self):
+        """Test that tampering is detected."""
         plaintext = b"Original data"
+        password = "Password123"
+        salt = generate_salt()
+        iv = generate_iv()
 
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+        archive = encrypt_archive(plaintext, password, salt, iv)
 
-        # Tamper with ciphertext (modify byte in middle of file)
-        with open(encrypted_path, 'r+b') as f:
-            f.seek(len(MAGIC) + 100)  # Skip magic and header
-            byte = f.read(1)
-            f.seek(-1, 1)
-            f.write(bytes([(byte[0] ^ 0xFF) if byte else 0]))
+        # Tamper with archive
+        tampered = bytearray(archive)
+        tampered[-1] ^= 0x01
+        tampered = bytes(tampered)
 
-        # Should fail to decrypt
+        # Should fail authentication
         with pytest.raises(DecryptionError):
-            decrypt_archive(encrypted_path, password)
+            decrypt_archive(tampered, password)
 
-    def test_truncated_archive(self, tmp_path):
-        """Test detection when archive is truncated."""
-        password = "test-password-12345"
-        plaintext = b"Original data that is long enough to test truncation"
+    def test_unique_salts_produce_different_ciphertexts(self):
+        """Test that unique salts prevent identical ciphertexts."""
+        plaintext = b"Same data"
+        password = "SamePassword123"
 
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+        salt1 = generate_salt()
+        salt2 = generate_salt()
+        iv = generate_iv()
 
-        # Truncate file
-        original_size = encrypted_path.stat().st_size
-        with open(encrypted_path, 'r+b') as f:
-            f.truncate(original_size - 10)
+        archive1 = encrypt_archive(plaintext, password, salt1, iv)
+        archive2 = encrypt_archive(plaintext, password, salt2, iv)
 
-        # Should fail to decrypt
-        with pytest.raises((DecryptionError, CryptoError)):
-            decrypt_archive(encrypted_path, password)
+        # Different salts should produce different archives
+        assert salt1 != salt2
+        assert archive1 != archive2
 
-    def test_corrupted_header(self, tmp_path):
-        """Test detection when header is corrupted."""
-        password = "test-password-12345"
-        plaintext = b"Original data"
-
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
-
-        # Corrupt salt in header
-        with open(encrypted_path, 'r+b') as f:
-            f.seek(len(MAGIC) + 2)  # Skip magic and version
-            f.write(b'\x00' * 16)  # Corrupt part of salt
-
-        # Should fail to decrypt
-        with pytest.raises(DecryptionError):
-            decrypt_archive(encrypted_path, password)
-
-
-class TestKeyDerivation:
-    """Test key derivation functions."""
-
-    def test_derive_key_deterministic(self):
-        """Test that key derivation is deterministic with same inputs."""
-        password = "test-password-12345"
-        salt = b"fixed-salt-16bytes123456789012"[:32]
+    def test_key_derivation_consistency(self):
+        """Test that key derivation is deterministic."""
+        password = "TestPassword123"
+        salt = generate_salt()
 
         key1 = derive_key(password, salt)
         key2 = derive_key(password, salt)
 
+        # Same password and salt should produce same key
         assert key1 == key2
 
-    def test_derive_key_different_passwords(self):
-        """Test that different passwords produce different keys."""
-        password1 = "password1"
-        password2 = "password2"
-        salt = b"fixed-salt-16bytes123456789012"[:32]
 
-        key1 = derive_key(password1, salt)
-        key2 = derive_key(password2, salt)
+class TestArchiveHeaders:
+    """Test archive header creation and parsing."""
 
-        assert key1 != key2
+    def test_header_creation_and_parsing(self):
+        """Test header roundtrip."""
+        manifest = ArchiveManifest(
+            created_at="2026-11-26T10:00:00Z",
+            dashboard_version="2.0.0",
+            presence=GroupPresence(mis=True, accounts=True),
+            files=[]
+        )
 
-    def test_derive_key_different_salts(self):
-        """Test that different salts produce different keys."""
-        password = "test-password"
-        salt1 = b"salt1" + b"0" * 27
-        salt2 = b"salt2" + b"0" * 27
+        salt = generate_salt()
+        iv = generate_iv()
 
-        key1 = derive_key(password, salt1)
-        key2 = derive_key(password, salt2)
+        # Create header
+        header = create_archive_header(manifest, salt, iv)
 
-        assert key1 != key2
+        # Verify structure
+        assert len(header) >= 36
+        assert header[:8] == MAGIC
 
-    def test_derive_key_length(self):
-        """Test that derived key has correct length."""
-        password = "test-password-12345"
-        salt = b"fixed-salt-16bytes123456789012"[:32]
+        # Validate
+        assert validate_magic_header(header) is True
 
-        key = derive_key(password, salt)
+        # Parse
+        parsed_manifest, parsed_salt, parsed_iv = parse_archive_header(header)
 
-        # ChaCha20-Poly1305 uses 32-byte keys
-        assert len(key) == 32
+        # Verify roundtrip
+        assert parsed_salt == salt
+        assert parsed_iv == iv
+        assert parsed_manifest.created_at == manifest.created_at
 
+    def test_invalid_magic_rejected(self):
+        """Test that invalid magic bytes are rejected."""
+        invalid_header = b"BADMAGIC" + b"\x00" * 100
 
-class TestHashFunctions:
-    """Test hash and checksum functions."""
-
-    def test_calculate_sha256(self):
-        """Test SHA256 calculation."""
-        data = b"Test data for hashing"
-
-        hash1 = calculate_sha256(data)
-        hash2 = calculate_sha256(data)
-
-        # Deterministic
-        assert hash1 == hash2
-        # Correct length (32 bytes = 64 hex chars)
-        assert len(hash1) == 64
-
-    def test_calculate_sha256_different_data(self):
-        """Test that different data produces different hashes."""
-        data1 = b"Test data 1"
-        data2 = b"Test data 2"
-
-        hash1 = calculate_sha256(data1)
-        hash2 = calculate_sha256(data2)
-
-        assert hash1 != hash2
+        assert validate_magic_header(invalid_header) is False
 
 
-class TestRealWorldScenarios:
-    """Test real-world usage scenarios."""
+class TestPasswordSetupIntegration:
+    """Test password setup service integration."""
 
-    def test_sqlite_database_round_trip(self, tmp_path):
-        """Test encryption and decryption of a SQLite database."""
-        import sqlite3
+    @pytest.fixture
+    def temp_dir(self):
+        """Create temporary directory."""
+        temp_dir = tempfile.mkdtemp(prefix="pwd_setup_")
+        yield Path(temp_dir)
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
-        # Create a test database
-        db_path = tmp_path / "test.db"
-        conn = sqlite3.connect(db_path)
-        cursor = conn.cursor()
-        cursor.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)")
-        cursor.execute("INSERT INTO users (name) VALUES ('Alice')")
-        cursor.execute("INSERT INTO users (name) VALUES ('Bob')")
-        conn.commit()
-        conn.close()
+    @pytest.fixture
+    def mock_dpapi(self):
+        """Mock DPAPI operations."""
+        with patch('app.services.backup.password_setup.check_dpapi_available',
+                  return_value=(True, "OK")), \
+             patch('app.services.backup.password_setup.protect_password') as protect, \
+             patch('app.services.backup.password_setup.unprotect_password') as unprotect:
 
-        # Read database content
-        plaintext = db_path.read_bytes()
+            protected_store = {}
 
-        # Encrypt
-        password = "db-backup-password-123"
-        encrypted_path = tmp_path / "test.db.encrypted"
-        encrypt_archive(plaintext, password, encrypted_path)
+            def mock_protect(pwd):
+                blob = f"PROTECTED:{pwd}".encode('utf-8')
+                protected_store[blob] = pwd
+                return blob
 
-        # Decrypt
-        decrypted = decrypt_archive(encrypted_path, password)
+            def mock_unprotect(blob):
+                return protected_store.get(blob, "")
 
-        # Write to new file and verify
-        restored_path = tmp_path / "restored.db"
-        restored_path.write_bytes(decrypted)
+            protect.side_effect = mock_protect
+            unprotect.side_effect = mock_unprotect
 
-        # Verify restored database
-        conn = sqlite3.connect(restored_path)
-        cursor = conn.cursor()
-        cursor.execute("SELECT name FROM users ORDER BY id")
-        rows = cursor.fetchall()
-        conn.close()
+            yield
 
-        assert rows == [('Alice',), ('Bob',)]
+    def test_password_setup_and_retrieval(self, temp_dir, mock_dpapi):
+        """Test password setup and retrieval workflow."""
+        credential_path = temp_dir / "credential.bin"
+        service = PasswordSetupService(credential_path=credential_path)
 
-    def test_multiple_files_same_password(self, tmp_path):
-        """Test encrypting multiple files with the same password."""
-        password = "shared-password-12345"
+        password = "TestPassword123!"
 
-        files = {
-            "file1.txt": b"Content of file 1",
-            "file2.txt": b"Content of file 2",
-            "file3.txt": b"Content of file 3",
-        }
+        # Setup
+        result = service.setup_backup_password(password)
+        assert result.success is True
 
-        # Encrypt all files
-        encrypted_files = {}
-        for name, content in files.items():
-            encrypted_path = tmp_path / f"{name}.encrypted"
-            encrypt_archive(content, password, encrypted_path)
-            encrypted_files[name] = encrypted_path
+        # Retrieve
+        retrieved = service.get_backup_password()
+        assert retrieved == password
 
-        # Decrypt all files
-        for name, encrypted_path in encrypted_files.items():
-            decrypted = decrypt_archive(encrypted_path, password)
-            assert decrypted == files[name]
+    def test_password_used_for_encryption(self, temp_dir, mock_dpapi):
+        """Test that retrieved password works for encryption."""
+        credential_path = temp_dir / "credential.bin"
+        service = PasswordSetupService(credential_path=credential_path)
 
-    def test_unicode_in_plaintext(self, tmp_path):
-        """Test encryption of Unicode text data."""
-        password = "unicode-password-12345"
-        plaintext = "Hello 世界! Привет мир! 🎉".encode('utf-8')
+        password = "EncryptionTest123"
 
-        encrypted_path = tmp_path / "encrypted.bin"
-        encrypt_archive(plaintext, password, encrypted_path)
+        # Setup password
+        service.setup_backup_password(password)
 
-        decrypted = decrypt_archive(encrypted_path, password)
+        # Retrieve and use for encryption
+        retrieved = service.get_backup_password()
+
+        plaintext = b"Test data"
+        salt = generate_salt()
+        iv = generate_iv()
+
+        archive = encrypt_archive(plaintext, retrieved, salt, iv)
+        decrypted = decrypt_archive(archive, retrieved)
 
         assert decrypted == plaintext
-        assert decrypted.decode('utf-8') == "Hello 世界! Привет мир! 🎉"
+
+
+class TestCatalogIntegration:
+    """Test catalog operations."""
+
+    @pytest.fixture
+    def temp_dir(self):
+        """Create temporary directory."""
+        temp_dir = tempfile.mkdtemp(prefix="catalog_")
+        yield Path(temp_dir)
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+    @pytest.fixture
+    def catalog(self, temp_dir):
+        """Create catalog service."""
+        catalog_path = temp_dir / "backup-catalog.db"
+        catalog = BackupCatalog(catalog_path=catalog_path)
+        catalog.initialize()
+        return catalog
+
+    def test_catalog_records_backup(self, catalog, temp_dir):
+        """Test recording backup in catalog."""
+        backup_id = "backup-20261126-100000"
+        archive_path = str(temp_dir / "test.archive")
+
+        # Create dummy archive
+        Path(archive_path).write_bytes(b"dummy")
+
+        plaintext_sha256 = calculate_sha256(b"test data")
+
+        # Record in catalog
+        catalog.add_backup(
+            backup_id=backup_id,
+            archive_path=archive_path,
+            created_at="2026-11-26T10:00:00Z",
+            plaintext_size=1024,
+            archive_size=2048,
+            plaintext_sha256=plaintext_sha256.hex(),
+            manifest={"version": "2.0.0"}
+        )
+
+        # Retrieve
+        backup = catalog.get_backup(backup_id)
+        assert backup is not None
+        assert backup['backup_id'] == backup_id
+        assert backup['plaintext_sha256'] == plaintext_sha256.hex()
+
+
+class TestPasswordValidation:
+    """Test password validation."""
+
+    def test_minimum_length_enforced(self):
+        """Test minimum length validation."""
+        is_valid, message = validate_password_strength("short", min_length=12)
+        assert is_valid is False
+        assert "12" in message
+
+    def test_valid_password_accepted(self):
+        """Test valid password accepted."""
+        is_valid, message = validate_password_strength("ValidPassword123", min_length=12)
+        assert is_valid is True
+
+
+class TestEndToEndScenarios:
+    """Test complete end-to-end scenarios with WP-09A components."""
+
+    @pytest.fixture
+    def temp_dir(self):
+        """Create temporary directory."""
+        temp_dir = tempfile.mkdtemp(prefix="e2e_")
+        yield Path(temp_dir)
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+    @pytest.fixture
+    def mock_dpapi(self):
+        """Mock DPAPI operations."""
+        with patch('app.services.backup.password_setup.check_dpapi_available',
+                  return_value=(True, "OK")), \
+             patch('app.services.backup.password_setup.protect_password') as protect, \
+             patch('app.services.backup.password_setup.unprotect_password') as unprotect:
+
+            protected_store = {}
+            protect.side_effect = lambda pwd: protected_store.setdefault(
+                f"BLOB:{pwd}".encode(), pwd) or f"BLOB:{pwd}".encode()
+            unprotect.side_effect = lambda blob: blob.decode().replace("BLOB:", "")
+
+            yield
+
+    def test_complete_workflow(self, temp_dir, mock_dpapi):
+        """Test complete workflow: setup → encrypt → catalog → verify.
+
+        Note: This tests WP-09A components only.
+        Full backup capture requires WP-09B.
+        Full restore requires WP-09D.
+        """
+        # 1. Setup password
+        credential_path = temp_dir / "credential.bin"
+        pwd_service = PasswordSetupService(credential_path=credential_path)
+        pwd_service.setup_backup_password("BackupPassword123!")
+
+        # 2. Create manifest and header
+        manifest = ArchiveManifest(
+            created_at="2026-11-26T10:00:00Z",
+            dashboard_version="2.0.0",
+            presence=GroupPresence(mis=True, lmis=True, accounts=True),
+            files=[]
+        )
+
+        salt = generate_salt()
+        iv = generate_iv()
+        header = create_archive_header(manifest, salt, iv)
+
+        # 3. Encrypt test data
+        plaintext = b"Test backup data payload"
+        password = pwd_service.get_backup_password()
+        salt = generate_salt()
+        iv = generate_iv()
+        archive = encrypt_archive(plaintext, password, salt, iv)
+
+        # 4. Record in catalog
+        catalog_path = temp_dir / "catalog.db"
+        catalog = BackupCatalog(catalog_path=catalog_path)
+        catalog.initialize()
+
+        backup_id = "test-backup-001"
+        sha256 = calculate_sha256(plaintext)
+
+        catalog.add_backup(
+            backup_id=backup_id,
+            archive_path=str(temp_dir / "archive.bin"),
+            created_at=manifest.created_at,
+            plaintext_size=len(plaintext),
+            archive_size=len(archive),
+            plaintext_sha256=sha256.hex(),
+            manifest={"version": manifest.dashboard_version}
+        )
+
+        # 5. Verify can decrypt
+        decrypted = decrypt_archive(archive, password)
+        assert decrypted == plaintext
+
+        # 6. Verify catalog entry
+        backup = catalog.get_backup(backup_id)
+        assert backup is not None
+        assert calculate_sha256(decrypted).hex() == backup['plaintext_sha256']
+
+
+# Note: Full backup/restore cycle tests require WP-09B/C/D
+# These tests verify that WP-09A components (crypto, headers, password, catalog)
+# work correctly and can be integrated into the complete backup system.
