@@ -46,7 +46,7 @@ from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChang
 # Phase 9: Backup system imports
 from .api.backup_setup import router as backup_setup_router
 from .api.backup_operations import router as backup_operations_router
-from .middleware.backup_barrier import BackupBarrierMiddleware
+from .middleware.backup_barrier import BackupWriteBarrierMiddleware
 from .services.backup.scheduler import BackupScheduler
 
 logger = get_logger(__name__)
@@ -96,7 +96,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     )
 
     # Phase 9: Add backup write barrier middleware
-    app.add_middleware(BackupBarrierMiddleware)
+    app.add_middleware(BackupWriteBarrierMiddleware)
 
     # Log configuration (secrets redacted)
     log_config_loaded(logger, {

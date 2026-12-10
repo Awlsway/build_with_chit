@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from typing import Optional
 import logging
 
-from app.core.auth import get_current_user, require_admin
+from app.core.guards import get_current_user, require_admin
 from app.services.backup.password_setup import (
     PasswordSetupService,
     PasswordSetupError,
