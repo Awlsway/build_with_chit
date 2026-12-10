@@ -43,6 +43,11 @@ from .services.data_sources import get_data_loader, get_state_manager
 from .services.documents import init_documents_storage
 from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
 
+# Phase 9: Backup system imports
+from .api.backup_setup import router as backup_setup_router
+from .api.backup_operations import router as backup_operations_router
+from .middleware.backup_barrier import BackupBarrierMiddleware
+from .services.backup.scheduler import BackupScheduler
 
 logger = get_logger(__name__)
 COOKIE = 'lan_session'
@@ -89,6 +94,9 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Phase 9: Add backup write barrier middleware
+    app.add_middleware(BackupBarrierMiddleware)
 
     # Log configuration (secrets redacted)
     log_config_loaded(logger, {
@@ -161,6 +169,32 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
                 logger.warning(f'Startup: Load not started - {e}')
         else:
             logger.info('Startup: No data sources configured - skipping load')
+
+    @app.on_event('startup')
+    async def startup_backup_scheduler():
+        """Initialize and start the backup scheduler.
+
+        Phase 9: Backup system scheduler for daily automated backups.
+        """
+        try:
+            scheduler = BackupScheduler.get_instance()
+            scheduler.start()
+            logger.info('Backup scheduler started successfully')
+        except Exception as e:
+            logger.error(f'Failed to start backup scheduler: {e}', exc_info=True)
+
+    @app.on_event('shutdown')
+    async def shutdown_backup_scheduler():
+        """Stop the backup scheduler gracefully.
+
+        Phase 9: Cleanup on application shutdown.
+        """
+        try:
+            scheduler = BackupScheduler.get_instance()
+            scheduler.stop()
+            logger.info('Backup scheduler stopped')
+        except Exception as e:
+            logger.error(f'Error stopping backup scheduler: {e}', exc_info=True)
 
     @app.get('/api/health')
     def health():
@@ -683,6 +717,8 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     app.include_router(outreach_sync_router, tags=['outreach-sync'])  # Phase 8 WP-08C: Synchronization
     app.include_router(outreach_reports_router, tags=['outreach'])  # Phase 8 WP-08D: Outreach reporting
     app.include_router(outreach_status_router, tags=['outreach'])  # Phase 8 WP-08D: Outreach status/audit
+    app.include_router(backup_setup_router, tags=['backup'])  # Phase 9: Backup password setup
+    app.include_router(backup_operations_router, tags=['backup'])  # Phase 9: Backup operations
 
     if service_control is not None:
         app.include_router(service_control)
