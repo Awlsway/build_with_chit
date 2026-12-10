@@ -129,20 +129,17 @@ def _calculate_risk_level(client: Dict[str, Any]) -> str:
     age = client.get('Age')
     if age is not None:
         if 15 <= age <= 49:
-            risk_score += 2  # High priority testing age
-        elif age < 15 or age > 49:
-            risk_score += 1  # Still need testing, lower priority
+            risk_score += 1  # High priority testing age
 
-    # Risk factor codes
+    # Risk factor codes - use actual values, not just presence
+    # Higher Risk1/Risk2 values indicate higher risk behaviors
     risk1 = client.get('Risk1')
     risk2 = client.get('Risk2')
 
-    # Risk1/Risk2: Higher codes typically indicate higher risk behaviors
-    # (Exact mapping depends on program guidelines - using conservative approach)
-    if risk1 is not None and risk1 > 0:
-        risk_score += 2
-    if risk2 is not None and risk2 > 0:
-        risk_score += 1
+    if risk1 is not None:
+        risk_score += risk1
+    if risk2 is not None:
+        risk_score += risk2
 
     # Previous test status (if recorded in 01Client but no test in 05HIV)
     previous_htc = client.get('Previous HTC Status')

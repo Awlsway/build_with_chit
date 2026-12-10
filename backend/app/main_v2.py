@@ -33,6 +33,12 @@ from .api.exports import router as exports_router
 from .api.clients import router as clients_router
 from .api.documents import router as documents_router
 from .api.supervision import router as supervision_router
+from .api.outreach_enrollment import router as outreach_enrollment_router
+from .api.outreach_certificates import router as outreach_certificates_router
+from .api.outreach_backup import router as outreach_backup_router
+from .api.outreach_sync import router as outreach_sync_router
+from .api.routes.outreach_reports import router as outreach_reports_router
+from .api.routes.outreach_status import router as outreach_status_router
 from .services.data_sources import get_data_loader, get_state_manager
 from .services.documents import init_documents_storage
 from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
@@ -43,6 +49,13 @@ COOKIE = 'lan_session'
 
 
 class Login(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    username: str
+    password: str
+
+
+class FirstAdmin(BaseModel):
+    """Request model for first-admin setup."""
     model_config = ConfigDict(extra='forbid')
     username: str
     password: str
@@ -156,6 +169,47 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             'scope': 'phase-2-foundations',
             'reportingYear': config.app.reporting_year
         }
+
+    @app.post('/api/first-admin')
+    def first_admin(body: FirstAdmin):
+        """Create first admin user (self-disabling after first use).
+
+        Phase 3: First-admin setup endpoint.
+        Only works when no users exist in the system.
+        """
+        from fastapi import HTTPException
+
+        # Check if any users already exist
+        with accounts.connect() as db:
+            count = db.execute('SELECT COUNT(*) FROM users').fetchone()[0]
+            if count > 0:
+                raise HTTPException(status_code=403, detail={
+                    'code': 'first_admin_disabled',
+                    'message': 'First admin already created'
+                })
+
+        # Create the first admin user
+        try:
+            accounts.create(body.username, body.password, 'admin')
+
+            # Audit first admin creation
+            log_audit_event(
+                app.state.audit_db,
+                body.username,
+                AuditAction.USER_CREATED,
+                AuditResult.SUCCESS,
+                details={'role': 'admin', 'first_admin': True}
+            )
+
+            return {
+                'username': body.username,
+                'role': 'admin'
+            }
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail={
+                'code': 'invalid_request',
+                'message': str(e)
+            })
 
     @app.post('/api/login')
     def login(body: Login, request: Request, response: Response):
@@ -614,7 +668,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     # Legacy Phase 1/2 /api/data handler removed - replaced by Phase 5 calculations router
     # Phase 5 calculations_router (line 615) provides complete clinical data with all 98 KPIs
 
-    # Include API routers (Phase 4, Phase 6, Phase 7)
+    # Include API routers (Phase 4, Phase 6, Phase 7, Phase 8)
     app.include_router(data_sources_router, prefix='/api', tags=['data-sources'])
     app.include_router(data_sources_status_router, prefix='/api', tags=['data-sources'])
     app.include_router(calculations_router, prefix='/api', tags=['calculations'])
@@ -623,6 +677,12 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
     app.include_router(clients_router, prefix='/api/clients', tags=['clients'])  # Phase 7 WP-07A: Client search & details
     app.include_router(documents_router, tags=['documents'])  # Phase 7 WP-07E: Document management
     app.include_router(supervision_router, prefix='/api/supervision', tags=['supervision'])  # Phase 7 WP-07H: Supervision
+    app.include_router(outreach_enrollment_router, tags=['outreach-enrollment'])  # Phase 8 WP-08B: Enrollment & pairing
+    app.include_router(outreach_certificates_router, tags=['outreach-certificates'])  # Phase 8 WP-08B: Certificates
+    app.include_router(outreach_backup_router, tags=['outreach-backup'])  # Phase 8 WP-08E: Backup
+    app.include_router(outreach_sync_router, tags=['outreach-sync'])  # Phase 8 WP-08C: Synchronization
+    app.include_router(outreach_reports_router, tags=['outreach'])  # Phase 8 WP-08D: Outreach reporting
+    app.include_router(outreach_status_router, tags=['outreach'])  # Phase 8 WP-08D: Outreach status/audit
 
     if service_control is not None:
         app.include_router(service_control)
