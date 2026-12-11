@@ -51,6 +51,12 @@ from app.services.backup.restore_rollback import RestoreRollbackService
 from app.services.backup.device_reconciliation import DeviceReconciliationService
 from app.services.backup.password_setup import PasswordSetupService
 
+# Force UTF-8 output on Windows to handle emoji characters
+if sys.platform == 'win32':
+    import io
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
+
 
 def print_header(title: str):
     """Print formatted section header."""

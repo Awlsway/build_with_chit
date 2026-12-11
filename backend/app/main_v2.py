@@ -10,8 +10,9 @@ Preserves Phase 1 behavior while using new foundations:
 import secrets
 import time
 import sys
+from datetime import datetime
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal, Optional, List
 from fastapi import FastAPI, Request, Response, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -213,28 +214,60 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             )
 
             # Create backup callback function
-            async def backup_callback(backup_id: str):
+            def backup_callback(backup_id: str):
                 """Execute backup operation."""
+                from .services.backup.archive_format import DataGroup
                 try:
+                    # Build list of databases to backup
+                    configs = []
+
+                    # Always include accounts database
+                    accounts_db = Path('.private/accounts.db')
+                    if accounts_db.exists():
+                        from .services.backup.capture_orchestrator import DataSourceConfig
+                        configs.append(DataSourceConfig(
+                            group=DataGroup.ACCOUNTS,
+                            enabled=True,
+                            required=True,
+                            source_paths=[accounts_db],
+                            capture_type='sqlite'
+                        ))
+
+                    # Include audit database if exists
+                    audit_db = Path('.private/audit.db')
+                    if audit_db.exists():
+                        from .services.backup.capture_orchestrator import DataSourceConfig
+                        configs.append(DataSourceConfig(
+                            group=DataGroup.ACCOUNTS,  # Audit logs are part of accounts group
+                            enabled=True,
+                            required=False,
+                            source_paths=[audit_db],
+                            capture_type='sqlite'
+                        ))
+
+                    # Get current outreach schema version from config
+                    outreach_schema_version = 1  # Phase 9 initial version
+
                     # Trigger capture orchestration
-                    result = capture_orchestrator.capture_backup(backup_id)
+                    result = capture_orchestrator.capture_backup(
+                        configs=configs,
+                        outreach_schema_version=outreach_schema_version
+                    )
+
                     if result.success:
                         # Add to catalog
                         catalog.add_backup(
                             backup_id=backup_id,
                             filename=result.archive_path.name,
-                            file_size=result.archive_path.stat().st_size,
-                            sha256_checksum=result.checksum,
-                            schema_version=1,
-                            created_at=result.created_at
+                            file_size=result.archive_size,
+                            sha256_checksum=result.archive_sha256,
+                            schema_version=outreach_schema_version,
+                            created_at=datetime.utcnow()
                         )
-                        job_state.complete_job(
-                            archive_path=str(result.archive_path),
-                            file_size=result.archive_path.stat().st_size,
-                            checksum=result.checksum
-                        )
+                        job_state.complete_job()
                     else:
-                        job_state.fail_job(result.error_message or "Backup failed")
+                        error_msg = "; ".join(result.errors) if result.errors else "Backup failed"
+                        job_state.fail_job(error_msg)
                 except Exception as e:
                     job_state.fail_job(str(e))
 
