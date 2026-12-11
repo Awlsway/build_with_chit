@@ -176,9 +176,81 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
         Phase 9: Backup system scheduler for daily automated backups.
         """
+        from .services.backup.job_state import JobState
+        from .services.backup.catalog import BackupCatalog
+        from .services.backup.capture_orchestrator import CaptureOrchestrator
+        from .api.backup_operations import set_backup_services
+        from .middleware.backup_barrier import BackupWriteBarrier
+        import uuid
+
         try:
-            scheduler = BackupScheduler.get_instance()
-            scheduler.start()
+            # Initialize backup services
+            job_state = JobState(db_path=str(Path('.private/backup-jobs.db')))
+            job_state.initialize()  # Initialize the job state database
+            catalog = BackupCatalog(catalog_path=Path('.private/backup-catalog.db'))
+            catalog.initialize()
+
+            # Get dashboard ID from config or generate one
+            dashboard_id = config.app.dashboard_id if hasattr(config.app, 'dashboard_id') else str(uuid.uuid4())
+
+            # Get application version
+            application_version = "phase-9.0.0"  # Phase 9 version
+
+            # Create backup directory
+            backup_dir = Path('.private/backups')
+            backup_dir.mkdir(parents=True, exist_ok=True)
+
+            # Get write barrier instance (create new one)
+            barrier = BackupWriteBarrier()
+
+            # Create capture orchestrator
+            capture_orchestrator = CaptureOrchestrator(
+                dashboard_id=dashboard_id,
+                application_version=application_version,
+                backup_dir=backup_dir,
+                credential_path=Path('.private/backup-credential.bin'),
+                barrier=barrier
+            )
+
+            # Create backup callback function
+            async def backup_callback(backup_id: str):
+                """Execute backup operation."""
+                try:
+                    # Trigger capture orchestration
+                    result = capture_orchestrator.capture_backup(backup_id)
+                    if result.success:
+                        # Add to catalog
+                        catalog.add_backup(
+                            backup_id=backup_id,
+                            filename=result.archive_path.name,
+                            file_size=result.archive_path.stat().st_size,
+                            sha256_checksum=result.checksum,
+                            schema_version=1,
+                            created_at=result.created_at
+                        )
+                        job_state.complete_job(
+                            archive_path=str(result.archive_path),
+                            file_size=result.archive_path.stat().st_size,
+                            checksum=result.checksum
+                        )
+                    else:
+                        job_state.fail_job(result.error_message or "Backup failed")
+                except Exception as e:
+                    job_state.fail_job(str(e))
+
+            # Create and start scheduler
+            scheduler = BackupScheduler(job_state=job_state, backup_callback=backup_callback)
+            scheduler.start(schedule_hour=17, schedule_minute=0)
+
+            # Store in app state for access by shutdown handler
+            app.state.backup_scheduler = scheduler
+            app.state.backup_job_state = job_state
+            app.state.backup_catalog = catalog
+            app.state.backup_orchestrator = capture_orchestrator
+
+            # Register services with API endpoints
+            set_backup_services(job_state, catalog, scheduler)
+
             logger.info('Backup scheduler started successfully')
         except Exception as e:
             logger.error(f'Failed to start backup scheduler: {e}', exc_info=True)
@@ -190,9 +262,9 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         Phase 9: Cleanup on application shutdown.
         """
         try:
-            scheduler = BackupScheduler.get_instance()
-            scheduler.stop()
-            logger.info('Backup scheduler stopped')
+            if hasattr(app.state, 'backup_scheduler'):
+                app.state.backup_scheduler.stop()
+                logger.info('Backup scheduler stopped')
         except Exception as e:
             logger.error(f'Error stopping backup scheduler: {e}', exc_info=True)
 

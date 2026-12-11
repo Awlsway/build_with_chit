@@ -6,6 +6,9 @@
 
 $ErrorActionPreference = "Stop"
 
+# Load System.Security assembly (required for ProtectedData)
+Add-Type -AssemblyName System.Security
+
 try {
     # Read password from stdin (more secure than command-line args)
     $password = [Console]::In.ReadLine()

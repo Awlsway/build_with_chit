@@ -6,6 +6,9 @@
 
 $ErrorActionPreference = "Stop"
 
+# Load System.Security assembly (required for ProtectedData)
+Add-Type -AssemblyName System.Security
+
 try {
     # Read base64-encoded protected blob from stdin
     $base64 = [Console]::In.ReadLine()
