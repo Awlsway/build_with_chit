@@ -243,14 +243,8 @@ class RestoreCheckService:
         Returns:
             Parsed ArchiveManifest, or None if validation failed
         """
-        # Write to temporary in-memory database
+        # Write SQLite binary data to temporary file
         try:
-            conn = sqlite3.connect(":memory:")
-            conn.executescript(sqlite_data.decode('utf-8', errors='ignore'))
-
-            # Actually, SQLite data is binary, not SQL script
-            # Need to write to file or use different approach
-            # Let's use a temporary file approach
             import tempfile
             with tempfile.NamedTemporaryFile(delete=False, suffix='.db') as tmp:
                 tmp.write(sqlite_data)
