@@ -104,7 +104,7 @@ hiddenimports = [
 
 # Analysis - what to include
 a = Analysis(
-    ['app/main_v2.py'],  # Entry point
+    ['run_server.py'],  # Entry point - runs uvicorn server
     pathex=[str(backend_root)],
     binaries=[],
     datas=datas,

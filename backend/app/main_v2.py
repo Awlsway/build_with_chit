@@ -18,37 +18,37 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
-from .core.config import get_config, Config
-from .core.errors import invalid_credentials, source_unavailable
-from .core.guards import get_current_user, require_clinical_access, require_admin
-from .core.logging import get_logger, log_config_loaded
-from .core.audit import init_audit_db, log_audit_event, AuditAction, AuditResult
-from .repositories.accounts import Accounts
-from .repositories.access_ado import read_pair
-from .services.reach import calculate_reach
-from .api.data_sources import router as data_sources_router
-from .api.data_sources_status import router as data_sources_status_router
-from .api.calculations import router as calculations_router
-from .api.config_api import router as config_router
-from .api.exports import router as exports_router
-from .api.clients import router as clients_router
-from .api.documents import router as documents_router
-from .api.supervision import router as supervision_router
-from .api.outreach_enrollment import router as outreach_enrollment_router
-from .api.outreach_certificates import router as outreach_certificates_router
-from .api.outreach_backup import router as outreach_backup_router
-from .api.outreach_sync import router as outreach_sync_router
-from .api.routes.outreach_reports import router as outreach_reports_router
-from .api.routes.outreach_status import router as outreach_status_router
-from .services.data_sources import get_data_loader, get_state_manager
-from .services.documents import init_documents_storage
-from .api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
+from app.core.config import get_config, Config
+from app.core.errors import invalid_credentials, source_unavailable
+from app.core.guards import get_current_user, require_clinical_access, require_admin
+from app.core.logging import get_logger, log_config_loaded
+from app.core.audit import init_audit_db, log_audit_event, AuditAction, AuditResult
+from app.repositories.accounts import Accounts
+from app.repositories.access_ado import read_pair
+from app.services.reach import calculate_reach
+from app.api.data_sources import router as data_sources_router
+from app.api.data_sources_status import router as data_sources_status_router
+from app.api.calculations import router as calculations_router
+from app.api.config_api import router as config_router
+from app.api.exports import router as exports_router
+from app.api.clients import router as clients_router
+from app.api.documents import router as documents_router
+from app.api.supervision import router as supervision_router
+from app.api.outreach_enrollment import router as outreach_enrollment_router
+from app.api.outreach_certificates import router as outreach_certificates_router
+from app.api.outreach_backup import router as outreach_backup_router
+from app.api.outreach_sync import router as outreach_sync_router
+from app.api.routes.outreach_reports import router as outreach_reports_router
+from app.api.routes.outreach_status import router as outreach_status_router
+from app.services.data_sources import get_data_loader, get_state_manager
+from app.services.documents import init_documents_storage
+from app.api.users import UserCreate, UserResponse, UserListResponse, PasswordChange
 
 # Phase 9: Backup system imports
-from .api.backup_setup import router as backup_setup_router
-from .api.backup_operations import router as backup_operations_router
-from .middleware.backup_barrier import BackupWriteBarrierMiddleware
-from .services.backup.scheduler import BackupScheduler
+from app.api.backup_setup import router as backup_setup_router
+from app.api.backup_operations import router as backup_operations_router
+from app.middleware.backup_barrier import BackupWriteBarrierMiddleware
+from app.services.backup.scheduler import BackupScheduler
 
 logger = get_logger(__name__)
 COOKIE = 'lan_session'
@@ -177,11 +177,11 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
         Phase 9: Backup system scheduler for daily automated backups.
         """
-        from .services.backup.job_state import JobState
-        from .services.backup.catalog import BackupCatalog
-        from .services.backup.capture_orchestrator import CaptureOrchestrator
-        from .api.backup_operations import set_backup_services
-        from .middleware.backup_barrier import BackupWriteBarrier
+        from app.services.backup.job_state import JobState
+        from app.services.backup.catalog import BackupCatalog
+        from app.services.backup.capture_orchestrator import CaptureOrchestrator
+        from app.api.backup_operations import set_backup_services
+        from app.middleware.backup_barrier import BackupWriteBarrier
         import uuid
 
         try:
@@ -216,7 +216,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             # Create backup callback function
             def backup_callback(backup_id: str):
                 """Execute backup operation."""
-                from .services.backup.archive_format import DataGroup
+                from app.services.backup.archive_format import DataGroup
                 try:
                     # Build list of databases to backup
                     configs = []
@@ -224,7 +224,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
                     # Always include accounts database
                     accounts_db = Path('.private/accounts.db')
                     if accounts_db.exists():
-                        from .services.backup.capture_orchestrator import DataSourceConfig
+                        from app.services.backup.capture_orchestrator import DataSourceConfig
                         configs.append(DataSourceConfig(
                             group=DataGroup.ACCOUNTS,
                             enabled=True,
@@ -236,7 +236,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
                     # Include audit database if exists
                     audit_db = Path('.private/audit.db')
                     if audit_db.exists():
-                        from .services.backup.capture_orchestrator import DataSourceConfig
+                        from app.services.backup.capture_orchestrator import DataSourceConfig
                         configs.append(DataSourceConfig(
                             group=DataGroup.ACCOUNTS,  # Audit logs are part of accounts group
                             enabled=True,
@@ -503,7 +503,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
         Wraps Accounts.create() with API endpoint.
         """
-        from .core.errors import ErrorCode
+        from app.core.errors import ErrorCode
 
         try:
             accounts.create(user_data.username, user_data.password, user_data.role)
@@ -628,7 +628,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             })
 
         # Hash new password
-        from .repositories.accounts import password_bytes
+        from app.repositories.accounts import password_bytes
         hashed = bcrypt.hashpw(password_bytes(password_data.new_password), bcrypt.gensalt(rounds=12))
 
         # Update password
@@ -667,7 +667,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
                 })
 
             # Hash new password
-            from .repositories.accounts import password_bytes
+            from app.repositories.accounts import password_bytes
             hashed = bcrypt.hashpw(password_bytes(password_data.new_password), bcrypt.gensalt(rounds=12))
 
             # Update password
@@ -706,7 +706,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         - limit: Max records (default 100)
         - offset: Pagination offset (default 0)
         """
-        from .core.audit import query_audit_logs as query_logs
+        from app.core.audit import query_audit_logs as query_logs
 
         logs = query_logs(
             app.state.audit_db,
@@ -733,7 +733,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
 
         Returns audit logs in JSON or CSV format.
         """
-        from .core.audit import query_audit_logs as query_logs, export_audit_logs_csv
+        from app.core.audit import query_audit_logs as query_logs, export_audit_logs_csv
         from fastapi.responses import Response
         import json
         import tempfile
@@ -743,7 +743,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
             with tempfile.NamedTemporaryFile(mode='w', delete=False, suffix='.csv') as f:
                 temp_path = Path(f.name)
 
-            from .core.audit import export_audit_logs_csv
+            from app.core.audit import export_audit_logs_csv
             count = export_audit_logs_csv(
                 app.state.audit_db,
                 temp_path,
@@ -792,7 +792,7 @@ def create_app(config: Optional[Config] = None, source_loader=None, service_cont
         if config.app.adapter == 'ado-ace16':
             loader = read_pair
         elif config.app.adapter == 'pyodbc-diagnostic':
-            from .repositories.access import read_pair as odbc_pair
+            from app.repositories.access import read_pair as odbc_pair
             loader = odbc_pair
         else:
             raise ValueError(f'Unknown adapter: {config.app.adapter}')
