@@ -1,0 +1,164 @@
+# LAN Dashboard - Production Configuration Template
+#
+# This is a template for production deployment. Copy this file to config.toml
+# and customize for your environment.
+#
+# SECURITY: Never commit passwords to version control.
+# Use environment variables: LAN_MIS_PASSWORD, LAN_LMIS_PASSWORD
+
+[app]
+# Reporting year for calculations (2020-2050)
+# Can be overridden at runtime by administrators
+reporting_year = 2026
+
+# Data access adapter
+# Options: "ado-ace16" (production - requires Microsoft Access Database Engine)
+#          "pyodbc-diagnostic" (troubleshooting only)
+adapter = "ado-ace16"
+
+[source]
+# MIS and LMIS database paths
+#
+# Production: Use network paths or local paths to database files
+# Example network paths:
+#   mis_path = "\\\\fileserver\\shared\\MIS\\current.accdb"
+#   lmis_path = "\\\\fileserver\\shared\\LMIS\\current.accdb"
+#
+# Example local paths:
+#   mis_path = "C:\\ProgramData\\LANDashboard\\data\\MIS\\current.accdb"
+#   lmis_path = "C:\\ProgramData\\LANDashboard\\data\\LMIS\\current.accdb"
+#
+# REQUIRED: Both paths must be accessible by the Windows service account
+
+mis_path = ""  # SET THIS - Path to MIS database
+lmis_path = ""  # SET THIS - Path to LMIS database
+
+# Database passwords - DO NOT SET HERE
+# Use environment variables instead:
+#   - LAN_MIS_PASSWORD
+#   - LAN_LMIS_PASSWORD
+#
+# To set environment variables for Windows service:
+#   1. Open services.msc
+#   2. Find "LAN Dashboard" service
+#   3. Right-click -> Properties -> Log On tab
+#   4. Configure service account with appropriate credentials
+#
+# Or set system-wide environment variables:
+#   setx LAN_MIS_PASSWORD "your_password" /M
+#   setx LAN_LMIS_PASSWORD "your_password" /M
+
+[server]
+# Server bind address and port
+#
+# Production: Bind to localhost (127.0.0.1) for security
+# The frontend should be served by a reverse proxy (IIS, nginx)
+host = "127.0.0.1"
+port = 8000
+
+# Session timeout (seconds)
+# Default: 900 (15 minutes)
+# Adjust based on security requirements
+session_timeout = 900
+
+# Session renewal throttle (seconds)
+# Minimum time between session renewals
+# Default: 300 (5 minutes)
+session_renewal_throttle = 300
+
+[storage]
+# Application data storage root
+#
+# Production: Use a dedicated data directory
+# Example: C:\ProgramData\LANDashboard\.private
+#
+# This directory will contain:
+#   - accounts.db (user accounts)
+#   - audit.db (audit logs)
+#   - supervision.db (supervision records)
+#   - outreach.db (outreach data)
+#   - documents/ (uploaded documents)
+#   - backups/ (encrypted backup archives)
+#
+# IMPORTANT: Ensure Windows service account has read/write access
+state_root = "C:\\ProgramData\\LANDashboard\\.private"
+
+# Individual database paths (optional - defaults to state_root)
+# Only set these if you need databases in different locations
+# accounts_db = "C:\\ProgramData\\LANDashboard\\.private\\accounts.db"
+# audit_db = "C:\\ProgramData\\LANDashboard\\.private\\audit.db"
+
+# Document storage (Phase 7 - optional)
+# documents_root = "C:\\ProgramData\\LANDashboard\\.private\\documents"
+# documents_db = "C:\\ProgramData\\LANDashboard\\.private\\documents\\metadata.db"
+
+[logging]
+# Logging configuration
+
+# Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+# Production: Use INFO or WARNING
+# Troubleshooting: Use DEBUG (generates more output)
+level = "INFO"
+
+# Log directory
+# Logs are written to lan-dashboard.log with rotation
+log_dir = "C:\\ProgramData\\LANDashboard\\logs"
+
+# Secret redaction (RECOMMENDED for production)
+# Redacts passwords, tokens, and sensitive data from logs
+redact_secrets = true
+
+# PRODUCTION DEPLOYMENT CHECKLIST
+# ================================
+#
+# Before deploying to production:
+#
+# 1. DATABASE PATHS
+#    [ ] Set mis_path to correct MIS database location
+#    [ ] Set lmis_path to correct LMIS database location
+#    [ ] Verify service account can access both paths
+#    [ ] Test database connectivity
+#
+# 2. PASSWORDS
+#    [ ] Set LAN_MIS_PASSWORD environment variable
+#    [ ] Set LAN_LMIS_PASSWORD environment variable
+#    [ ] Verify passwords are correct
+#    [ ] Confirm passwords are NOT in this file
+#
+# 3. STORAGE
+#    [ ] Create state_root directory
+#    [ ] Grant service account read/write access
+#    [ ] Verify disk space (500 MB minimum)
+#    [ ] Create log_dir directory
+#
+# 4. SECURITY
+#    [ ] Review session_timeout setting
+#    [ ] Confirm server bound to localhost (127.0.0.1)
+#    [ ] Enable redact_secrets in logs
+#    [ ] Configure firewall rules (allow port 8000 from trusted hosts only)
+#
+# 5. SERVICE
+#    [ ] Install Windows service (see INSTALLATION_GUIDE.md)
+#    [ ] Configure service account
+#    [ ] Test service startup
+#    [ ] Verify automatic restart on failure
+#
+# 6. BACKUP
+#    [ ] Configure backup password (first admin setup in UI)
+#    [ ] Verify daily backup schedule (5:00 PM default)
+#    [ ] Test manual backup
+#    [ ] Test restore procedure
+#
+# 7. ACCESS CONTROL
+#    [ ] Create first administrator account
+#    [ ] Set strong passwords for all users
+#    [ ] Configure user roles and permissions
+#    [ ] Review access control lists
+#
+# 8. MONITORING
+#    [ ] Configure log rotation
+#    [ ] Set up log monitoring/alerts
+#    [ ] Test backup notifications
+#    [ ] Monitor disk space
+#
+# See docs/phase_10/INSTALLATION_GUIDE.md for detailed instructions.

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  LAN Dashboard Windows Service Configuration
+
+  This configuration file is used by WinSW (Windows Service Wrapper) to run
+  the LAN Dashboard backend as a Windows service.
+
+  WinSW Documentation: https://github.com/winsw/winsw
+  Version: WinSW v2.12.0 or later
+
+  Installation:
+    1. Download WinSW.exe from https://github.com/winsw/winsw/releases
+    2. Place it in this directory
+    3. Rename it to: lan-dashboard-service.exe
+    4. Run: lan-dashboard-service.exe install
+    5. Run: lan-dashboard-service.exe start
+-->
+<service>
+  <!-- Service Identity -->
+  <id>LANDashboard</id>
+  <name>LAN Dashboard</name>
+  <description>LAN Dashboard Backend Service - Provides API and data processing for the LAN Dashboard web application</description>
+
+  <!-- Executable Configuration -->
+  <executable>%BASE%\..\backend\dist\lan-dashboard-backend.exe</executable>
+  <arguments>--config "%BASE%\..\backend\config.toml"</arguments>
+
+  <!-- Working Directory -->
+  <workingdirectory>%BASE%\..\backend</workingdirectory>
+
+  <!-- Startup Configuration -->
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>false</delayedAutoStart>
+
+  <!-- Service Dependencies (optional) -->
+  <!-- Uncomment if network access is required at startup -->
+  <!-- <depend>Tcpip</depend> -->
+  <!-- <depend>Dnscache</depend> -->
+
+  <!-- Security Context -->
+  <!-- Default: Local System account -->
+  <!-- To use a specific account, uncomment and configure: -->
+  <!--
+  <serviceaccount>
+    <domain>DOMAIN</domain>
+    <user>ServiceAccount</user>
+    <password>%SERVICE_PASSWORD%</password>
+    <allowservicelogon>true</allowservicelogon>
+  </serviceaccount>
+  -->
+
+  <!-- Process Priority -->
+  <priority>Normal</priority>
+
+  <!-- Stop Configuration -->
+  <stopexecutable>%BASE%\..\backend\dist\lan-dashboard-backend.exe</stopexecutable>
+  <stoparguments>--shutdown</stoparguments>
+  <stoptimeout>30 sec</stoptimeout>
+
+  <!-- Failure Recovery Actions -->
+  <!-- Restart after 1 minute on failure, up to 3 times -->
+  <onfailure action="restart" delay="1 min"/>
+  <onfailure action="restart" delay="2 min"/>
+  <onfailure action="restart" delay="5 min"/>
+  <onfailure action="none"/>
+
+  <!-- Reset failure count after 1 day -->
+  <resetfailure>1 day</resetfailure>
+
+  <!-- Logging Configuration -->
+  <log mode="roll-by-size">
+    <!-- Roll logs when they reach 10 MB -->
+    <sizeThreshold>10240</sizeThreshold>
+    <!-- Keep 8 historical log files -->
+    <keepFiles>8</keepFiles>
+    <!-- Log file location (relative to service executable) -->
+    <logpath>%BASE%\..\logs</logpath>
+  </log>
+
+  <!-- Output Redirection -->
+  <!-- Capture stdout and stderr to log files -->
+  <logmode>rotate</logmode>
+
+  <!-- Environment Variables -->
+  <env name="PYTHONUNBUFFERED" value="1"/>
+  <env name="LAN_DASHBOARD_ENV" value="production"/>
+
+  <!-- Download and Install Settings (for automatic updates) -->
+  <!-- Uncomment to enable automatic WinSW updates -->
+  <!--
+  <download from="https://example.com/winsw.exe" to="%BASE%\winsw.exe" auth="none"/>
+  -->
+
+  <!-- Extensions -->
+  <!-- Enable WinSW extensions if needed -->
+  <!--
+  <extensions>
+    <extension enabled="true" className="winsw.Plugins.RunawayProcessKiller.RunawayProcessKillerExtension" id="killRunawayProcess"/>
+  </extensions>
+  -->
+
+</service>

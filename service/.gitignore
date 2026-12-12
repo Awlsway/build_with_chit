@@ -1,0 +1,8 @@
+# WinSW executable (must be downloaded separately)
+lan-dashboard-service.exe
+*.exe
+
+# WinSW generated files
+lan-dashboard-service.wrapper.log*
+lan-dashboard-service.out.log*
+lan-dashboard-service.err.log*
