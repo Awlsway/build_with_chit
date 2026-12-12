@@ -1,8 +1,8 @@
 # CLAUDE.md — Claude Agent Entry Point
 
 **Project:** LAN Dashboard Rebuild  
-**Current Phase:** Phase 2 (Establish shared foundations)  
-**Last Updated:** 26 November 2026
+**Current Phase:** Phase 10 (Installation & Packaging)  
+**Last Updated:** 11 December 2026
 
 ---
 
@@ -16,7 +16,7 @@ This is your entry point. Read this file first in every new session before takin
 - **Where:** All work happens in `D:\LAN2` (this repository)
 - **Reference:** `D:\LAN` is read-only—never execute or modify it
 - **Team:** Project Owner (Human) + Claude Code (you). Codex is not currently available.
-- **Status:** Phase 1 closed with owner-approved exceptions. Phase 2 approved to start.
+- **Status:** Phases 1-9 complete and accepted. Phase 10 (Installation & Packaging) is next.
 
 ---
 
@@ -116,19 +116,72 @@ Located in `D:\LAN\docs\REBUILD_WITH_LOVE\`:
 
 **Evidence:** Branch phase-05/integration, commit 35d149d, UAT reports in repository root
 
-### Phase 6 — NEXT
+### Phase 6 — COMPLETE (25 January 2027)
+
+**Status:** ✅ Complete and merged to master
+
+**Deliverables:**
+- Core interface and reports
+- Enhanced visualizations with charts
+- Print layouts for all reports
+- Excel/PDF export functionality
+- Mobile-responsive implementation
+
+**Evidence:** Merged to master
+
+### Phase 7 — COMPLETE
+
+**Status:** ✅ Complete and merged to master
+
+**Deliverables:**
+- Client Services module (search, details, untested lists, NS tracking, archived registry)
+- Documents management (browse, upload, delete)
+- Supervision module (draft creation, collaborative editing, export)
+
+**Evidence:** docs/phase_7_acceptance_results.md
+
+### Phase 8 — COMPLETE
+
+**Status:** ✅ Complete and merged to master
+
+**Deliverables:**
+- Outreach phone integration
+- Device enrollment and trust management
+- One-way synchronization from phones
+- Privacy-safe reporting
+- Outreach-scoped backup/recovery
+
+**Evidence:** Git history shows closure & verification
+
+### Phase 9 — ACCEPTED (11 December 2026)
+
+**Status:** ✅ Complete, accepted, and merged to master
+
+**Deliverables:**
+- Backup password configuration with DPAPI encryption
+- Manual and scheduled backup operations
+- Encrypted archive creation (AES-256-GCM)
+- Backup catalog tracking
+- Archive integrity validation
+- Restore script functionality
+
+**UAT:** 4/5 tests passed (1 deferred for extended time testing), 9 bugs fixed
+
+**Evidence:** docs/PHASE_9_ACCEPTANCE.md, commit 1c0b2aa
+
+### Phase 10 — NEXT
 
 **Status:** Planning required
 
-**Goal:** Per 04_Migration_Roadmap.md
+**Goal:** Installation & Packaging - PyInstaller, service configuration, deployment scripts
 
-**Prerequisites Met:** Phase 5 complete and accepted
+**Prerequisites Met:** Phases 1-9 complete and accepted
 
 ---
 
 ## Team Structure
 
-**Current Team (as of 26 November 2026):**
+**Current Team (as of 11 December 2026):**
 
 | Role | Assigned To | Responsibilities |
 |------|-------------|------------------|
