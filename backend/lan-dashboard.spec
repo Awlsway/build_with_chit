@@ -27,10 +27,8 @@ block_cipher = None
 
 # Data files to include in bundle
 datas = [
-    # Schema definitions (JSON schema files for validation)
-    (str(app_path / 'schemas'), 'app/schemas'),
-
     # Resource files (target.csv for target calculations)
+    # Note: Python schemas (app/schemas/*.py) are auto-detected by PyInstaller
     (str(resources_path / 'target.csv'), 'resources'),
 ]
 
@@ -159,7 +157,7 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,  # Disable UPX compression (can cause issues with some DLLs)
-    console=True,  # Keep console for diagnostics (can set False for production)
+    console=False,  # No console window for production service deployment
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
