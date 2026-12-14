@@ -26,7 +26,7 @@ function App() {
   const [period,setPeriod]=useState('annual');
   const [activeTab, setActiveTab] = useState('clinical');
   const [error,setError]=useState('');
-  const {year, loading: yearLoading, error: yearError, setYear} = useReportingYear();
+  const {year, loading: yearLoading, error: yearError, setYear} = useReportingYear(authenticated);
   const [yearInput, setYearInput]=useState('');
   const [yearChangeError, setYearChangeError]=useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

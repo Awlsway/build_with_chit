@@ -1,0 +1,27 @@
+# LAN Dashboard Configuration Template
+#
+# This template is used during installation to generate config.toml
+# Variables in {{DOUBLE_BRACES}} will be replaced by the installer
+
+[source]
+# MIS database (unencrypted - "L" prefix, no password needed)
+mis_path = "{{MIS_PATH}}"
+
+# LMIS database (unencrypted - "L" prefix, no password needed)
+lmis_path = "{{LMIS_PATH}}"
+
+# IMPORTANT: Passwords must NEVER be stored in this file
+# If your databases require passwords, set environment variables:
+#   LAN_MIS_PASSWORD - Password for MIS database
+#   LAN_LMIS_PASSWORD - Password for LMIS database
+
+[storage]
+# Writable application data directory
+root = "{{STORAGE_ROOT}}"
+
+[app]
+# Default reporting year for calculations
+reporting_year = {{REPORTING_YEAR}}
+
+# Database adapter: ado-ace16 (production) or pyodbc-diagnostic (troubleshooting)
+adapter = "ado-ace16"

@@ -31,9 +31,10 @@ const STORAGE_KEY = 'lan_reporting_year';
 /**
  * Hook to manage reporting year configuration.
  *
+ * @param enabled - Whether to fetch the year (default: true). Set to false before authentication.
  * @returns Object with year, loading state, error, and setter function
  */
-export function useReportingYear(): UseReportingYearReturn {
+export function useReportingYear(enabled: boolean = true): UseReportingYearReturn {
   const [state, setState] = useState<ReportingYearState>({
     year: null,
     source: null,
@@ -131,10 +132,12 @@ export function useReportingYear(): UseReportingYearReturn {
     }
   };
 
-  // Load year on mount
+  // Load year on mount (only if enabled)
   useEffect(() => {
-    fetchYear();
-  }, []);
+    if (enabled) {
+      fetchYear();
+    }
+  }, [enabled]);
 
   return {
     year: state.year,

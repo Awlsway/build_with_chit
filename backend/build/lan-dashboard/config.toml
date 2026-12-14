@@ -1,0 +1,12 @@
+# LAN Dashboard Configuration
+# Created: December 12, 2026
+#
+# This file configures data source paths for MIS and LMIS databases.
+# Passwords should NEVER be stored here - use environment variables instead.
+
+[source]
+# MIS database (unencrypted - "L" prefix, no password needed)
+mis_path = "D:/LAN2/database/LMY6.accdb"
+
+# LMIS database (unencrypted - "L" prefix, no password needed)
+lmis_path = "D:/LAN2/database/LPB6.accdb"

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  LAN Dashboard Service Configuration for WinSW
+
+  This configuration file defines how WinSW manages the LAN Dashboard backend
+  as a Windows service.
+
+  Installation: Use deployment/scripts/install-service.ps1
+
+  Service Properties:
+  - Runs as Local System account (full system privileges)
+  - Starts automatically before first logon
+  - Automatic failure recovery (restart after 1 minute)
+  - Log rotation (10MB per file, keep 8 files)
+
+  Path Placeholders:
+  - %BASE% is replaced during installation with the actual installation directory
+-->
+<service>
+  <!-- Service Identity -->
+  <id>LANDashboard</id>
+  <name>LAN Dashboard</name>
+  <description>LAN Clinical and Logistics Dashboard Backend Service</description>
+
+  <!-- Executable Configuration -->
+  <executable>%BASE%\backend\lan-dashboard.exe</executable>
+  <arguments></arguments>
+
+  <!-- Working Directory -->
+  <workingdirectory>%BASE%\backend</workingdirectory>
+
+  <!-- Service Account -->
+  <!-- Local System account provides full system privileges required for:
+       - Access to protected data directories
+       - Network service binding
+       - Database access via ACE driver
+  -->
+  <serviceaccount>
+    <username>LocalSystem</username>
+  </serviceaccount>
+
+  <!-- Startup Configuration -->
+  <!-- Automatic startup ensures service runs before first user logon -->
+  <startmode>Automatic</startmode>
+
+  <!-- Failure Recovery -->
+  <!-- Restart service automatically after crashes, with 1 minute delay -->
+  <onfailure action="restart" delay="1 min"/>
+  <onfailure action="restart" delay="1 min"/>
+  <onfailure action="restart" delay="1 min"/>
+  <resetfailure>1 hour</resetfailure>
+
+  <!-- Logging Configuration -->
+  <!-- Roll logs by size to prevent disk space issues -->
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>8</keepFiles>
+  </log>
+
+  <!-- Environment Variables -->
+  <!-- PYTHONUNBUFFERED: Ensure Python output is immediately visible in logs -->
+  <env name="PYTHONUNBUFFERED" value="1"/>
+</service>
